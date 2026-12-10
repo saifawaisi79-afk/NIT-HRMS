@@ -29,19 +29,19 @@ export default function WorkloadPage() {
   const avgHours = (totalTeachingHours / workload.length).toFixed(1);
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Operations" }, { label: "Faculty Teaching Workload", href: "/workload" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Faculty Teaching Workload &amp; Hours
             </h1>
             <Badge variant="brand">Academic Dean &amp; HOD</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Weekly teaching hours, course distribution, and AICTE compliance norms (16 hrs/week for Associate &amp; Assistant Profs)
           </p>
         </div>
@@ -57,49 +57,49 @@ export default function WorkloadPage() {
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Total Teaching Hours</span>
-          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">{totalTeachingHours} hrs</p>
-          <span className="text-[10px] text-slate-500">Across department cadre</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Total Teaching Hours</span>
+          <p className="stat-value mt-1">{totalTeachingHours} hrs</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">Across department cadre</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Avg Faculty Load</span>
-          <p className="text-xl font-bold text-emerald-700 mt-0.5 tabular-nums">{avgHours} hrs</p>
-          <span className="text-[10px] text-emerald-600 font-medium">Within AICTE 16h Guideline</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Avg Faculty Load</span>
+          <p className="stat-value text-success mt-1">{avgHours} hrs</p>
+          <span className="text-[11px] text-success font-medium block mt-1">Within AICTE 16h Guideline</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Overloaded Faculty</span>
-          <p className="text-xl font-bold text-rose-700 mt-0.5 tabular-nums">1</p>
-          <span className="text-[10px] text-rose-600 font-medium">Prof. Amit Deshmukh (20h)</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Overloaded Faculty</span>
+          <p className="stat-value text-danger mt-1">1</p>
+          <span className="text-[11px] text-danger font-medium block mt-1">Prof. Amit Deshmukh (20h)</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Balanced Load Ratio</span>
-          <p className="text-xl font-bold text-brand mt-0.5 tabular-nums">80%</p>
-          <span className="text-[10px] text-slate-500">Optimal distribution</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Balanced Load Ratio</span>
+          <p className="stat-value text-brand-700 mt-1">80%</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">Optimal distribution</span>
         </div>
       </div>
 
       {/* Workload Table */}
-      <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Faculty Allocation Ledger</h2>
-            <p className="text-[11px] text-slate-500">Weekly instructional hours per course assignment</p>
+            <h2 className="text-sm font-semibold text-neutral-900">Faculty Allocation Ledger</h2>
+            <p className="text-[11px] text-neutral-500">Weekly instructional hours per course assignment</p>
           </div>
 
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
             {["All", "Balanced", "Overloaded", "Underloaded"].map((st) => (
               <button
                 key={st}
                 onClick={() => setFilterStatus(st)}
-                className={`px-2.5 py-1 font-medium rounded-md transition ${
+                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
                   filterStatus === st
-                    ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                    : "text-neutral-600 hover:text-neutral-900"
                 }`}
               >
                 {st}
@@ -109,31 +109,31 @@ export default function WorkloadPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-semibold">
-                <th className="py-2.5 px-3">Faculty Member</th>
-                <th className="py-2.5 px-3">Emp ID</th>
-                <th className="py-2.5 px-3">Designation</th>
-                <th className="py-2.5 px-3">Assigned Subjects</th>
-                <th className="py-2.5 px-3">Sections</th>
-                <th className="py-2.5 px-3 text-center">Weekly Hours</th>
-                <th className="py-2.5 px-3 text-center">Status</th>
-                <th className="py-2.5 px-3 text-right">Adjust Hours</th>
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+              <tr>
+                <th className="py-2.5 px-3.5">Faculty Member</th>
+                <th className="py-2.5 px-3.5">Emp ID</th>
+                <th className="py-2.5 px-3.5">Designation</th>
+                <th className="py-2.5 px-3.5">Assigned Subjects</th>
+                <th className="py-2.5 px-3.5">Sections</th>
+                <th className="py-2.5 px-3.5 text-center">Weekly Hours</th>
+                <th className="py-2.5 px-3.5 text-center">Status</th>
+                <th className="py-2.5 px-3.5 text-right">Adjust Hours</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-200/70">
               {filteredWorkload.map((w) => (
-                <tr key={w.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-slate-900">{w.facultyName}</td>
-                  <td className="py-2.5 px-3 font-mono text-slate-700">{w.empId}</td>
-                  <td className="py-2.5 px-3 text-slate-600">{w.designation}</td>
-                  <td className="py-2.5 px-3 text-slate-700">{w.subjects.join(", ")}</td>
-                  <td className="py-2.5 px-3 text-slate-600">{w.sections.join(", ")}</td>
-                  <td className="py-2.5 px-3 text-center font-bold text-slate-900 tabular-nums">
+                <tr key={w.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{w.facultyName}</td>
+                  <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{w.empId}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{w.designation}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-700">{w.subjects.join(", ")}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{w.sections.join(", ")}</td>
+                  <td className="py-2.5 px-3.5 text-center font-mono font-semibold text-neutral-900 tabular-nums whitespace-nowrap">
                     {w.weeklyHours} hrs
                   </td>
-                  <td className="py-2.5 px-3 text-center">
+                  <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
                     <Badge
                       variant={
                         w.status === "Overloaded"
@@ -147,19 +147,21 @@ export default function WorkloadPage() {
                       {w.status}
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         onClick={() => updateWorkload(w.id, -1)}
-                        className="w-6 h-6 rounded border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold transition"
+                        className="w-7 h-7 rounded-[6px] border border-neutral-300 bg-surface hover:bg-neutral-100 flex items-center justify-center text-neutral-700 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         title="Decrease hours"
+                        aria-label={`Decrease workload hours for ${w.facultyName}`}
                       >
                         <Minus className="w-3 h-3" />
                       </button>
                       <button
                         onClick={() => updateWorkload(w.id, 1)}
-                        className="w-6 h-6 rounded bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center font-bold transition"
+                        className="w-7 h-7 rounded-[6px] bg-brand-600 hover:bg-brand-700 border border-brand-700 text-white flex items-center justify-center font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         title="Increase hours"
+                        aria-label={`Increase workload hours for ${w.facultyName}`}
                       >
                         <Plus className="w-3 h-3" />
                       </button>

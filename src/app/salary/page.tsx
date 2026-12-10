@@ -74,128 +74,132 @@ export default function SalaryPage() {
 
   // Helper for rendering the printable payslip content
   const renderPayslipContent = (record: SalaryRecord) => (
-    <div className="space-y-4 text-xs text-slate-800">
+    <div className="space-y-4 text-xs text-neutral-800 print:text-black">
       {/* Bio Matrix */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-surface-subtle border border-neutral-200 rounded-[6px]">
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Employee Name</span>
-          <span className="font-semibold text-slate-900">{record.facultyName}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Employee Name</span>
+          <span className="font-semibold text-neutral-900">{record.facultyName}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Employee ID</span>
-          <span className="font-mono font-semibold text-slate-900">{record.empId}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Employee ID</span>
+          <span className="font-mono font-semibold text-neutral-900">{record.empId}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Designation</span>
-          <span className="font-semibold text-slate-900">{record.designation}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Designation</span>
+          <span className="font-semibold text-neutral-900">{record.designation}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Pay Level</span>
-          <span className="font-mono font-semibold text-brand">{record.payLevel}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Pay Level</span>
+          <span className="font-mono font-semibold text-brand-700">{record.payLevel}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Bank &amp; Branch</span>
-          <span className="font-semibold text-slate-900">SBI NIT Campus</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Bank &amp; Branch</span>
+          <span className="font-semibold text-neutral-900">SBI NIT Campus</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Account No.</span>
-          <span className="font-mono font-semibold text-slate-900">{record.accountMasked}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Account No.</span>
+          <span className="font-mono font-semibold text-neutral-900">{record.accountMasked}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">PAN Number</span>
-          <span className="font-mono font-semibold text-slate-900">{record.panNumber}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">PAN Number</span>
+          <span className="font-mono font-semibold text-neutral-900">{record.panNumber}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase font-medium block">Payslip No.</span>
-          <span className="font-mono font-semibold text-slate-900">{record.payslipNo}</span>
+          <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Payslip No.</span>
+          <span className="font-mono font-semibold text-neutral-900">{record.payslipNo}</span>
         </div>
       </div>
 
       {/* Tables: Earnings vs Deductions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="border border-slate-200 rounded overflow-hidden">
-          <div className="bg-slate-100 px-3 py-2 font-bold text-slate-900 flex justify-between">
-            <span>EARNINGS</span>
-            <span>AMOUNT (₹)</span>
+        <div className="border border-neutral-200 rounded-[6px] overflow-hidden flex flex-col justify-between bg-surface">
+          <div>
+            <div className="bg-neutral-50 border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
+              <span>Earnings</span>
+              <span>Amount (₹)</span>
+            </div>
+            <div className="p-3 space-y-2">
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Basic Pay</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.basicPay.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Dearness Allowance (50%)</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.da.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">House Rent Allowance</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.hra.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Special Allowance</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.specialAllowance.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Research Fellowship</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.researchAllowance.toLocaleString("en-IN")}</span>
+              </div>
+            </div>
           </div>
-          <div className="p-3 space-y-2">
-            <div className="flex justify-between">
-              <span className="text-slate-600">Basic Pay:</span>
-              <span className="font-semibold tabular-nums">₹{record.basicPay.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Dearness Allowance (50%):</span>
-              <span className="font-semibold tabular-nums">₹{record.da.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">House Rent Allowance:</span>
-              <span className="font-semibold tabular-nums">₹{record.hra.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Special Allowance:</span>
-              <span className="font-semibold tabular-nums">₹{record.specialAllowance.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Research Fellowship:</span>
-              <span className="font-semibold tabular-nums">₹{record.researchAllowance.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="pt-2 border-t border-slate-200 flex justify-between font-bold">
-              <span>Gross Earnings:</span>
-              <span className="text-emerald-700 tabular-nums">₹{record.grossSalary.toLocaleString("en-IN")}</span>
-            </div>
+          <div className="px-3 py-2.5 bg-surface-subtle border-t border-neutral-200 flex justify-between font-semibold">
+            <span className="text-neutral-900">Gross Earnings</span>
+            <span className="font-mono text-success tabular-nums">₹{record.grossSalary.toLocaleString("en-IN")}</span>
           </div>
         </div>
 
-        <div className="border border-slate-200 rounded overflow-hidden">
-          <div className="bg-slate-100 px-3 py-2 font-bold text-slate-900 flex justify-between">
-            <span>DEDUCTIONS</span>
-            <span>AMOUNT (₹)</span>
+        <div className="border border-neutral-200 rounded-[6px] overflow-hidden flex flex-col justify-between bg-surface">
+          <div>
+            <div className="bg-neutral-50 border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
+              <span>Deductions</span>
+              <span>Amount (₹)</span>
+            </div>
+            <div className="p-3 space-y-2">
+              <div className="flex justify-between">
+                <span className="text-neutral-600">NPS / Employee PF</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.pfDeduction.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Income Tax (TDS)</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.tdsDeduction.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Professional Tax</span>
+                <span className="font-mono font-medium text-neutral-900 tabular-nums">₹{record.professionalTax.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-600">Medical Scheme</span>
+                <span className="font-mono font-medium text-neutral-500 tabular-nums">₹0</span>
+              </div>
+            </div>
           </div>
-          <div className="p-3 space-y-2">
-            <div className="flex justify-between">
-              <span className="text-slate-600">NPS / Employee PF:</span>
-              <span className="font-semibold tabular-nums">₹{record.pfDeduction.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Income Tax (TDS):</span>
-              <span className="font-semibold tabular-nums">₹{record.tdsDeduction.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Professional Tax:</span>
-              <span className="font-semibold tabular-nums">₹{record.professionalTax.toLocaleString("en-IN")}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Medical Scheme:</span>
-              <span className="font-semibold tabular-nums">₹0</span>
-            </div>
-            <div className="pt-7 border-t border-slate-200 flex justify-between font-bold">
-              <span>Total Deductions:</span>
-              <span className="text-rose-700 tabular-nums">₹{record.totalDeductions.toLocaleString("en-IN")}</span>
-            </div>
+          <div className="px-3 py-2.5 bg-surface-subtle border-t border-neutral-200 flex justify-between font-semibold">
+            <span className="text-neutral-900">Total Deductions</span>
+            <span className="font-mono text-danger tabular-nums">₹{record.totalDeductions.toLocaleString("en-IN")}</span>
           </div>
         </div>
       </div>
 
       {/* Net Salary Highlight */}
-      <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div className="p-3.5 bg-success-bg border border-success-border rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div>
-          <span className="font-bold text-emerald-950 block">NET TAKE-HOME SALARY</span>
-          <span className="text-[11px] text-emerald-800">
+          <span className="font-semibold text-neutral-900 uppercase tracking-[0.06em] text-[11px] block">Net Take-Home Salary</span>
+          <span className="text-[11px] text-success font-medium">
             {amountInWords(record.netSalary)}
           </span>
         </div>
-        <div className="text-xl font-bold text-emerald-700 tabular-nums">
+        <div className="text-xl font-semibold font-mono text-success tabular-nums">
           ₹{record.netSalary.toLocaleString("en-IN")}
         </div>
       </div>
 
       {/* Authentication Footer */}
-      <div className="pt-2 flex items-center justify-between text-[11px] border-t border-slate-200">
+      <div className="pt-2.5 flex items-center justify-between text-[11px] border-t border-neutral-200">
         <Badge variant="success" dot>
           NIT Payroll Cell Certified
         </Badge>
-        <div className="text-right text-slate-500">
-          <p className="font-semibold text-slate-800">Registrar &amp; Accounts Officer</p>
+        <div className="text-right text-neutral-500">
+          <p className="font-semibold text-neutral-800">Registrar &amp; Accounts Officer</p>
           <p className="text-[10px]">National Institute of Technology</p>
         </div>
       </div>
@@ -209,20 +213,20 @@ export default function SalaryPage() {
     const isDisbursed = currentFacultySalary.status === "Disbursed";
 
     return (
-      <div className="space-y-5 animate-fade-in text-slate-800">
+      <div className="space-y-5 animate-fade-in text-neutral-800">
         <Breadcrumbs items={[{ label: "Faculty" }, { label: "Salary & Compensation", href: "/salary" }]} />
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="page-title">
                 Salary &amp; Compensation
               </h1>
               <Badge variant="brand">7th Pay Commission Scale</Badge>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {currentFacultySalary.facultyName} • Emp ID: <span className="font-mono font-medium text-slate-800">{currentFacultySalary.empId}</span> • {currentFacultySalary.designation} ({currentFacultySalary.payLevel})
+            <p className="text-xs text-neutral-500 mt-0.5">
+              {currentFacultySalary.facultyName} • Emp ID: <span className="font-mono font-medium text-neutral-800">{currentFacultySalary.empId}</span> • {currentFacultySalary.designation} ({currentFacultySalary.payLevel})
             </p>
           </div>
 
@@ -231,7 +235,7 @@ export default function SalaryPage() {
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="appearance-none pl-3 pr-8 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none cursor-pointer focus:border-slate-500"
+                className="appearance-none h-8 pl-3 pr-8 rounded-[6px] border border-neutral-300 bg-surface text-xs font-medium text-neutral-800 outline-none cursor-pointer focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               >
                 {facultySalaries.map((s) => (
                   <option key={s.id} value={s.month}>
@@ -239,7 +243,7 @@ export default function SalaryPage() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-neutral-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             <Button
@@ -255,48 +259,48 @@ export default function SalaryPage() {
 
         {/* KPI Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-            <span className="text-[11px] font-medium text-slate-500 uppercase">Gross Salary</span>
-            <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+            <span className="overline-label block">Gross Salary</span>
+            <p className="stat-value mt-1">
               ₹{currentFacultySalary.grossSalary.toLocaleString("en-IN")}
             </p>
-            <span className="text-[10px] text-slate-500">Basic + DA (50%) + HRA</span>
+            <span className="text-[11px] text-neutral-500 block mt-1">Basic + DA (50%) + HRA</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-            <span className="text-[11px] font-medium text-slate-500 uppercase">Total Deductions</span>
-            <p className="text-xl font-bold text-rose-700 mt-0.5 tabular-nums">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+            <span className="overline-label block">Total Deductions</span>
+            <p className="stat-value text-danger mt-1">
               ₹{currentFacultySalary.totalDeductions.toLocaleString("en-IN")}
             </p>
-            <span className="text-[10px] text-rose-600">NPS + TDS + Professional Tax</span>
+            <span className="text-[11px] text-danger block mt-1">NPS + TDS + Professional Tax</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-            <span className="text-[11px] font-medium text-slate-500 uppercase">Net Disbursed Pay</span>
-            <p className="text-xl font-bold text-emerald-700 mt-0.5 tabular-nums">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+            <span className="overline-label block">Net Disbursed Pay</span>
+            <p className="stat-value text-success mt-1">
               ₹{currentFacultySalary.netSalary.toLocaleString("en-IN")}
             </p>
-            <span className="text-[10px] text-emerald-600">
+            <span className="text-[11px] text-success block mt-1">
               {isDisbursed ? `Credited on ${currentFacultySalary.disbursementDate}` : "Processing Transfer"}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-            <span className="text-[11px] font-medium text-slate-500 uppercase">Annual CTC Sanctioned</span>
-            <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">₹23.12 Lakhs</p>
-            <span className="text-[10px] text-slate-500">AY 2026–27 Schedule</span>
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+            <span className="overline-label block">Annual CTC Sanctioned</span>
+            <p className="stat-value mt-1">₹23.12 Lakhs</p>
+            <span className="text-[11px] text-neutral-500 block mt-1">AY 2026–27 Schedule</span>
           </div>
         </div>
 
         {/* Credit Confirmation Banner */}
-        <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-950">
+        <div className="p-3.5 rounded-[10px] bg-success-bg border border-success-border border-l-[3px] border-l-success-solid flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-success shrink-0" strokeWidth={1.5} />
             <div>
-              <p className="font-semibold">
-                {currentFacultySalary.month} Salary Disbursed: ₹{currentFacultySalary.netSalary.toLocaleString("en-IN")}
+              <p className="font-semibold text-neutral-900">
+                {currentFacultySalary.month} Salary Disbursed: <span className="font-mono">₹{currentFacultySalary.netSalary.toLocaleString("en-IN")}</span>
               </p>
-              <p className="text-emerald-800 text-[11px] mt-0.5">
+              <p className="text-success text-[11px] mt-0.5">
                 NEFT transfer completed to {currentFacultySalary.bankName} (A/C {currentFacultySalary.accountMasked}) on {currentFacultySalary.disbursementDate}.
               </p>
             </div>
@@ -312,120 +316,122 @@ export default function SalaryPage() {
 
         {/* Earnings & Deductions Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="p-4 rounded-lg bg-white border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 space-y-3">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">Earnings &amp; Allowances</h3>
-                <p className="text-[11px] text-slate-500">Approved 7th CPC Level 12 Structure</p>
+                <h3 className="font-semibold text-neutral-900 text-sm">Earnings &amp; Allowances</h3>
+                <p className="text-[11px] text-neutral-500">Approved 7th CPC Level 12 Structure</p>
               </div>
               <Badge variant="brand">Gross Components</Badge>
             </div>
 
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-neutral-200/70 text-xs">
               <div className="py-2 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">Basic Pay</p>
-                  <p className="text-[10px] text-slate-400">Level 12 Index 1</p>
+                  <p className="font-medium text-neutral-800">Basic Pay</p>
+                  <p className="text-[11px] text-neutral-400">Level 12 Index 1</p>
                 </div>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-neutral-900 tabular-nums">
                   ₹{currentFacultySalary.basicPay.toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">Dearness Allowance (DA)</p>
-                  <p className="text-[10px] text-slate-400">50% of Basic Pay</p>
+                  <p className="font-medium text-neutral-800">Dearness Allowance (DA)</p>
+                  <p className="text-[11px] text-neutral-400">50% of Basic Pay</p>
                 </div>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-neutral-900 tabular-nums">
                   ₹{currentFacultySalary.da.toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">House Rent Allowance (HRA)</p>
-                  <p className="text-[10px] text-slate-400">27% Category X/Y</p>
+                  <p className="font-medium text-neutral-800">House Rent Allowance (HRA)</p>
+                  <p className="text-[11px] text-neutral-400">27% Category X/Y</p>
                 </div>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-neutral-900 tabular-nums">
                   ₹{currentFacultySalary.hra.toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">Special Academic Allowance</p>
-                  <p className="text-[10px] text-slate-400">Teaching Allowance</p>
+                  <p className="font-medium text-neutral-800">Special Academic Allowance</p>
+                  <p className="text-[11px] text-neutral-400">Teaching Allowance</p>
                 </div>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-neutral-900 tabular-nums">
                   ₹{currentFacultySalary.specialAllowance.toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">Research &amp; Innovation Grant</p>
-                  <p className="text-[10px] text-slate-400">Monthly Fellowship</p>
+                  <p className="font-medium text-neutral-800">Research &amp; Innovation Grant</p>
+                  <p className="text-[11px] text-neutral-400">Monthly Fellowship</p>
                 </div>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-neutral-900 tabular-nums">
                   ₹{currentFacultySalary.researchAllowance.toLocaleString("en-IN")}
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-900">Total Gross Earnings</span>
-              <span className="text-emerald-700 tabular-nums">
+            <div className="pt-2.5 border-t border-neutral-200 flex items-center justify-between text-xs font-semibold">
+              <span className="text-neutral-900">Total Gross Earnings</span>
+              <span className="font-mono text-success tabular-nums">
                 ₹{currentFacultySalary.grossSalary.toLocaleString("en-IN")}
               </span>
             </div>
           </div>
 
-          <div className="p-4 rounded-lg bg-white border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Statutory Deductions</h3>
-                <p className="text-[11px] text-slate-500">Provident fund, tax withholdings</p>
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col justify-between space-y-3">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
+                <div>
+                  <h3 className="font-semibold text-neutral-900 text-sm">Statutory Deductions</h3>
+                  <p className="text-[11px] text-neutral-500">Provident fund, tax withholdings</p>
+                </div>
+                <Badge variant="danger">Withholdings</Badge>
               </div>
-              <Badge variant="danger">Withholdings</Badge>
+
+              <div className="divide-y divide-neutral-200/70 text-xs">
+                <div className="py-2 flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-neutral-800">National Pension Scheme (NPS / PF)</p>
+                    <p className="text-[11px] text-neutral-400">10% of Basic+DA</p>
+                  </div>
+                  <span className="font-mono font-semibold text-danger tabular-nums">
+                    ₹{currentFacultySalary.pfDeduction.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="py-2 flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-neutral-800">Income Tax (TDS)</p>
+                    <p className="text-[11px] text-neutral-400">Monthly Tax Withholding</p>
+                  </div>
+                  <span className="font-mono font-semibold text-danger tabular-nums">
+                    ₹{currentFacultySalary.tdsDeduction.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="py-2 flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-neutral-800">Professional Tax (PT)</p>
+                    <p className="text-[11px] text-neutral-400">State Statutory Standard</p>
+                  </div>
+                  <span className="font-mono font-semibold text-danger tabular-nums">
+                    ₹{currentFacultySalary.professionalTax.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="py-2 flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-neutral-800">Campus Medical Insurance</p>
+                    <p className="text-[11px] text-neutral-400">NIT Contributory Scheme</p>
+                  </div>
+                  <span className="font-mono font-semibold text-neutral-500 tabular-nums">₹0 (Subsidized)</span>
+                </div>
+              </div>
             </div>
 
-            <div className="divide-y divide-slate-100 text-xs">
-              <div className="py-2 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-slate-800">National Pension Scheme (NPS / PF)</p>
-                  <p className="text-[10px] text-slate-400">10% of Basic+DA</p>
-                </div>
-                <span className="font-semibold text-rose-700 tabular-nums">
-                  ₹{currentFacultySalary.pfDeduction.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-slate-800">Income Tax (TDS)</p>
-                  <p className="text-[10px] text-slate-400">Monthly Tax Withholding</p>
-                </div>
-                <span className="font-semibold text-rose-700 tabular-nums">
-                  ₹{currentFacultySalary.tdsDeduction.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-slate-800">Professional Tax (PT)</p>
-                  <p className="text-[10px] text-slate-400">State Statutory Standard</p>
-                </div>
-                <span className="font-semibold text-rose-700 tabular-nums">
-                  ₹{currentFacultySalary.professionalTax.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-slate-800">Campus Medical Insurance</p>
-                  <p className="text-[10px] text-slate-400">NIT Contributory Scheme</p>
-                </div>
-                <span className="font-semibold text-slate-500 tabular-nums">₹0 (Subsidized)</span>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-900">Total Monthly Deductions</span>
-              <span className="text-rose-700 tabular-nums">
+            <div className="pt-2.5 border-t border-neutral-200 flex items-center justify-between text-xs font-semibold">
+              <span className="text-neutral-900">Total Monthly Deductions</span>
+              <span className="font-mono text-danger tabular-nums">
                 ₹{currentFacultySalary.totalDeductions.toLocaleString("en-IN")}
               </span>
             </div>
@@ -477,19 +483,19 @@ export default function SalaryPage() {
   // VIEW 2: HOD / ADMINISTRATION PORTAL VIEW
   // =========================================================================
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Administration" }, { label: "Payroll & Salary", href: "/salary" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Payroll &amp; Salary Administration
             </h1>
             <Badge variant="brand">Dean Office &amp; Accounts</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Faculty and staff compensation registry, NEFT bank batch transmissions, and statutory compliance
           </p>
         </div>
@@ -515,55 +521,55 @@ export default function SalaryPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Total Payroll Allocation</span>
-          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">₹1.24 Cr</p>
-          <span className="text-[10px] text-slate-500">142 Teaching &amp; Staff Members</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Total Payroll Allocation</span>
+          <p className="stat-value mt-1">₹1.24 Cr</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">142 Teaching &amp; Staff Members</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Disbursed to Date</span>
-          <p className="text-xl font-bold text-emerald-700 mt-0.5 tabular-nums">₹1.18 Cr</p>
-          <span className="text-[10px] text-emerald-600">95.2% via SBI NEFT Batch</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Disbursed to Date</span>
+          <p className="stat-value text-success mt-1">₹1.18 Cr</p>
+          <span className="text-[11px] text-success block mt-1">95.2% via SBI NEFT Batch</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Pending Processing</span>
-          <p className="text-xl font-bold text-amber-700 mt-0.5 tabular-nums">₹6.5 Lakhs</p>
-          <span className="text-[10px] text-amber-600">Visiting &amp; Ad-hoc Cadre</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Pending Processing</span>
+          <p className="stat-value text-warning mt-1">₹6.5 Lakhs</p>
+          <span className="text-[11px] text-warning block mt-1">Visiting &amp; Ad-hoc Cadre</span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Statutory Withholdings</span>
-          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">₹31.8 Lakhs</p>
-          <span className="text-[10px] text-slate-500">Remitted to ITD &amp; EPFO</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Statutory Withholdings</span>
+          <p className="stat-value mt-1">₹31.8 Lakhs</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">Remitted to ITD &amp; EPFO</span>
         </div>
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search employee by name or ID..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-slate-500"
+              className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[6px] outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             />
           </div>
 
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
             {["All", "Disbursed", "Processing", "On Hold"].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 font-medium rounded-md transition ${
+                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
                   statusFilter === st
-                    ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                    : "text-neutral-600 hover:text-neutral-900"
                 }`}
               >
                 {st}
@@ -573,56 +579,59 @@ export default function SalaryPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-semibold">
-                <th className="py-2.5 px-3">Employee Name</th>
-                <th className="py-2.5 px-3">Emp ID</th>
-                <th className="py-2.5 px-3">Designation</th>
-                <th className="py-2.5 px-3">Bank A/C</th>
-                <th className="py-2.5 px-3 text-right">Gross Pay</th>
-                <th className="py-2.5 px-3 text-right">Deductions</th>
-                <th className="py-2.5 px-3 text-right">Net Disbursed</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+              <tr>
+                <th className="py-2.5 px-3.5">Employee Name</th>
+                <th className="py-2.5 px-3.5">Emp ID</th>
+                <th className="py-2.5 px-3.5">Designation</th>
+                <th className="py-2.5 px-3.5">Bank A/C</th>
+                <th className="py-2.5 px-3.5 text-right">Gross Pay</th>
+                <th className="py-2.5 px-3.5 text-right">Deductions</th>
+                <th className="py-2.5 px-3.5 text-right">Net Disbursed</th>
+                <th className="py-2.5 px-3.5">Status</th>
+                <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-200/70">
               {filteredSalaries.map((sal) => (
-                <tr key={sal.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-slate-900">{sal.facultyName}</td>
-                  <td className="py-2.5 px-3 font-mono text-slate-700">{sal.empId}</td>
-                  <td className="py-2.5 px-3 text-slate-600">{sal.designation}</td>
-                  <td className="py-2.5 px-3 font-mono text-slate-600">{sal.accountMasked}</td>
-                  <td className="py-2.5 px-3 text-right font-medium text-slate-900 tabular-nums">
+                <tr key={sal.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{sal.facultyName}</td>
+                  <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{sal.empId}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{sal.designation}</td>
+                  <td className="py-2.5 px-3.5 font-mono text-neutral-500 whitespace-nowrap">{sal.accountMasked}</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono font-medium text-neutral-900 tabular-nums whitespace-nowrap">
                     ₹{sal.grossSalary.toLocaleString("en-IN")}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-medium text-rose-700 tabular-nums">
+                  <td className="py-2.5 px-3.5 text-right font-mono font-medium text-danger tabular-nums whitespace-nowrap">
                     ₹{sal.totalDeductions.toLocaleString("en-IN")}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-bold text-emerald-700 tabular-nums">
+                  <td className="py-2.5 px-3.5 text-right font-mono font-semibold text-success tabular-nums whitespace-nowrap">
                     ₹{sal.netSalary.toLocaleString("en-IN")}
                   </td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-3.5 whitespace-nowrap">
                     <Badge variant={sal.status === "Disbursed" ? "success" : "warning"} dot>
                       {sal.status}
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                     {sal.status === "Disbursed" ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="xs"
                         onClick={() => setActivePayslip(sal)}
-                        className="px-2 py-1 text-xs font-medium text-brand hover:underline"
+                        className="text-brand-700 hover:text-brand-800"
                       >
                         Payslip
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button
+                        variant="primary"
+                        size="xs"
                         onClick={() => disburseSalary(sal.id)}
-                        className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium transition"
                       >
                         Release Pay
-                      </button>
+                      </Button>
                     )}
                   </td>
                 </tr>
@@ -632,18 +641,20 @@ export default function SalaryPage() {
         </div>
 
         {filteredSalaries.length === 0 && (
-          <EmptyState
-            icon={CreditCard}
-            title="No payroll records found"
-            description="Adjust your search criteria or switch status filter."
-            action={{
-              label: "Reset Search",
-              onClick: () => {
-                setSearchTerm("");
-                setStatusFilter("All");
-              },
-            }}
-          />
+          <div className="p-6">
+            <EmptyState
+              icon={CreditCard}
+              title="No payroll records found"
+              description="Adjust your search criteria or switch status filter."
+              action={{
+                label: "Reset Search",
+                onClick: () => {
+                  setSearchTerm("");
+                  setStatusFilter("All");
+                },
+              }}
+            />
+          </div>
         )}
       </div>
 

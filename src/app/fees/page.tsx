@@ -120,20 +120,20 @@ export default function FeesPage() {
         />
 
         {/* Student Fee Header */}
-        <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-lg shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              <h1 className="page-title">
                 Fees &amp; Financial Ledger
               </h1>
               <Badge variant={isCleared ? "success" : "warning"} size="sm" dot>
                 {isCleared ? "Dues Cleared" : "Outstanding Balance"}
               </Badge>
             </div>
-            <p className="text-xs text-slate-600 mt-0.5">
-              {studentFeeRecord.studentName} • USN: <span className="font-mono font-semibold text-slate-900">{studentFeeRecord.usn}</span>
+            <p className="text-xs text-neutral-600 mt-0.5">
+              {studentFeeRecord.studentName} • USN: <span className="font-mono font-semibold text-neutral-900">{studentFeeRecord.usn}</span>
             </p>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-neutral-500 mt-0.5">
               Academic Session {studentFeeRecord.academicYear} • Semester V B.Tech (Computer Science &amp; Engineering)
             </p>
           </div>
@@ -179,50 +179,50 @@ export default function FeesPage() {
 
         {/* 4 Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+            <span className="overline-label block">
               Semester Tariff
             </span>
-            <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
-              ₹{studentFeeRecord.totalFee.toLocaleString()}
+            <p className="stat-value mt-1">
+              ₹{studentFeeRecord.totalFee.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-slate-500 font-medium">Standard Tuition &amp; Exam Fee</span>
+            <span className="text-[11px] text-neutral-500 font-medium block mt-1">Standard Tuition &amp; Exam Fee</span>
           </div>
 
-          <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+            <span className="overline-label block">
               Amount Paid
             </span>
-            <p className="text-xl font-bold text-emerald-700 mt-1 tabular-nums">
-              ₹{studentFeeRecord.paidAmount.toLocaleString()}
+            <p className="stat-value text-success mt-1">
+              ₹{studentFeeRecord.paidAmount.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-emerald-700 font-medium">
+            <span className="text-[11px] text-success font-medium block mt-1">
               {((studentFeeRecord.paidAmount / studentFeeRecord.totalFee) * 100).toFixed(0)}% Received &amp; Verified
             </span>
           </div>
 
-          <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+            <span className="overline-label block">
               Balance Pending
             </span>
-            <p className={`text-xl font-bold mt-1 tabular-nums ${isCleared ? "text-emerald-700" : "text-red-700"}`}>
-              ₹{studentFeeRecord.pendingAmount.toLocaleString()}
+            <p className={`stat-value mt-1 ${isCleared ? "text-success" : "text-danger"}`}>
+              ₹{studentFeeRecord.pendingAmount.toLocaleString("en-IN")}
             </p>
-            <span className={`text-[11px] font-medium ${isCleared ? "text-emerald-700" : "text-red-700"}`}>
+            <span className={`text-[11px] font-medium block mt-1 ${isCleared ? "text-success" : "text-danger"}`}>
               {isCleared ? "Zero balance" : `Due by ${studentFeeRecord.dueDate}`}
             </span>
           </div>
 
-          <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+            <span className="overline-label block">
               Exam Clearance
             </span>
-            <div className="flex items-center gap-1.5 mt-1">
+            <div className="flex items-center gap-1.5 mt-1.5">
               <Badge variant={isCleared ? "success" : "warning"} size="md" dot>
                 {isCleared ? "Cleared for CIE" : "Provisional Hold"}
               </Badge>
             </div>
-            <span className="text-[11px] text-slate-500 font-medium mt-1 block">
+            <span className="text-[11px] text-neutral-500 font-medium mt-1.5 block">
               {isCleared ? "Hall Ticket generated" : "Clear dues prior to CIE-1"}
             </span>
           </div>
@@ -230,22 +230,22 @@ export default function FeesPage() {
 
         {/* Due Notice Banner if pending */}
         {!isCleared && (
-          <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900">
+          <div className="p-3.5 rounded-[10px] bg-warning-bg border border-warning-border border-l-[3px] border-l-warning-solid flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-warning shrink-0 mt-0.5" strokeWidth={1.5} />
               <div>
-                <p className="font-semibold text-amber-950">
-                  Semester V Installment 2 Pending: ₹{studentFeeRecord.pendingAmount.toLocaleString()}
+                <p className="font-semibold text-neutral-900">
+                  Semester V Installment 2 Pending: <span className="font-mono">₹{studentFeeRecord.pendingAmount.toLocaleString("en-IN")}</span>
                 </p>
-                <p className="text-amber-800 mt-0.5">
+                <p className="text-warning mt-0.5">
                   Payment is due by {studentFeeRecord.dueDate}. Late submissions after this deadline incur a standard university surcharge.
                 </p>
               </div>
             </div>
             <Button
               size="xs"
-              variant="outline"
-              className="border-amber-300 text-amber-950 hover:bg-amber-100 shrink-0"
+              variant="primary"
+              className="shrink-0"
               onClick={() => {
                 setPaymentAmount(studentFeeRecord.pendingAmount);
                 setShowPaymentModal(true);
@@ -257,9 +257,9 @@ export default function FeesPage() {
         )}
 
         {/* Fee Breakdown Table */}
-        <div className="bg-white border border-slate-200 rounded-lg shadow-subtle">
-          <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
+        <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-neutral-900">
               Fee Structure &amp; Installments
             </h2>
             <Badge variant="neutral" size="sm">
@@ -268,42 +268,42 @@ export default function FeesPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px] tracking-wider">
+              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3">Item / Description</th>
-                  <th className="py-2.5 px-3 text-right">Standard Tariff (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Paid (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Balance (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Status</th>
+                  <th className="py-2.5 px-3.5">Item / Description</th>
+                  <th className="py-2.5 px-3.5 text-right">Standard Tariff (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right">Paid (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right">Balance (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-normal">
-                <tr className="hover:bg-slate-50 transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-slate-900">Tuition Fee (Term 1)</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-700">₹75,000</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-emerald-700 font-medium">₹75,000</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-500">₹0</td>
-                  <td className="py-2.5 px-3 text-right">
+              <tbody className="divide-y divide-neutral-200/70 font-normal">
+                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-medium text-neutral-900">Tuition Fee (Term 1)</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹75,000</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-success font-medium">₹75,000</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-500">₹0</td>
+                  <td className="py-2.5 px-3.5 text-right">
                     <Badge variant="success" size="sm">Cleared</Badge>
                   </td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-slate-900">Lab &amp; Computing Infrastructure</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-700">₹30,000</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-500">₹0</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-red-700 font-medium">₹30,000</td>
-                  <td className="py-2.5 px-3 text-right">
+                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-medium text-neutral-900">Lab &amp; Computing Infrastructure</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹30,000</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-500">₹0</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-danger font-medium">₹30,000</td>
+                  <td className="py-2.5 px-3.5 text-right">
                     <Badge variant={isCleared ? "success" : "warning"} size="sm">
                       {isCleared ? "Cleared" : "Pending"}
                     </Badge>
                   </td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-slate-900">Library &amp; University Examination Fee</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-700">₹20,000</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-slate-500">₹0</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums text-red-700 font-medium">₹20,000</td>
-                  <td className="py-2.5 px-3 text-right">
+                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-medium text-neutral-900">Library &amp; University Examination Fee</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹20,000</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-500">₹0</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-danger font-medium">₹20,000</td>
+                  <td className="py-2.5 px-3.5 text-right">
                     <Badge variant={isCleared ? "success" : "warning"} size="sm">
                       {isCleared ? "Cleared" : "Pending"}
                     </Badge>
@@ -332,14 +332,14 @@ export default function FeesPage() {
                 disabled={paymentAmount <= 0}
                 onClick={handleConfirmPayment}
               >
-                Confirm &amp; Pay ₹{paymentAmount.toLocaleString()}
+                Confirm &amp; Pay ₹{paymentAmount.toLocaleString("en-IN")}
               </Button>
             </>
           }
         >
           <div className="space-y-4 text-xs">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+              <label className="overline-label block mb-1">
                 Payment Amount (₹)
               </label>
               <input
@@ -347,15 +347,15 @@ export default function FeesPage() {
                 value={paymentAmount}
                 onChange={(e) => setPaymentAmount(Number(e.target.value))}
                 max={studentFeeRecord.pendingAmount}
-                className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 font-mono"
+                className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 font-mono tabular-nums"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
-                Total outstanding due: ₹{studentFeeRecord.pendingAmount.toLocaleString()}
+              <p className="text-[11px] text-neutral-500 mt-1">
+                Total outstanding due: <span className="font-mono font-medium">₹{studentFeeRecord.pendingAmount.toLocaleString("en-IN")}</span>
               </p>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+              <label className="overline-label block mb-1">
                 Payment Channel
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -372,13 +372,13 @@ export default function FeesPage() {
                       key={method.id}
                       type="button"
                       onClick={() => setSelectedMethod(method.id as any)}
-                      className={`p-2 rounded border text-left text-xs transition-colors flex items-center gap-2 ${
+                      className={`p-2.5 rounded-[6px] border text-left text-xs transition-colors flex items-center gap-2 ${
                         isSel
-                          ? "border-slate-900 bg-slate-50 text-slate-900 font-medium"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
+                          : "border-neutral-200 text-neutral-700 hover:bg-neutral-100/70"
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 text-slate-500" />
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{method.label}</span>
                     </button>
                   );
@@ -386,8 +386,8 @@ export default function FeesPage() {
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+            <p className="text-[11px] text-neutral-500 pt-2 border-t border-neutral-200 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-success shrink-0" />
               Direct credit to National Institute of Technology Secretariat Accounts.
             </p>
           </div>
@@ -427,50 +427,50 @@ export default function FeesPage() {
               </>
             }
           >
-            <div className="border border-slate-200 rounded p-4 space-y-3 bg-slate-50/50 text-xs">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div className="border border-neutral-200 rounded-[6px] p-4 space-y-3 bg-surface-subtle text-xs">
+              <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
                 <div>
-                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">Receipt Number</span>
-                  <span className="font-mono font-semibold text-slate-900">{activeReceipt.receiptNo}</span>
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Receipt Number</span>
+                  <span className="font-mono font-semibold text-neutral-900">{activeReceipt.receiptNo}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">Date</span>
-                  <span className="font-mono text-slate-700">{activeReceipt.date}</span>
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-[0.06em] font-semibold block">Date</span>
+                  <span className="font-mono text-neutral-700">{activeReceipt.date}</span>
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-200/60 text-xs">
+              <div className="divide-y divide-neutral-200/70 text-xs">
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-slate-500">Student Name:</span>
-                  <span className="font-medium text-slate-900">{activeReceipt.studentName}</span>
+                  <span className="text-neutral-500">Student Name:</span>
+                  <span className="font-medium text-neutral-900">{activeReceipt.studentName}</span>
                 </div>
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-slate-500">USN / Roll No:</span>
-                  <span className="font-mono font-medium text-slate-900">{activeReceipt.usn}</span>
+                  <span className="text-neutral-500">USN / Roll No:</span>
+                  <span className="font-mono font-medium text-neutral-900">{activeReceipt.usn}</span>
                 </div>
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-slate-500">Program / Semester:</span>
-                  <span className="text-slate-800">{activeReceipt.semester}</span>
+                  <span className="text-neutral-500">Program / Semester:</span>
+                  <span className="text-neutral-800">{activeReceipt.semester}</span>
                 </div>
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-slate-500">Channel / Method:</span>
-                  <span className="text-slate-800">{activeReceipt.paymentMethod}</span>
+                  <span className="text-neutral-500">Channel / Method:</span>
+                  <span className="text-neutral-800">{activeReceipt.paymentMethod}</span>
                 </div>
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-slate-500">Transaction ID:</span>
-                  <span className="font-mono text-slate-700">{activeReceipt.transactionId}</span>
+                  <span className="text-neutral-500">Transaction ID:</span>
+                  <span className="font-mono text-neutral-700">{activeReceipt.transactionId}</span>
                 </div>
-                <div className="py-2 flex justify-between items-center text-sm font-bold border-t border-slate-200 pt-2">
-                  <span className="text-slate-900">Total Amount Credited:</span>
-                  <span className="font-mono text-emerald-800">₹{activeReceipt.amount.toLocaleString()}</span>
+                <div className="py-2 flex justify-between items-center text-sm font-semibold border-t border-neutral-200 pt-2.5">
+                  <span className="text-neutral-900">Total Amount Credited:</span>
+                  <span className="font-mono text-success tabular-nums">₹{activeReceipt.amount.toLocaleString("en-IN")}</span>
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-between border-t border-slate-200">
+              <div className="pt-2.5 flex items-center justify-between border-t border-neutral-200">
                 <Badge variant="success" size="sm" dot>
                   Verified &amp; Reconciled
                 </Badge>
-                <span className="text-[10px] text-slate-500 text-right">
+                <span className="text-[11px] text-neutral-500 text-right">
                   Accounts Officer, NIT Secretariat
                 </span>
               </div>
@@ -485,7 +485,7 @@ export default function FeesPage() {
   // VIEW 2 & 3: HOD AND ADMINISTRATION PORTAL VIEW
   // =========================================================================
   return (
-    <div className="space-y-5 animate-fade-in font-sans pb-10">
+    <div className="space-y-5 animate-fade-in font-sans pb-10 text-neutral-800">
       <Breadcrumbs
         items={[
           { label: "Institutional Finance", href: "/fees" },
@@ -494,17 +494,17 @@ export default function FeesPage() {
       />
 
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-lg shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Fee &amp; Payment Management Ledger
             </h1>
             <Badge variant="brand" size="sm">
               Accounts &amp; Finance
             </Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Tuition fee payment collection tracking, installment receipts, and examination hall ticket clearance
           </p>
         </div>
@@ -521,70 +521,70 @@ export default function FeesPage() {
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Total Receivable
           </span>
-          <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
-            ₹{totalReceivable.toLocaleString()}
+          <p className="stat-value mt-1">
+            ₹{totalReceivable.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-slate-500 font-medium">{fees.length} Enrolled Students</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">{fees.length} Enrolled Students</span>
         </div>
 
-        <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Total Collected
           </span>
-          <p className="text-xl font-bold text-emerald-700 mt-1 tabular-nums">
-            ₹{totalCollected.toLocaleString()}
+          <p className="stat-value text-success mt-1">
+            ₹{totalCollected.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-emerald-700 font-medium">Reconciled via Bank Gateway</span>
+          <span className="text-[11px] text-success font-medium block mt-1">Reconciled via Bank Gateway</span>
         </div>
 
-        <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Outstanding Dues
           </span>
-          <p className="text-xl font-bold text-red-700 mt-1 tabular-nums">
-            ₹{totalPending.toLocaleString()}
+          <p className="stat-value text-danger mt-1">
+            ₹{totalPending.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-red-700 font-medium">Pending Clearance</span>
+          <span className="text-[11px] text-danger font-medium block mt-1">Pending Clearance</span>
         </div>
 
-        <div className="p-3.5 bg-white border border-slate-200 rounded-lg shadow-subtle">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Clearance Rate
           </span>
-          <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {clearanceRate}%
           </p>
-          <span className="text-[11px] text-slate-500 font-medium">Target &gt;80% Achieved</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Target &gt;80% Achieved</span>
         </div>
       </div>
 
       {/* Filter and Ledger Table */}
-      <div className="bg-white border border-slate-200 rounded-lg shadow-subtle">
-        <div className="p-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full max-w-xs">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search student name or USN..."
-              className="w-full h-8 pl-8 pr-3 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             />
           </div>
 
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
             {["All", "Paid", "Partial", "Pending"].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors whitespace-nowrap ${
                   statusFilter === st
-                    ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                    : "text-neutral-600 hover:text-neutral-900"
                 }`}
               >
                 {st}
@@ -605,30 +605,30 @@ export default function FeesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px] tracking-wider">
+              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3">Student Name</th>
-                  <th className="py-2.5 px-3">Roll No / USN</th>
-                  <th className="py-2.5 px-3">Semester</th>
-                  <th className="py-2.5 px-3 text-right">Total Tariff (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Paid (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Balance Due (₹)</th>
-                  <th className="py-2.5 px-3">Due Date</th>
-                  <th className="py-2.5 px-3 text-right">Clearance Status</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2.5 px-3.5">Student Name</th>
+                  <th className="py-2.5 px-3.5">Roll No / USN</th>
+                  <th className="py-2.5 px-3.5">Semester</th>
+                  <th className="py-2.5 px-3.5 text-right">Total Tariff (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right">Paid (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right">Balance Due (₹)</th>
+                  <th className="py-2.5 px-3.5">Due Date</th>
+                  <th className="py-2.5 px-3.5 text-right">Clearance Status</th>
+                  <th className="py-2.5 px-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-normal">
+              <tbody className="divide-y divide-neutral-200/70 font-normal">
                 {filteredFees.map((fee) => (
-                  <tr key={fee.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-2.5 px-3 font-medium text-slate-900">{fee.studentName}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-600">{fee.usn}</td>
-                    <td className="py-2.5 px-3 text-slate-600">Sem {fee.semester}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-slate-700">₹{fee.totalFee.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-emerald-700 font-medium">₹{fee.paidAmount.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-red-700 font-medium">₹{fee.pendingAmount.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px]">{fee.dueDate}</td>
-                    <td className="py-2.5 px-3 text-right">
+                  <tr key={fee.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{fee.studentName}</td>
+                    <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{fee.usn}</td>
+                    <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">Sem {fee.semester}</td>
+                    <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700 whitespace-nowrap">₹{fee.totalFee.toLocaleString("en-IN")}</td>
+                    <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-success font-medium whitespace-nowrap">₹{fee.paidAmount.toLocaleString("en-IN")}</td>
+                    <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-danger font-medium whitespace-nowrap">₹{fee.pendingAmount.toLocaleString("en-IN")}</td>
+                    <td className="py-2.5 px-3.5 text-neutral-500 font-mono text-[11px] whitespace-nowrap">{fee.dueDate}</td>
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       <Badge
                         variant={fee.status === "Paid" ? "success" : fee.status === "Partial" ? "warning" : "danger"}
                         size="sm"
@@ -636,7 +636,7 @@ export default function FeesPage() {
                         {fee.status === "Paid" ? "Cleared" : "Hold"}
                       </Badge>
                     </td>
-                    <td className="py-2.5 px-3 text-right">
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       {fee.status === "Paid" ? (
                         <Button
                           variant="outline"

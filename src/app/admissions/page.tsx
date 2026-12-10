@@ -44,19 +44,19 @@ export default function AdmissionsPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Administration" }, { label: "Admissions", href: "/admissions" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               B.Tech Admissions Pipeline 2026–27
             </h1>
             <Badge variant="brand">Admissions Office</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Candidate verification, entrance exam rank scrutiny, and seat allocation
           </p>
         </div>
@@ -72,28 +72,28 @@ export default function AdmissionsPage() {
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search candidate name or application number..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-slate-500"
+              className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[6px] outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             />
           </div>
 
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
             {["All", "Applied", "Under Review", "Approved", "Admitted"].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 font-medium rounded-md transition ${
+                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
                   statusFilter === st
-                    ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                    : "text-neutral-600 hover:text-neutral-900"
                 }`}
               >
                 {st}
@@ -103,55 +103,57 @@ export default function AdmissionsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-semibold">
-                <th className="py-2.5 px-3">App Number</th>
-                <th className="py-2.5 px-3">Applicant Name</th>
-                <th className="py-2.5 px-3">Program Applied</th>
-                <th className="py-2.5 px-3">Entrance Exam</th>
-                <th className="py-2.5 px-3 text-right">Rank</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+              <tr>
+                <th className="py-2.5 px-3.5">App Number</th>
+                <th className="py-2.5 px-3.5">Applicant Name</th>
+                <th className="py-2.5 px-3.5">Program Applied</th>
+                <th className="py-2.5 px-3.5">Entrance Exam</th>
+                <th className="py-2.5 px-3.5 text-right">Rank</th>
+                <th className="py-2.5 px-3.5">Category</th>
+                <th className="py-2.5 px-3.5">Status</th>
+                <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-200/70">
               {filteredAdmissions.map((adm) => (
-                <tr key={adm.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-2.5 px-3 font-mono font-medium text-slate-800">{adm.appNumber}</td>
-                  <td className="py-2.5 px-3">
-                    <p className="font-semibold text-slate-900">{adm.fullName}</p>
-                    <p className="text-[10px] text-slate-400">{adm.email} • {adm.phone}</p>
+                <tr key={adm.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-700 whitespace-nowrap">{adm.appNumber}</td>
+                  <td className="py-2.5 px-3.5">
+                    <p className="font-medium text-neutral-900 whitespace-nowrap">{adm.fullName}</p>
+                    <p className="text-[11px] text-neutral-500 whitespace-nowrap">{adm.email} • {adm.phone}</p>
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700">{adm.program}</td>
-                  <td className="py-2.5 px-3 text-slate-600">{adm.entranceExam}</td>
-                  <td className="py-2.5 px-3 text-right font-medium text-slate-900 tabular-nums">
+                  <td className="py-2.5 px-3.5 text-neutral-700">{adm.program}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{adm.entranceExam}</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono font-medium text-neutral-900 tabular-nums whitespace-nowrap">
                     #{adm.rank}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-600">{adm.category}</td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{adm.category}</td>
+                  <td className="py-2.5 px-3.5 whitespace-nowrap">
                     <Badge variant={getStatusVariant(adm.status) as any} dot>
                       {adm.status}
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
                       {adm.status !== "Admitted" && (
-                        <button
+                        <Button
+                          variant="primary"
+                          size="xs"
                           onClick={() => updateAdmissionStatus(adm.id, "Admitted")}
-                          className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium transition"
                         >
                           Confirm Seat
-                        </button>
+                        </Button>
                       )}
                       {adm.status === "Applied" && (
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="xs"
                           onClick={() => updateAdmissionStatus(adm.id, "Under Review")}
-                          className="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-medium transition"
                         >
                           Review
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </td>
@@ -162,18 +164,20 @@ export default function AdmissionsPage() {
         </div>
 
         {filteredAdmissions.length === 0 && (
-          <EmptyState
-            icon={UserPlus}
-            title="No admission records found"
-            description="Adjust your search query or status filter to see applicants."
-            action={{
-              label: "Reset Search",
-              onClick: () => {
-                setSearchTerm("");
-                setStatusFilter("All");
-              },
-            }}
-          />
+          <div className="p-6">
+            <EmptyState
+              icon={UserPlus}
+              title="No admission records found"
+              description="Adjust your search query or status filter to see applicants."
+              action={{
+                label: "Reset Search",
+                onClick: () => {
+                  setSearchTerm("");
+                  setStatusFilter("All");
+                },
+              }}
+            />
+          </div>
         )}
       </div>
     </div>
