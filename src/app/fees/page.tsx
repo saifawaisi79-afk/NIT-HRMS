@@ -521,41 +521,41 @@ export default function FeesPage() {
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
           <span className="overline-label block">
             Total Receivable
           </span>
-          <p className="stat-value mt-1">
+          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
             ₹{totalReceivable.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">{fees.length} Enrolled Students</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
           <span className="overline-label block">
             Total Collected
           </span>
-          <p className="stat-value text-success mt-1">
+          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
             ₹{totalCollected.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">Reconciled via Bank Gateway</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
           <span className="overline-label block">
             Outstanding Dues
           </span>
-          <p className="stat-value text-danger mt-1">
+          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
             ₹{totalPending.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-danger font-medium block mt-1">Pending Clearance</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
           <span className="overline-label block">
             Clearance Rate
           </span>
-          <p className="stat-value mt-1">
+          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
             {clearanceRate}%
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Target &gt;80% Achieved</span>
