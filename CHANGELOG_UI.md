@@ -61,11 +61,11 @@
   - Checked **93** viewport/page combinations (`1440×900`, `1024×768`, `390×844`): **0** horizontal overflows, **0** console/page errors, **0** broken images.
   - Exercised 7 end-to-end interactive flows (Portal selection -> HOD Dashboard, Global Search open/filter/`Esc`, Faculty Attendance keyboard fast path, Leaves approval, Students Dossier modal/`Esc`, Fee Ledger export view, settled Dark Mode CSS surface + header verification): **7/7 Passed, 0 errors**.
   - Captured **44 AFTER screenshots** in `screenshots/after/` (matching `screenshots/before/`) plus dark mode screenshots (`dark-dashboard-student.png`, `dark-messages.png`) and verified visually side-by-side.
-- **Scope Diff Audit:** `git diff 4eb58e6..HEAD --stat -- src/app/api src/context src/middleware.ts src/lib/validation.ts src/lib/constants.ts src/lib/auth.ts` returned **0 source edits** (`62` UI/token/style files modified across `src/`).
+- **Scope Diff Audit:** `git diff 4eb58e6..HEAD --stat -- src/app/api src/context src/middleware.ts src/lib/validation.ts src/lib/constants.ts src/lib/auth.ts` returned **0 source edits** (`63` UI/token/style files modified across `src/` including typography in `layout.tsx`).
 
 ---
 
-## 3. Commit History (`ui/premium-refresh`)
+## 3. Commit History (`ui/premium-refresh` -> `main`)
 
 - `366dc24` — `docs(ui): Phase 1 comprehensive UI/UX visual audit and BEFORE screenshots`
 - `83dd922` — `style(tokens): Phase 2 centralized design tokens, 3-tier radii, dark mode & status map`
@@ -75,7 +75,8 @@
 - `7468291` — `style(academics): Phase 4C restyle Attendance, Leaves, Exams, Results, Subjects, Assignments, Notes & Timetable`
 - `f8f7c0d` — `style(governance-comms): Phase 4D restyle Settings, Messages, Audit Logs, Documents, Reports, Notices, Events, Placements, Projects & Unauthorized`
 - `2262e81` — `style(a11y-responsive): Phase 5 refine mobile touch targets and dark mode WCAG AA contrast tokens`
-- *(Phase 6 commit)* — Final `fees/page.tsx` mobile KPI overflow fix, refreshed `screenshots/after/`, `DESIGN_SYSTEM.md`, and `CHANGELOG_UI.md`.
+- `365a161` — `docs(ui): Phase 6 responsive Fee KPI polish, AFTER screenshots, DESIGN_SYSTEM.md & CHANGELOG_UI.md`
+- `aa63d49` — `style(typography): upgrade to Plus Jakarta Sans & JetBrains Mono via next/font/google`
 
 ---
 
