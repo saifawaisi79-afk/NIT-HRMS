@@ -105,10 +105,10 @@ export default function MessageInput({
     <div className="border-t border-slate-200 bg-white px-4 py-3">
       {/* Reply Preview */}
       {replyTarget && (
-        <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-slate-50 rounded-xl border-l-4 border-[#005f73]">
-          <Reply className="w-3.5 h-3.5 text-[#005f73] shrink-0" />
+        <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-neutral-50 rounded-[8px] border-l-[3px] border-brand-600">
+          <Reply className="w-3.5 h-3.5 text-brand-600 shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold text-[#005f73]">{replyTarget.senderName}</p>
+            <p className="text-[11px] font-semibold text-brand-700">{replyTarget.senderName}</p>
             <p className="text-[11px] text-slate-500 truncate">{replyTarget.content}</p>
           </div>
           <button
@@ -159,7 +159,7 @@ export default function MessageInput({
             disabled={isDisabled || !content.trim()}
             className={`m-1.5 p-2 rounded-xl transition-all ${
               content.trim() && !isDisabled
-                ? "bg-slate-900 text-white hover:bg-slate-700 shadow-sm"
+                ? "bg-brand-600 text-white hover:bg-slate-700 shadow-sm"
                 : "bg-slate-200 text-slate-400 cursor-not-allowed"
             }`}
             title="Send (Enter)"

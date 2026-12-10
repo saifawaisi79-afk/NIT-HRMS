@@ -128,7 +128,7 @@ export default function GroupCreateModal({
 
   if (!canCreate) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-sm">
         <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6 text-center">
           <div className="w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center mx-auto mb-3">
             <X className="w-6 h-6 text-rose-600" />
@@ -137,7 +137,7 @@ export default function GroupCreateModal({
           <p className="text-sm text-slate-400 mb-4">
             Your role is not permitted to create {mode === "announcement" ? "announcements" : "groups"}.
           </p>
-          <button onClick={onClose} className="px-4 py-2 bg-slate-900 text-white text-sm rounded-xl">
+          <button onClick={onClose} className="px-4 py-2 bg-brand-600 text-white text-sm rounded-xl">
             Close
           </button>
         </div>
@@ -149,7 +149,7 @@ export default function GroupCreateModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden animate-fade-in">
@@ -201,7 +201,7 @@ export default function GroupCreateModal({
               <button
                 key={c.userId}
                 onClick={() => toggleContact(c)}
-                className="flex items-center gap-1.5 px-2 py-1 bg-slate-900 text-white text-xs rounded-full"
+                className="flex items-center gap-1.5 px-2 py-1 bg-brand-600 text-white text-xs rounded-full"
               >
                 {getInitials(c.displayName)}
                 <X className="w-3 h-3 opacity-70" />
@@ -242,7 +242,7 @@ export default function GroupCreateModal({
                   key={contact.userId}
                   onClick={() => toggleContact(contact)}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors mb-0.5 ${
-                    isChosen ? "bg-slate-900 text-white" : "hover:bg-slate-50"
+                    isChosen ? "bg-brand-50 text-brand-700 font-medium border border-brand-200" : "hover:bg-slate-50"
                   }`}
                 >
                   {contact.avatarUrl ? (
@@ -285,7 +285,7 @@ export default function GroupCreateModal({
             <button
               onClick={handleCreate}
               disabled={creating || !title.trim() || selected.length === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-600 text-white rounded-xl hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               {isAnnouncement ? "Create Channel" : "Create Group"}

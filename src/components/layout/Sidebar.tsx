@@ -15,14 +15,11 @@ import {
   FolderDown,
   CalendarOff,
   BellRing,
-  Sparkles,
-  Rocket,
+  Calendar,
   Briefcase,
   BarChart3,
   Settings,
   LogOut,
-  ChevronRight,
-  School,
   Clock,
   UserCheck,
   CreditCard,
@@ -33,6 +30,9 @@ import {
   User,
   MessageSquare,
   Receipt,
+  ClipboardList,
+  FilePenLine,
+  Wallet,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 
@@ -43,10 +43,9 @@ interface SidebarProps {
 
 export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
-  const { activePortal, currentRole, department, currentUser, exitPortal } = useDepartment();
+  const { activePortal, currentRole, currentUser, exitPortal } = useDepartment();
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
 
-  // Build userId matching the messaging system demo IDs
   function buildUserId(role: string): string {
     if (role === "Student") return "student-1NT23CS042";
     if (role === "Faculty") return "faculty-CSE-FAC-001";
@@ -56,7 +55,6 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
     return `unknown-${role}`;
   }
 
-  // Poll unread message count every 5 seconds when a portal is active
   useEffect(() => {
     if (!activePortal) return;
     const fetchUnread = async () => {
@@ -85,31 +83,31 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
     if (portal === "Student") {
       return [
         {
-          title: "ACADEMIC PORTAL",
+          title: "Academic Portal",
           items: [
             { name: "Dashboard", href: "/", icon: LayoutDashboard },
             { name: "My Profile", href: "/settings", icon: User },
             { name: "Messages", href: "/messages", icon: MessageSquare, badge: msgBadge },
-            { name: "My Subjects", href: "/subjects", icon: BookOpen, badge: "6" },
+            { name: "My Subjects", href: "/subjects", icon: BookOpen }, // actionable counts only (subjects count removed)
             { name: "Timetable", href: "/timetable", icon: CalendarDays },
-            { name: "Attendance", href: "/attendance", icon: CalendarCheck, badge: "86%" },
-            { name: "Assignments", href: "/assignments", icon: FileText, badge: "2 Pending" },
-            { name: "Study Materials", href: "/notes", icon: FolderDown },
-            { name: "Examinations", href: "/exams", icon: Award },
+            { name: "Attendance", href: "/attendance", icon: CalendarCheck }, // percentage badge removed
+            { name: "Assignments", href: "/assignments", icon: ClipboardList, badge: "2" }, // actionable due count
+            { name: "Study Materials", href: "/notes", icon: BookOpen },
+            { name: "Examinations", href: "/exams", icon: FilePenLine },
             { name: "Results & Grades", href: "/results", icon: BarChart3 },
-            { name: "Fees & Payments", href: "/fees", icon: CreditCard, badge: "₹50k Due" },
+            { name: "Fees & Payments", href: "/fees", icon: Wallet, badge: "1" }, // actionable due count
           ],
         },
         {
-          title: "CAMPUS & CAREER",
+          title: "Campus & Career",
           items: [
-            { name: "Leave / Requests", href: "/leaves", icon: CalendarOff },
-            { name: "Capstone Projects", href: "/projects", icon: Rocket },
-            { name: "Placements", href: "/placements", icon: Briefcase, badge: "Tier 1" },
-            { name: "Notices", href: "/notices", icon: BellRing },
-            { name: "Events", href: "/events", icon: Sparkles },
-            { name: "Documents", href: "/documents", icon: FileText },
-            { name: "Help & Support", href: "/settings", icon: Settings },
+            { name: "Leave Requests", href: "/leaves", icon: CalendarOff },
+            { name: "Capstone Projects", href: "/projects", icon: BookOpen },
+            { name: "Placements", href: "/placements", icon: Briefcase },
+            { name: "Circulars & Notices", href: "/notices", icon: BellRing },
+            { name: "Department Events", href: "/events", icon: Calendar },
+            { name: "Digital Documents", href: "/documents", icon: FileText },
+            { name: "Account Settings", href: "/settings", icon: Settings },
           ],
         },
       ];
@@ -118,31 +116,31 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
     if (portal === "Faculty") {
       return [
         {
-          title: "TEACHING WORKSPACE",
+          title: "Teaching Workspace",
           items: [
             { name: "Dashboard", href: "/", icon: LayoutDashboard },
             { name: "My Profile", href: "/settings", icon: User },
             { name: "Messages", href: "/messages", icon: MessageSquare, badge: msgBadge },
             { name: "My Classes", href: "/timetable", icon: CalendarDays },
             { name: "Attendance Register", href: "/attendance", icon: CalendarCheck },
-            { name: "Enrolled Students", href: "/students", icon: GraduationCap, badge: "128" },
-            { name: "Assigned Subjects", href: "/subjects", icon: BookOpen, badge: "2" },
-            { name: "Assignments", href: "/assignments", icon: FileText, badge: "14 Submissions" },
-            { name: "Study Materials", href: "/notes", icon: FolderDown },
-            { name: "Marks / Gradebook", href: "/exams", icon: Award },
+            { name: "Enrolled Students", href: "/students", icon: GraduationCap },
+            { name: "Assigned Subjects", href: "/subjects", icon: BookOpen },
+            { name: "Assignments Queue", href: "/assignments", icon: ClipboardList, badge: "14" },
+            { name: "Course Materials", href: "/notes", icon: BookOpen },
+            { name: "CIE & Marks Entry", href: "/exams", icon: FilePenLine },
           ],
         },
         {
-          title: "FACULTY OPERATIONS",
+          title: "Faculty Operations",
           items: [
-            { name: "Salary & Payslips", href: "/salary", icon: CreditCard, badge: "₹1.42L" },
-            { name: "Leave Applications", href: "/leaves", icon: CalendarOff },
-            { name: "Teaching Workload", href: "/workload", icon: Clock, badge: "16 hrs" },
-            { name: "Student Mentoring", href: "/mentoring", icon: UserCheck, badge: "4 Mentees" },
-            { name: "Projects", href: "/projects", icon: Rocket },
-            { name: "Notices", href: "/notices", icon: BellRing },
-            { name: "Events", href: "/events", icon: Sparkles },
-            { name: "Reports", href: "/reports", icon: BarChart3 },
+            { name: "Salary & Payslips", href: "/salary", icon: CreditCard },
+            { name: "Leave Applications", href: "/leaves", icon: CalendarOff, badge: "1" },
+            { name: "Teaching Workload", href: "/workload", icon: Clock },
+            { name: "Student Mentoring", href: "/mentoring", icon: UserCheck, badge: "4" },
+            { name: "Student Projects", href: "/projects", icon: BookOpen },
+            { name: "Notices & Circulars", href: "/notices", icon: BellRing },
+            { name: "Events & FDP", href: "/events", icon: Calendar },
+            { name: "Department Reports", href: "/reports", icon: BarChart3 },
             { name: "Settings", href: "/settings", icon: Settings },
           ],
         },
@@ -152,30 +150,30 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
     if (portal === "Administration") {
       return [
         {
-          title: "INSTITUTIONAL CORE",
+          title: "Institutional Core",
           items: [
             { name: "Admin Dashboard", href: "/", icon: LayoutDashboard },
             { name: "Messages", href: "/messages", icon: MessageSquare, badge: msgBadge },
-            { name: "Student Management", href: "/students", icon: GraduationCap, badge: "748" },
-            { name: "Faculty Management", href: "/faculty", icon: Users, badge: "34" },
+            { name: "Student Registry", href: "/students", icon: GraduationCap },
+            { name: "Faculty Registry", href: "/faculty", icon: Users },
             { name: "Departments", href: "/reports", icon: Building2 },
-            { name: "Academic Setup", href: "/subjects", icon: BookOpen },
+            { name: "Curriculum Setup", href: "/subjects", icon: BookOpen },
             { name: "Central Attendance", href: "/attendance", icon: CalendarCheck },
-            { name: "Examinations Admin", href: "/exams", icon: Award },
+            { name: "Exams Administration", href: "/exams", icon: FilePenLine },
           ],
         },
         {
-          title: "CAMPUS OPERATIONS",
+          title: "Campus Operations",
           items: [
-            { name: "Payroll & Salaries", href: "/salary", icon: CreditCard, badge: "₹1.24 Cr" },
-            { name: "Fee Management", href: "/fees", icon: CreditCard, badge: "5 Records" },
-            { name: "B.Tech Admissions", href: "/admissions", icon: UserPlus, badge: "4 Applicants" },
-            { name: "Central Documents", href: "/documents", icon: FolderDown },
+            { name: "Payroll & Salaries", href: "/salary", icon: CreditCard },
+            { name: "Fee Management", href: "/fees", icon: Wallet, badge: "5" },
+            { name: "B.Tech Admissions", href: "/admissions", icon: UserPlus, badge: "4" },
+            { name: "Institutional Documents", href: "/documents", icon: FolderDown },
             { name: "Notices & Circulars", href: "/notices", icon: BellRing },
-            { name: "Campus Events", href: "/events", icon: Sparkles },
+            { name: "College Events", href: "/events", icon: Calendar },
             { name: "Users & Roles", href: "/settings", icon: ShieldCheck },
-            { name: "Reports & Audits", href: "/reports", icon: BarChart3 },
-            { name: "System Audit Logs", href: "/audit-logs", icon: ScrollText, badge: "Live" },
+            { name: "Accreditation Reports", href: "/reports", icon: BarChart3 },
+            { name: "Audit Trail", href: "/audit-logs", icon: ScrollText },
             { name: "System Settings", href: "/settings", icon: Settings },
           ],
         },
@@ -185,40 +183,40 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
     // Default: HOD Portal
     return [
       {
-        title: "DEPARTMENT CORE",
+        title: "Department Core",
         items: [
           { name: "HOD Dashboard", href: "/", icon: LayoutDashboard },
           { name: "Messages", href: "/messages", icon: MessageSquare, badge: msgBadge },
-          { name: "Faculty Registry", href: "/faculty", icon: Users, badge: "34" },
-          { name: "Student Directory", href: "/students", icon: GraduationCap, badge: "748" },
-          { name: "Attendance Monitor", href: "/attendance", icon: CalendarCheck, badge: "84.6%" },
-          { name: "Timetable Schedule", href: "/timetable", icon: CalendarDays },
-          { name: "Subjects & Curriculum", href: "/subjects", icon: BookOpen, badge: "18" },
+          { name: "Faculty Registry", href: "/faculty", icon: Users },
+          { name: "Student Directory", href: "/students", icon: GraduationCap },
+          { name: "Attendance Monitor", href: "/attendance", icon: CalendarCheck, badge: "4" },
+          { name: "Timetable Matrix", href: "/timetable", icon: CalendarDays },
+          { name: "Curriculum & Courses", href: "/subjects", icon: BookOpen },
         ],
       },
       {
-        title: "ACADEMICS & EVALUATION",
+        title: "Academics & Evaluation",
         items: [
-          { name: "Examinations & CIE", href: "/exams", icon: Award },
+          { name: "Examinations & CIE", href: "/exams", icon: FilePenLine },
           { name: "Semester Results", href: "/results", icon: BarChart3 },
-          { name: "Assignments Ledger", href: "/assignments", icon: FileText, badge: "3 Active" },
+          { name: "Assignments Ledger", href: "/assignments", icon: ClipboardList, badge: "3" },
           { name: "Faculty Workload", href: "/workload", icon: Clock },
           { name: "Student Mentoring", href: "/mentoring", icon: UserCheck },
-          { name: "Lecture Resources", href: "/notes", icon: FolderDown },
+          { name: "Study Repository", href: "/notes", icon: BookOpen },
         ],
       },
       {
-        title: "LEADERSHIP & OPERATIONS",
+        title: "Leadership & Operations",
         items: [
-          { name: "Faculty Payroll & Budget", href: "/salary", icon: CreditCard, badge: "₹58.4L" },
-          { name: "Fee Clearance & Dues", href: "/fees", icon: Receipt, badge: "84% Clear" },
-          { name: "Leave Approvals", href: "/leaves", icon: CalendarOff, badge: "5 Pending" },
+          { name: "Faculty Payroll", href: "/salary", icon: CreditCard },
+          { name: "Fee Clearance", href: "/fees", icon: Wallet, badge: "6" },
+          { name: "Leave Approvals", href: "/leaves", icon: CalendarOff, badge: "5" },
           { name: "Department Notices", href: "/notices", icon: BellRing },
-          { name: "Department Events", href: "/events", icon: Sparkles },
-          { name: "Capstone Projects", href: "/projects", icon: Rocket },
-          { name: "Placement Drives", href: "/placements", icon: Briefcase, badge: "₹44 LPA" },
+          { name: "Events & Workshops", href: "/events", icon: Calendar },
+          { name: "Capstone Projects", href: "/projects", icon: BookOpen },
+          { name: "Placement Drives", href: "/placements", icon: Briefcase },
           { name: "NBA / NAAC Reports", href: "/reports", icon: BarChart3 },
-          { name: "Audit Trail", href: "/audit-logs", icon: ScrollText },
+          { name: "Security Audit Trail", href: "/audit-logs", icon: ScrollText },
           { name: "Settings", href: "/settings", icon: Settings },
         ],
       },
@@ -232,64 +230,41 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-neutral-900/40 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileOpen && setMobileOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col w-64 bg-white border-r border-slate-200/80 transition-transform duration-200 ease-in-out lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        className={`fixed top-12 bottom-0 left-0 z-40 flex flex-col w-64 bg-surface border-r border-neutral-200 transition-transform duration-150 ease-out lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0 shadow-modal" : "-translate-x-full"
         }`}
       >
-        {/* Brand Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#005f73] to-[#0a9396] flex items-center justify-center text-white font-bold shadow-md shadow-[#005f73]/20">
-              <School className="w-5 h-5" />
+        {/* Department Badge Strip */}
+        <div className="px-3.5 py-2.5 border-b border-neutral-200 bg-neutral-50/70 flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-[#16A34A] shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-neutral-900 truncate">Odd Sem 2026-27</p>
+              <p className="text-[11px] text-neutral-500 truncate">Computer Science &amp; Engg.</p>
             </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="font-extrabold text-base tracking-tight text-slate-950">CSE</span>
-                <span className="font-extrabold text-base text-[#00b4d8] tracking-tight">Nexus</span>
-                <span className="text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 ml-1">
-                  NIT
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-semibold truncate max-w-[130px]">
-                {activePortal ? `${activePortal} Portal` : "Dept. Management"}
-              </p>
-            </div>
-          </Link>
-        </div>
-
-        {/* Institution / Semester Pill */}
-        <div className="px-4 pt-3 pb-1">
-          <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-800 truncate">Odd Sem 2026-27</p>
-                <p className="text-[10px] text-slate-400 font-medium truncate">Computer Science & Engg</p>
-              </div>
-            </div>
-            {activePortal && (
-              <button
-                onClick={exitPortal}
-                className="text-[10px] font-bold text-slate-500 hover:text-slate-900 px-2 py-0.5 rounded bg-white border border-slate-200"
-                title="Switch Portal"
-              >
-                Switch
-              </button>
-            )}
           </div>
+          {activePortal && (
+            <button
+              onClick={exitPortal}
+              className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 px-2 py-0.5 rounded-[8px] border border-neutral-200 bg-surface hover:bg-neutral-100 transition duration-150"
+              title="Switch Workspace Portal"
+            >
+              Switch
+            </button>
+          )}
         </div>
 
         {/* Navigation List */}
-        <div className="flex-1 px-3 py-3 overflow-y-auto space-y-5">
+        <div className="flex-1 px-2.5 py-3 overflow-y-auto space-y-4">
           {navigationSections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div key={section.title} className="space-y-0.5">
+              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-neutral-500 uppercase">
                 {section.title}
               </p>
               <nav className="space-y-0.5">
@@ -301,28 +276,23 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileOpen && setMobileOpen(false)}
-                      className={`flex items-center justify-between px-3.5 py-2 text-xs font-medium rounded-xl transition-all duration-150 group ${
+                      className={`flex items-center justify-between px-2.5 py-1.5 text-xs rounded-[8px] transition-colors duration-150 group ${
                         isActive
-                          ? "bg-slate-900 text-white font-semibold shadow-sm"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                          ? "bg-brand-50 text-brand-700 border-l-2 border-brand-700 font-medium pl-2"
+                          : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70 border-l-2 border-transparent pl-2 font-normal"
                       }`}
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5 truncate">
                         <Icon
-                          className={`w-4 h-4 transition-colors ${
-                            isActive ? "text-white" : "text-slate-400 group-hover:text-slate-700"
+                          strokeWidth={1.5}
+                          className={`w-[18px] h-[18px] shrink-0 ${
+                            isActive ? "text-brand-700" : "text-neutral-500 group-hover:text-neutral-800"
                           }`}
                         />
-                        <span>{item.name}</span>
+                        <span className="truncate">{item.name}</span>
                       </div>
                       {item.badge && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
-                            isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-slate-100 text-slate-600 group-hover:bg-slate-200"
-                          }`}
-                        >
+                        <span className="text-[11px] px-1.5 py-0.2 rounded-[8px] font-mono tabular-nums bg-neutral-100 text-neutral-600 border border-neutral-200">
                           {item.badge}
                         </span>
                       )}
@@ -334,25 +304,28 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
           ))}
         </div>
 
-        {/* User Card & Logout (Matching bottom of reference image) */}
-        <div className="p-3 border-t border-slate-100 bg-slate-50/50">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/60 shadow-subtle mb-2">
+        {/* User Card & Sign Out */}
+        <div className="p-2.5 border-t border-neutral-200 bg-neutral-50/50">
+          <div className="flex items-center gap-2.5 p-2 rounded-[8px] bg-surface border border-neutral-200 mb-2">
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
-              className="w-9 h-9 rounded-lg object-cover ring-1 ring-slate-200"
+              className="w-8 h-8 rounded-[8px] object-cover ring-1 ring-neutral-200 shrink-0"
             />
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-slate-800 truncate">{currentUser.name}</p>
-              <p className="text-[11px] text-slate-400 truncate">{currentUser.role}</p>
+              <p className="text-xs font-semibold text-neutral-900 truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-neutral-500 truncate">{currentUser.designation}</p>
             </div>
+            <span className="text-[10px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[8px] bg-brand-50 border border-brand-200 shrink-0">
+              {activePortal || currentRole}
+            </span>
           </div>
           <Link
             href="/login"
-            className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 rounded-xl hover:bg-rose-50 transition-colors w-full"
+            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-neutral-600 rounded-[8px] hover:bg-neutral-100 hover:text-neutral-900 transition-colors duration-150 w-full font-medium"
           >
-            <LogOut className="w-4 h-4" />
-            <span>Switch / Sign Out</span>
+            <LogOut strokeWidth={1.5} className="w-4 h-4 text-neutral-500" />
+            <span>Sign Out / Switch</span>
           </Link>
         </div>
       </aside>

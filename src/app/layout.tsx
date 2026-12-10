@@ -1,63 +1,19 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
+import { cookies } from "next/headers";
 import "./globals.css";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import { DepartmentProvider } from "@/context/DepartmentContext";
-import Sidebar from "@/components/layout/Sidebar";
-import Topbar from "@/components/layout/Topbar";
-import GlobalSearchModal from "@/components/common/GlobalSearchModal";
-import ToastContainer from "@/components/common/ToastContainer";
-import { usePathname } from "next/navigation";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-import { useDepartment } from "@/context/DepartmentContext";
-
-function MainLayoutContent({ children }: { children: React.ReactNode }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
-  const { activePortal } = useDepartment();
-  const isLoginPage = pathname === "/login";
-  const isLandingNoPortal = !activePortal && pathname === "/";
-
-  if (isLoginPage || isLandingNoPortal) {
-    return (
-      <main className="min-h-screen bg-[#f8fafc]">
-        {children}
-        <ToastContainer />
-      </main>
-    );
-  }
-
-  return (
-    <div className="min-h-screen flex flex-col bg-[#f1f5f9] text-slate-900 overflow-x-hidden w-full">
-      {/* Topbar matching exact screenshot header */}
-      <Topbar onOpenMobileMenu={() => setMobileOpen(true)} />
-
-      {/* Main app container */}
-      <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto overflow-x-hidden">
-        {children}
-      </main>
-
-      <GlobalSearchModal />
-      <ToastContainer />
-    </div>
-  );
-}
+import { DepartmentProvider, PortalType } from "@/context/DepartmentContext";
+import MainLayoutContent from "@/components/layout/MainLayoutContent";
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = cookies();
+  const initialPortal = (cookieStore.get("csex_active_portal")?.value as PortalType) || null;
+
   return (
-    <html lang="en" className={`h-full ${plusJakartaSans.variable}`}>
+    <html lang="en" className="h-full">
       <head>
         <title>CSE Nexus | Computer Science & Engineering Department Management System</title>
         <meta
@@ -66,8 +22,8 @@ export default function RootLayout({
         />
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
-      <body className={`h-full ${plusJakartaSans.className} font-sans antialiased text-slate-900 bg-[#f1f5f9]`}>
-        <DepartmentProvider>
+      <body className="h-full font-sans antialiased text-neutral-900 bg-page">
+        <DepartmentProvider initialPortal={initialPortal}>
           <MainLayoutContent>{children}</MainLayoutContent>
         </DepartmentProvider>
       </body>

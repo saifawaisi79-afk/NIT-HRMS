@@ -9,21 +9,13 @@ import {
   TrendingUp,
   Search,
   Download,
-  Percent,
-  Sparkles,
-  BarChart2,
   FileCheck,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { getGradeBadge } from "@/lib/utils";
-
-interface ExamEntry {
-  studentId: string;
-  name: string;
-  usn: string;
-  internalMarks: number; // max 50
-  externalMarks: number; // max 50
-}
 
 export default function ExamsPage() {
   const { studentList, subjects, showToast } = useDepartment();
@@ -35,7 +27,6 @@ export default function ExamsPage() {
   const [marksData, setMarksData] = useState<Record<string, { internal: number; external: number }>>(() => {
     const initial: Record<string, { internal: number; external: number }> = {};
     studentList.forEach((s, idx) => {
-      // realistic scores based on CGPA
       const base = Math.min(48, Math.max(22, Math.round(s.cgpa * 4.9)));
       initial[s.id] = {
         internal: base,
@@ -84,58 +75,69 @@ export default function ExamsPage() {
 
   const passCount = results.filter((r) => r.grade !== "F").length;
   const passPercent = results.length > 0 ? Math.round((passCount / results.length) * 100) : 100;
-  const avgScore = results.length > 0 ? (results.reduce((acc, r) => acc + r.total, 0) / results.length).toFixed(1) : "0";
+  const avgScore =
+    results.length > 0
+      ? (results.reduce((acc, r) => acc + r.total, 0) / results.length).toFixed(1)
+      : "0";
 
   const handleSaveMarks = () => {
     showToast("Marks Published", `Updated marks evaluation for ${selectedSubject} (${activeExamTab}).`);
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5 animate-fade-in text-slate-800">
+      <Breadcrumbs items={[{ label: "Academics" }, { label: "Examinations & Marks", href: "/exams" }]} />
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Examinations & Grade Ledger</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+              Examinations &amp; Grade Ledger
+            </h1>
+            <Badge variant="brand">Evaluation Cell</Badge>
+          </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Internal evaluations (CIE), lab practicals, semester end grading, and SGPA calculation.
+            Continuous Internal Evaluation (CIE), lab practical assessments, and semester grading ledger
           </p>
         </div>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
           onClick={handleSaveMarks}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+          leftIcon={<FileCheck className="w-3.5 h-3.5" />}
         >
-          <FileCheck className="w-4 h-4" />
-          <span>Publish Evaluated Marks</span>
-        </button>
+          Publish Evaluated Marks
+        </Button>
       </div>
 
-      {/* Analytics Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
-          <span className="text-[11px] font-medium text-slate-400">Class Pass Rate</span>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">{passPercent}%</p>
-          <span className="text-[10px] text-slate-400">0 Fails in selected subject</span>
+      {/* Analytics Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <span className="text-[11px] font-medium text-slate-500 uppercase">Class Pass Rate</span>
+          <p className="text-xl font-bold text-emerald-700 mt-0.5 tabular-nums">{passPercent}%</p>
+          <span className="text-[10px] text-slate-500">0 academic failures</span>
         </div>
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
-          <span className="text-[11px] font-medium text-slate-400">Class Average Score</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{avgScore} / 100</p>
-          <span className="text-[10px] text-indigo-600 font-semibold">Grade A Average</span>
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <span className="text-[11px] font-medium text-slate-500 uppercase">Average Score</span>
+          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">{avgScore} / 100</p>
+          <span className="text-[10px] text-slate-500">Grade A Average</span>
         </div>
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
-          <span className="text-[11px] font-medium text-slate-400">Highest Score</span>
-          <p className="text-2xl font-bold text-indigo-600 mt-1">98 / 100</p>
-          <span className="text-[10px] text-slate-400">Ananya Patel (1NT23CS002)</span>
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <span className="text-[11px] font-medium text-slate-500 uppercase">Highest Score</span>
+          <p className="text-xl font-bold text-brand mt-0.5 tabular-nums">98 / 100</p>
+          <span className="text-[10px] text-slate-500">Ananya Patel (1NT23CS002)</span>
         </div>
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
-          <span className="text-[11px] font-medium text-slate-400">Evaluation Status</span>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">Verified</p>
-          <span className="text-[10px] text-slate-400">Faculty moderation complete</span>
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <span className="text-[11px] font-medium text-slate-500 uppercase">Moderation Status</span>
+          <p className="text-xl font-bold text-emerald-700 mt-0.5">Verified</p>
+          <span className="text-[10px] text-slate-500">Faculty moderation complete</span>
         </div>
       </div>
 
       {/* Exam Tabs & Course Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-white border border-slate-200">
         <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: "CIE-1", label: "CIE-1 (Internal 1)" },
@@ -146,9 +148,9 @@ export default function ExamsPage() {
             <button
               key={tab.id}
               onClick={() => setActiveExamTab(tab.id)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap ${
                 activeExamTab === tab.id
-                  ? "bg-slate-900 text-white shadow-sm"
+                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
@@ -158,11 +160,11 @@ export default function ExamsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500">Course:</span>
+          <span className="text-xs font-medium text-slate-600">Course:</span>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="px-3 py-1.5 text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl outline-none"
+            className="px-2.5 py-1 text-xs font-medium bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-slate-500"
           >
             {subjects.map((s) => (
               <option key={s.id} value={s.code}>
@@ -173,85 +175,84 @@ export default function ExamsPage() {
         </div>
       </div>
 
-      {/* Marks Entry & Grade Ledger Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-subtle overflow-hidden">
+      {/* Marks Table */}
+      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3 px-4">Student</th>
-                <th className="py-3 px-4">USN</th>
-                <th className="py-3 px-4">Internal Marks (Max 50)</th>
-                <th className="py-3 px-4">External Marks (Max 50)</th>
-                <th className="py-3 px-4">Aggregate Total</th>
-                <th className="py-3 px-4">Grade</th>
-                <th className="py-3 px-4">Result Status</th>
+                <th className="py-2.5 px-3">Student</th>
+                <th className="py-2.5 px-3">USN</th>
+                <th className="py-2.5 px-3 text-center">Internal Marks (Max 50)</th>
+                <th className="py-2.5 px-3 text-center">External Marks (Max 50)</th>
+                <th className="py-2.5 px-3 text-right">Aggregate Total</th>
+                <th className="py-2.5 px-3 text-center">Grade</th>
+                <th className="py-2.5 px-3 text-right">Result Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {results.map((r) => (
-                <tr key={r.student.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-4">
+                <tr key={r.student.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="py-2.5 px-3">
                     <div className="flex items-center gap-2.5">
-                      <img src={r.student.avatar} alt={r.student.name} className="w-8 h-8 rounded-xl object-cover" />
+                      <img
+                        src={r.student.avatar}
+                        alt={r.student.name}
+                        className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200"
+                      />
                       <div>
-                        <p className="font-bold text-slate-900">{r.student.name}</p>
-                        <p className="text-[10px] text-slate-400">Sem {r.student.semester} • Sec {r.student.section}</p>
+                        <p className="font-semibold text-slate-900">{r.student.name}</p>
+                        <p className="text-[10px] text-slate-500">
+                          Sem {r.student.semester} • Sec {r.student.section}
+                        </p>
                       </div>
                     </div>
                   </td>
 
-                  <td className="py-3 px-4 font-mono font-semibold text-slate-700">{r.student.usn}</td>
+                  <td className="py-2.5 px-3 font-mono font-medium text-slate-800">{r.student.usn}</td>
 
                   {/* Editable Internal Marks */}
-                  <td className="py-3 px-4">
+                  <td className="py-2.5 px-3 text-center">
                     <input
                       type="number"
                       min={0}
                       max={50}
                       value={r.internal}
                       onChange={(e) => handleMarkChange(r.student.id, "internal", Number(e.target.value))}
-                      className="w-20 px-2.5 py-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-16 px-2 py-1 text-xs font-semibold text-center text-slate-800 bg-slate-50 border border-slate-200 rounded outline-none focus:border-slate-500 tabular-nums"
                     />
                   </td>
 
                   {/* Editable External Marks */}
-                  <td className="py-3 px-4">
+                  <td className="py-2.5 px-3 text-center">
                     <input
                       type="number"
                       min={0}
                       max={50}
                       value={r.external}
                       onChange={(e) => handleMarkChange(r.student.id, "external", Number(e.target.value))}
-                      className="w-20 px-2.5 py-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-16 px-2 py-1 text-xs font-semibold text-center text-slate-800 bg-slate-50 border border-slate-200 rounded outline-none focus:border-slate-500 tabular-nums"
                     />
                   </td>
 
                   {/* Aggregate Total */}
-                  <td className="py-3 px-4">
-                    <span className="font-bold text-slate-900 text-sm">{r.total}</span>
+                  <td className="py-2.5 px-3 text-right tabular-nums">
+                    <span className="font-bold text-slate-900">{r.total}</span>
                     <span className="text-[10px] text-slate-400 ml-1">/ 100</span>
                   </td>
 
                   {/* Grade Pill */}
-                  <td className="py-3 px-4">
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeBadge(r.grade)}`}>
-                      {r.grade}
+                  <td className="py-2.5 px-3 text-center">
+                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${getGradeBadge(r.grade)}`}>
+                      Grade {r.grade}
                     </span>
-                    <span className="text-[10px] text-slate-400 ml-1.5 font-medium">{r.desc}</span>
                   </td>
 
                   {/* Pass/Fail */}
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        r.grade !== "F"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-rose-50 text-rose-700 border border-rose-200"
-                      }`}
-                    >
-                      {r.grade !== "F" ? "Pass" : "Fail"}
-                    </span>
+                  <td className="py-2.5 px-3 text-right">
+                    <Badge variant={r.grade !== "F" ? "success" : "danger"} dot>
+                      {r.grade !== "F" ? "Passed" : "Arrear"}
+                    </Badge>
                   </td>
                 </tr>
               ))}

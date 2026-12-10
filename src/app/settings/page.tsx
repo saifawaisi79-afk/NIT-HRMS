@@ -13,6 +13,9 @@ import {
   Lock,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 export default function SettingsPage() {
   const { department, currentUser, currentRole, showToast } = useDepartment();
@@ -24,6 +27,13 @@ export default function SettingsPage() {
     phone: "+91 98450 12345",
     officeRoom: "CS-301 (Visvesvaraya Block)",
     bio: "Head of Computer Science & Engineering Department. Research focusing on Artificial Intelligence, Distributed Cloud Architectures, and Autonomous Systems.",
+  });
+
+  const [notifications, setNotifications] = useState({
+    emailAlerts: true,
+    smsAlerts: false,
+    academicNotices: true,
+    attendanceShortage: true,
   });
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -45,19 +55,29 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5 animate-fade-in text-slate-800">
+      <Breadcrumbs items={[{ label: "System" }, { label: "Settings & Profile", href: "/settings" }]} />
+
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">System Settings & Profile</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Manage personal credentials, role permissions matrix, and department academic calendar.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+              System Settings &amp; Profile
+            </h1>
+            <Badge variant="brand">{currentRole} Portal</Badge>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Manage personal credentials, notification preferences, role permissions matrix, and department configuration
+          </p>
+        </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-1 border-b border-slate-200 pb-1 overflow-x-auto text-xs">
         {[
           { id: "profile", label: "My Profile", icon: User },
+          { id: "notifications", label: "Notification Preferences", icon: Bell },
           { id: "permissions", label: "Role Permissions Matrix", icon: Shield },
           { id: "department", label: "Department Configuration", icon: Building },
         ].map((tab) => {
@@ -66,9 +86,9 @@ export default function SettingsPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl transition ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-md transition ${
                 activeTab === tab.id
-                  ? "bg-slate-900 text-white shadow-sm"
+                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
@@ -81,130 +101,187 @@ export default function SettingsPage() {
 
       {/* Tab 1: Profile */}
       {activeTab === "profile" && (
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-subtle max-w-2xl">
-          <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
+        <div className="p-5 rounded-lg bg-white border border-slate-200 max-w-2xl space-y-4">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-slate-200">
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
-              className="w-16 h-16 rounded-2xl object-cover ring-2 ring-indigo-500/20 shadow-md"
+              className="w-12 h-12 rounded-full object-cover ring-1 ring-slate-200"
             />
             <div>
-              <h3 className="text-base font-bold text-slate-900">{profileForm.name}</h3>
+              <h3 className="text-sm font-bold text-slate-900">{profileForm.name}</h3>
               <p className="text-xs text-slate-500">{currentUser.designation}</p>
-              <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60">
-                Active Role: {currentRole}
+              <span className="inline-block mt-0.5 text-[10px] font-semibold text-brand">
+                Portal Role: {currentRole}
               </span>
             </div>
           </div>
 
-          <form onSubmit={handleSaveProfile} className="mt-6 space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSaveProfile} className="space-y-3.5 text-xs">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">Full Name</label>
+                <label className="block text-slate-700 font-medium mb-1">Full Name</label>
                 <input
                   type="text"
                   value={profileForm.name}
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">Email Address</label>
+                <label className="block text-slate-700 font-medium mb-1">Email Address</label>
                 <input
                   type="email"
                   disabled
                   value={profileForm.email}
-                  className="w-full px-3 py-2 border rounded-xl outline-none bg-slate-50 text-slate-400"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-slate-50 text-slate-500"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">Contact Phone</label>
+                <label className="block text-slate-700 font-medium mb-1">Contact Phone</label>
                 <input
                   type="text"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-xl outline-none"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">Office Room</label>
+                <label className="block text-slate-700 font-medium mb-1">Office Room</label>
                 <input
                   type="text"
                   value={profileForm.officeRoom}
                   onChange={(e) => setProfileForm({ ...profileForm, officeRoom: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-xl outline-none"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-600 font-semibold mb-1">Faculty / Staff Biography</label>
+              <label className="block text-slate-700 font-medium mb-1">Academic Profile &amp; Biography</label>
               <textarea
                 rows={3}
                 value={profileForm.bio}
                 onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                className="w-full px-3 py-2 border rounded-xl outline-none leading-relaxed"
+                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500 leading-relaxed"
               />
             </div>
 
-            <div className="pt-3 flex items-center justify-end">
-              <button
-                type="submit"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition shadow-sm"
-              >
-                <Save className="w-4 h-4" />
-                <span>Save Profile Changes</span>
-              </button>
+            <div className="pt-2 flex items-center justify-end">
+              <Button variant="primary" size="sm" type="submit" leftIcon={<Save className="w-3.5 h-3.5" />}>
+                Save Profile Changes
+              </Button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Tab 2: Permissions Matrix */}
+      {/* Tab 2: Notification Preferences */}
+      {activeTab === "notifications" && (
+        <div className="p-5 rounded-lg bg-white border border-slate-200 max-w-2xl space-y-4 text-xs">
+          <div>
+            <h3 className="font-bold text-sm text-slate-900">Notification Alerts &amp; Subscriptions</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Control which notification broadcasts reach your institutional inbox</p>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            <div className="py-2.5 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-slate-900">Email Notification Digests</p>
+                <p className="text-[11px] text-slate-500">Daily summary of department circulars and announcements</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.emailAlerts}
+                onChange={(e) => setNotifications({ ...notifications, emailAlerts: e.target.checked })}
+                className="w-4 h-4 text-brand rounded"
+              />
+            </div>
+
+            <div className="py-2.5 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-slate-900">SMS / WhatsApp Emergency Broadcasts</p>
+                <p className="text-[11px] text-slate-500">Urgent notifications regarding campus closures or exam changes</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.smsAlerts}
+                onChange={(e) => setNotifications({ ...notifications, smsAlerts: e.target.checked })}
+                className="w-4 h-4 text-brand rounded"
+              />
+            </div>
+
+            <div className="py-2.5 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-slate-900">Attendance Shortage Alerts</p>
+                <p className="text-[11px] text-slate-500">Automated notification when student attendance drops below 75%</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.attendanceShortage}
+                onChange={(e) => setNotifications({ ...notifications, attendanceShortage: e.target.checked })}
+                className="w-4 h-4 text-brand rounded"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center justify-end">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => showToast("Preferences Saved", "Notification subscriptions updated.")}
+            >
+              Save Notification Preferences
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Permissions Matrix */}
       {activeTab === "permissions" && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-subtle overflow-hidden">
-          <div className="p-4 border-b border-slate-100 bg-slate-50">
-            <h3 className="font-bold text-sm text-slate-900">Role-Based Access Control (RBAC)</h3>
-            <p className="text-xs text-slate-500">Privilege matrix determining actions by role type</p>
+        <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+          <div className="p-3 border-b border-slate-200 bg-slate-50">
+            <h3 className="font-bold text-xs text-slate-900">Role-Based Access Control (RBAC)</h3>
+            <p className="text-[11px] text-slate-500">Privilege matrix determining actions by role type</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/50 border-b border-slate-200/70 text-slate-500 font-bold uppercase text-[10px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
                 <tr>
-                  <th className="p-3.5">Module / Feature</th>
-                  <th className="p-3.5 text-center">Super Admin</th>
-                  <th className="p-3.5 text-center">HOD</th>
-                  <th className="p-3.5 text-center">Faculty</th>
-                  <th className="p-3.5 text-center">Student</th>
+                  <th className="py-2.5 px-3">Module / Feature</th>
+                  <th className="py-2.5 px-3 text-center">Super Admin</th>
+                  <th className="py-2.5 px-3 text-center">HOD</th>
+                  <th className="py-2.5 px-3 text-center">Faculty</th>
+                  <th className="py-2.5 px-3 text-center">Student</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {permissionsMatrix.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/60 transition">
-                    <td className="p-3.5 font-semibold text-slate-800">{item.module}</td>
-                    <td className="p-3.5 text-center">
-                      <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-2.5 px-3 font-medium text-slate-800">{item.module}</td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-600" />
                     </td>
-                    <td className="p-3.5 text-center">
-                      <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                    <td className="py-2.5 px-3 text-center">
+                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-600" />
                     </td>
-                    <td className="p-3.5 text-center">
+                    <td className="py-2.5 px-3 text-center">
                       {item.faculty ? (
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-600" />
                       ) : (
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-200" />
+                        <span className="inline-block w-2 h-2 rounded-full bg-slate-200" />
                       )}
                     </td>
-                    <td className="p-3.5 text-center">
+                    <td className="py-2.5 px-3 text-center">
                       {item.student ? (
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-600" />
                       ) : (
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-200" />
+                        <span className="inline-block w-2 h-2 rounded-full bg-slate-200" />
                       )}
                     </td>
                   </tr>
@@ -215,23 +292,23 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* Tab 3: Department Configuration */}
+      {/* Tab 4: Department Configuration */}
       {activeTab === "department" && (
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-subtle max-w-2xl space-y-4 text-xs">
-          <h3 className="font-bold text-sm text-slate-900">Institution & Academic Setup</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 rounded-xl bg-slate-50 border">
-              <span className="text-slate-400 text-[10px] uppercase font-bold">Department</span>
-              <p className="font-bold text-slate-800 text-sm mt-0.5">{department.name}</p>
+        <div className="p-5 rounded-lg bg-white border border-slate-200 max-w-2xl space-y-3 text-xs">
+          <h3 className="font-bold text-sm text-slate-900">Institution &amp; Academic Setup</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+              <span className="text-slate-500 text-[10px] uppercase font-semibold">Department</span>
+              <p className="font-bold text-slate-800 text-xs mt-0.5">{department.name}</p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border">
-              <span className="text-slate-400 text-[10px] uppercase font-bold">Academic Session</span>
-              <p className="font-bold text-slate-800 text-sm mt-0.5">{department.academicYear} (Odd Term)</p>
+            <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+              <span className="text-slate-500 text-[10px] uppercase font-semibold">Academic Session</span>
+              <p className="font-bold text-slate-800 text-xs mt-0.5">{department.academicYear} (Odd Term)</p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-50 border">
-            <span className="text-slate-400 text-[10px] uppercase font-bold">Premises</span>
+          <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+            <span className="text-slate-500 text-[10px] uppercase font-semibold">Premises</span>
             <p className="font-semibold text-slate-800 mt-0.5">{department.building}</p>
           </div>
         </div>

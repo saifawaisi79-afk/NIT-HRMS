@@ -115,14 +115,14 @@ export default function NewConversationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden animate-fade-in">
+      <div className="bg-surface rounded-[12px] shadow-modal w-full max-w-md mx-4 overflow-hidden animate-fade-in border border-neutral-200">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-[8px] bg-brand-600 flex items-center justify-center">
               <UserPlus className="w-4 h-4 text-white" />
             </div>
             <div>
@@ -177,7 +177,7 @@ export default function NewConversationModal({
                   onClick={() => handleSelect(contact)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors mb-0.5 ${
                     isSelected
-                      ? "bg-slate-900 text-white"
+                      ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                       : "hover:bg-slate-50"
                   }`}
                 >
@@ -234,7 +234,7 @@ export default function NewConversationModal({
             <button
               onClick={handleStart}
               disabled={!selected || creating}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-600 text-white rounded-xl hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               Start Chat

@@ -1,34 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   CalendarCheck,
   Award,
   BookOpen,
   FileText,
-  Clock,
-  Users,
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  CalendarDays,
-  Plus,
-  TrendingUp,
-  UserCheck,
   CreditCard,
+  FilePenLine,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good Morning";
-  if (h < 17) return "Good Afternoon";
-  return "Good Evening";
-}
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 export default function FacultyDashboard() {
-  const { facultyList, studentList, leaves, salaries, showToast } = useDepartment();
+  const { salaries } = useDepartment();
 
   const facultySalary =
     salaries.find((s) => s.empId === "CSE-FAC-002" || s.facultyName.toLowerCase().includes("priya")) ||
@@ -36,7 +23,7 @@ export default function FacultyDashboard() {
 
   const facultyInfo = {
     name: "Dr. Priya Sharma",
-    designation: "Associate Professor (CSE)",
+    designation: "Associate Professor",
     department: "Computer Science & Engineering",
     empId: "CSE-FAC-002",
     classesToday: 3,
@@ -48,27 +35,33 @@ export default function FacultyDashboard() {
   const todayClasses = [
     {
       id: "cls-1",
-      time: "10:00 AM - 11:00 AM",
-      subject: "CS501: Database Management Systems",
-      semester: "5th Semester",
+      period: 2,
+      time: "10:00 AM – 11:00 AM",
+      code: "CS501",
+      subject: "Database Management Systems",
+      semester: "Semester V",
       section: "Section A",
       room: "Room CS-202",
       attendanceMarked: false,
     },
     {
       id: "cls-2",
-      time: "02:00 PM - 04:00 PM",
-      subject: "CS505L: Database Systems & SQL Laboratory",
-      semester: "5th Semester",
+      period: 4,
+      time: "02:00 PM – 04:00 PM",
+      code: "CS505L",
+      subject: "Database Systems & SQL Lab",
+      semester: "Semester V",
       section: "Section B (Batch 1)",
       room: "Computing Lab 2",
       attendanceMarked: true,
     },
     {
       id: "cls-3",
-      time: "04:15 PM - 05:15 PM",
-      subject: "CS501: Database Management Systems (Tutorial)",
-      semester: "5th Semester",
+      period: 5,
+      time: "04:15 PM – 05:15 PM",
+      code: "CS501",
+      subject: "Database Management Systems Tutorial",
+      semester: "Semester V",
       section: "Section A",
       room: "Room CS-202",
       attendanceMarked: false,
@@ -82,291 +75,263 @@ export default function FacultyDashboard() {
   ];
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
-      {/* Header Profile Section */}
-      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
-        <div className="flex items-center gap-3.5 sm:gap-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full ring-2 ring-[#005f73]/40 bg-slate-100 overflow-hidden shrink-0 shadow-xs">
+    <div className="space-y-5 animate-fade-in font-sans">
+      {/* Faculty Profile Header */}
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-[8px] bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
             <img
               src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
-              alt="Faculty"
+              alt="Faculty Avatar"
               className="w-full h-full object-cover"
             />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-950 tracking-tight">
-                {getGreeting()}, {facultyInfo.name.split(" ").slice(1, 2).join("") || facultyInfo.name.split(" ")[0]}
+              <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
+                {facultyInfo.name}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <Badge variant="success" size="sm" dot>
                 Active Faculty
-              </span>
+              </Badge>
             </div>
-            <p className="text-xs font-bold text-slate-700 mt-1 truncate">
-              {facultyInfo.name} • Emp ID: <span className="text-[#005f73] font-extrabold">{facultyInfo.empId}</span>
+            <p className="text-xs text-neutral-600 mt-0.5 truncate">
+              {facultyInfo.designation} • Emp ID: <span className="font-mono text-[11px] font-semibold text-neutral-900">{facultyInfo.empId}</span>
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-              {facultyInfo.designation} • Department of {facultyInfo.department}
+            <p className="text-[11px] text-neutral-500 mt-0.5">
+              Department of {facultyInfo.department} • Room CS-310
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <Link
-            href="/leaves"
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-xs text-center"
-          >
-            <span>Apply Leave</span>
+        <div className="flex items-center gap-2">
+          <Link href="/leaves">
+            <Button variant="secondary" size="sm">
+              Apply Leave
+            </Button>
           </Link>
-          <Link
-            href="/attendance"
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#005f73] hover:bg-[#004e5f] text-white text-xs font-bold transition shadow-sm text-center"
-          >
-            <CalendarCheck className="w-3.5 h-3.5" />
-            <span>Mark Attendance</span>
+          <Link href="/attendance">
+            <Button variant="primary" size="sm" icon={CalendarCheck}>
+              Mark Attendance
+            </Button>
           </Link>
         </div>
       </div>
 
-      {/* 6 Key KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">CLASSES TODAY</span>
-            <CalendarDays className="w-4 h-4 text-[#005f73]" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">{facultyInfo.classesToday}</p>
-          <p className="text-[11px] text-slate-500 font-bold mt-1">1 Lecture Pending</p>
+      {/* 4 Core Operational Metric Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Classes Today
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {facultyInfo.classesToday} Sessions
+          </p>
+          <span className="text-[11px] text-[#B45309] font-medium block mt-1">1 Session Pending Mark</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">STUDENTS</span>
-            <Users className="w-4 h-4 text-indigo-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">{facultyInfo.assignedStudents}</p>
-          <p className="text-[11px] text-indigo-600 font-bold mt-1">Sem 5 Sec A & B</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Assigned Students
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {facultyInfo.assignedStudents} Students
+          </p>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Semester V (Sec A &amp; B)</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">SUBJECTS</span>
-            <BookOpen className="w-4 h-4 text-purple-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">2</p>
-          <p className="text-[11px] text-purple-600 font-bold mt-1">CS501 & CS505L</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Avg Attendance Rate
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {facultyInfo.avgAttendance}%
+          </p>
+          <span className="text-[11px] text-[#15803D] font-medium block mt-1">Above 85% Institute Benchmark</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">AVG ATTENDANCE</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">{facultyInfo.avgAttendance}%</p>
-          <p className="text-[11px] text-emerald-600 font-bold mt-1">Above Dept Target</p>
-        </div>
-
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">EVALUATIONS</span>
-            <FileText className="w-4 h-4 text-rose-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">14</p>
-          <p className="text-[11px] text-rose-600 font-bold mt-1">Assignments to Grade</p>
-        </div>
-
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">WORKLOAD</span>
-            <Clock className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">{facultyInfo.teachingHours}h</p>
-          <p className="text-[11px] text-amber-600 font-bold mt-1">Balanced (Target: 16h)</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Weekly Workload
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {facultyInfo.teachingHours} Hours
+          </p>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">AICTE Guideline: 16 hrs</span>
         </div>
       </div>
 
-      {/* Monthly Salary & Payslip Quick Widget */}
+      {/* Compensation & Salary Ledger Summary */}
       {facultySalary && (
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <CreditCard className="w-6 h-6" />
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-[8px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
+              <CreditCard strokeWidth={1.5} className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-slate-950">
-                  {facultySalary.month} Salary &amp; Compensation
+                <span className="font-semibold text-neutral-900">
+                  {facultySalary.month} Payroll Disbursed
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  ₹{facultySalary.netSalary.toLocaleString()} Credited
-                </span>
+                <Badge variant="success" size="sm">
+                  ₹{facultySalary.netSalary.toLocaleString("en-IN")} Credited
+                </Badge>
               </div>
-              <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                Gross: ₹{facultySalary.grossSalary.toLocaleString()} • Deductions (NPS/TDS): ₹{facultySalary.totalDeductions.toLocaleString()} • Disbursed to SBI ({facultySalary.accountMasked})
+              <p className="text-[11px] text-neutral-500 mt-0.5">
+                Gross: ₹{facultySalary.grossSalary.toLocaleString("en-IN")} • Deductions: ₹{facultySalary.totalDeductions.toLocaleString("en-IN")} • Credited to SBI ({facultySalary.accountMasked})
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/salary"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#005f73] hover:bg-[#004e5f] text-white text-xs font-bold transition shadow-sm"
-            >
-              <span>View Payslip &amp; Deductions</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <Link href="/salary" className="shrink-0">
+            <Button variant="secondary" size="xs">
+              View Payslip
+            </Button>
+          </Link>
         </div>
       )}
 
-      {/* Main Grid: Today's Classes with "Mark Attendance" action */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Today's Classes */}
-        <div className="lg:col-span-7 p-7 rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Main Grid: Today's Classes & Students Requiring Attention */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Today's Classes & Attendance Recording */}
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Today&apos;s Assigned Classes</h2>
-              <p className="text-xs text-slate-400 font-medium">Click Mark Attendance to record daily student presence</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Assigned lectures &amp; labs today
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">Record attendance and track curriculum progression</p>
             </div>
-            <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-              Friday Schedule
-            </span>
+            <Badge variant="neutral" size="sm">
+              Today
+            </Badge>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-neutral-200/80 flex-1">
             {todayClasses.map((cls) => (
-              <div key={cls.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 p-2 rounded-2xl transition">
+              <div key={cls.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold text-slate-900">{cls.subject}</h3>
-                    {cls.attendanceMarked ? (
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        ✓ Marked
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                        Pending
-                      </span>
-                    )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-xs font-semibold text-neutral-900">{cls.subject}</h3>
+                    <span className="font-mono text-[11px] text-neutral-500">({cls.code})</span>
+                    <Badge variant={cls.attendanceMarked ? "success" : "warning"} size="sm">
+                      {cls.attendanceMarked ? "Marked" : "Pending"}
+                    </Badge>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    {cls.semester} • {cls.section} • {cls.room}
+                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                    {cls.semester} • {cls.section} • <span className="font-medium text-neutral-700">{cls.room}</span>
                   </p>
-                  <p className="text-[11px] font-bold text-[#005f73] mt-1">
+                  <p className="text-[11px] font-mono text-neutral-700 mt-0.5 tabular-nums">
                     {cls.time}
                   </p>
                 </div>
 
-                <Link
-                  href="/attendance"
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition shrink-0 flex items-center justify-center gap-1.5 shadow-xs ${
-                    cls.attendanceMarked
-                      ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                      : "bg-[#005f73] hover:bg-[#004e5f] text-white"
-                  }`}
-                >
-                  <CalendarCheck className="w-3.5 h-3.5" />
-                  <span>{cls.attendanceMarked ? "Edit Attendance" : "Mark Attendance"}</span>
+                <Link href="/attendance" className="shrink-0">
+                  <Button
+                    variant={cls.attendanceMarked ? "secondary" : "primary"}
+                    size="xs"
+                    icon={CalendarCheck}
+                  >
+                    {cls.attendanceMarked ? "Update Attendance" : "Mark Attendance"}
+                  </Button>
                 </Link>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right: Students Requiring Attention */}
-        <div className="lg:col-span-5 p-7 rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Right: At-Risk Students Requiring Mentoring */}
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Students Requiring Attention</h2>
-              <p className="text-xs text-slate-400 font-medium">Students falling below attendance cutoff</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Students requiring intervention
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">Shortage warnings &amp; counseling queue</p>
             </div>
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+            <Badge variant="danger" size="sm">
+              {studentsAtRisk.length} Alerts
+            </Badge>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-neutral-200/80 flex-1">
             {studentsAtRisk.map((stu) => (
-              <div
-                key={stu.usn}
-                className="p-3.5 rounded-2xl bg-rose-50/50 border border-rose-200/80 flex items-center justify-between gap-3"
-              >
+              <div key={stu.usn} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900">{stu.name} ({stu.usn})</h4>
-                  <p className="text-[11px] text-rose-700 font-semibold mt-0.5">{stu.issue}</p>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-neutral-900">{stu.name}</span>
+                    <span className="text-[11px] font-mono text-neutral-500">({stu.usn})</span>
+                  </div>
+                  <p className="text-[11px] text-[#B91C1C] font-medium mt-0.5">{stu.issue}</p>
                 </div>
-                <Link
-                  href="/mentoring"
-                  className="px-3 py-1.5 rounded-full bg-white border border-rose-300 hover:bg-rose-100 text-rose-800 text-xs font-bold transition shrink-0"
-                >
-                  Counsel Mentee
+                <Link href="/mentoring" className="shrink-0 mt-0.5">
+                  <Button variant="secondary" size="xs">
+                    Log Counseling
+                  </Button>
                 </Link>
               </div>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
-            <Link
-              href="/mentoring"
-              className="w-full py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold block text-center transition"
-            >
-              Open Mentoring Dashboard
+          <div className="p-3 border-t border-neutral-200 bg-neutral-50/50">
+            <Link href="/mentoring" className="block">
+              <Button variant="secondary" size="xs" className="w-full">
+                Open Mentorship Records
+              </Button>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Third Row: Fast Action Drawers: Gradebook, Course Materials & Assignments */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-3 flex flex-col justify-between">
+      {/* Row 3: Department Workflows */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 text-indigo-600 mb-2">
-              <Award className="w-5 h-5" />
-              <h3 className="font-extrabold text-sm text-slate-950">Continuous Evaluation (CIE)</h3>
+            <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
+              <Award strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
+              <h3 className="font-semibold text-xs text-neutral-900">Continuous Internal Evaluation (CIE)</h3>
             </div>
-            <p className="text-xs text-slate-500">
-              Bulk enter test marks, quiz scores, and lab practical evaluations for 5th Sem CS501.
+            <p className="text-[11px] text-neutral-500 leading-relaxed">
+              Record internal test marks, lab continuous assessment scores, and assignments for CS501.
             </p>
           </div>
-          <Link
-            href="/exams"
-            className="w-full py-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs text-center transition"
-          >
-            Enter Gradebook Marks
+          <Link href="/exams" className="mt-3">
+            <Button variant="secondary" size="xs" className="w-full">
+              Enter Marks Ledger
+            </Button>
           </Link>
         </div>
 
-        <div className="p-6 rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-3 flex flex-col justify-between">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[#005f73] mb-2">
-              <FileText className="w-5 h-5" />
-              <h3 className="font-extrabold text-sm text-slate-950">Course Assignments</h3>
+            <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
+              <FileText strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
+              <h3 className="font-semibold text-xs text-neutral-900">Course Assignments</h3>
             </div>
-            <p className="text-xs text-slate-500">
-              Create new problem sets, set submission deadlines, and review student code uploads.
+            <p className="text-[11px] text-neutral-500 leading-relaxed">
+              Publish lab programming problems, set submission deadlines, and evaluate student code submissions.
             </p>
           </div>
-          <Link
-            href="/assignments"
-            className="w-full py-2.5 rounded-full bg-[#005f73]/10 hover:bg-[#005f73]/20 text-[#005f73] font-extrabold text-xs text-center transition"
-          >
-            Manage Assignments
+          <Link href="/assignments" className="mt-3">
+            <Button variant="secondary" size="xs" className="w-full">
+              Manage Assignments
+            </Button>
           </Link>
         </div>
 
-        <div className="p-6 rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-3 flex flex-col justify-between">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 text-emerald-600 mb-2">
-              <BookOpen className="w-5 h-5" />
-              <h3 className="font-extrabold text-sm text-slate-950">Lecture Resources & Notes</h3>
+            <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
+              <BookOpen strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
+              <h3 className="font-semibold text-xs text-neutral-900">Study Repository &amp; Handouts</h3>
             </div>
-            <p className="text-xs text-slate-500">
-              Upload module-wise lecture slides, reference papers, and lab code skeletons for students.
+            <p className="text-[11px] text-neutral-500 leading-relaxed">
+              Upload unit-wise lecture presentations, lab manuals, and previous year university question banks.
             </p>
           </div>
-          <Link
-            href="/notes"
-            className="w-full py-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs text-center transition"
-          >
-            Upload Study Materials
+          <Link href="/notes" className="mt-3">
+            <Button variant="secondary" size="xs" className="w-full">
+              Upload Materials
+            </Button>
           </Link>
         </div>
       </div>

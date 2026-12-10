@@ -10,12 +10,16 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "test:e2e": "node scripts/e2e-test-suite.mjs && node scripts/verify-ui-dom.mjs"
   },
   "dependencies": {
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
     "@prisma/client": "^5.20.0",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
+    "geist": "^1.9.2",
     "lucide-react": "^0.446.0",
     "next": "14.2.15",
     "react": "^18.3.1",

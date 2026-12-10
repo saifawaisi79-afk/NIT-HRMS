@@ -22,8 +22,7 @@ import {
   FolderDown,
   CalendarOff,
   BellRing,
-  Sparkles,
-  Rocket,
+  Calendar,
   Briefcase,
   BarChart3,
   UserPlus,
@@ -39,38 +38,30 @@ import {
   Clock,
   TrendingUp,
   LayoutDashboard,
-  MapPin,
   GanttChartSquare,
   BookMarked,
   ClipboardList,
-  BadgeCheck,
   FileBadge,
   FolderOpen,
-  Globe,
   Lock,
-  DatabaseZap,
   HeartHandshake,
-  School,
   Menu,
   Home,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useDepartment, PortalType } from "@/context/DepartmentContext";
 
-/* ─────────────────────────────────────────────
-   NAV CONFIG — configuration-driven navigation
-   One entry per portal, drives the entire header.
-────────────────────────────────────────────── */
 interface NavItem {
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
 }
 
 interface NavGroup {
   key: string;
   label: string;
   items: NavItem[];
-  /* hrefs that mark this group as "active" in the topbar */
   activePaths?: string[];
 }
 
@@ -90,10 +81,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         activePaths: ["/faculty", "/notices"],
         items: [
           { label: "Department Overview", href: "/", icon: LayoutDashboard },
-          { label: "Faculty", href: "/faculty", icon: Users },
-          { label: "Programs", href: "/subjects", icon: BookOpen },
+          { label: "Faculty Directory", href: "/faculty", icon: Users },
+          { label: "Academic Programs", href: "/subjects", icon: BookOpen },
           { label: "Academic Calendar", href: "/events", icon: CalendarDays },
-          { label: "Department Notices", href: "/notices", icon: BellRing },
+          { label: "Department Circulars", href: "/notices", icon: BellRing },
         ],
       },
       {
@@ -103,10 +94,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         items: [
           { label: "My Subjects", href: "/subjects", icon: BookOpen },
           { label: "Timetable", href: "/timetable", icon: CalendarDays },
-          { label: "Attendance", href: "/attendance", icon: CalendarCheck },
+          { label: "Attendance Record", href: "/attendance", icon: CalendarCheck },
           { label: "Assignments", href: "/assignments", icon: FileText },
           { label: "Study Materials", href: "/notes", icon: FolderDown },
-          { label: "Fees & Payments", href: "/fees", icon: CreditCard },
+          { label: "Fee Ledger", href: "/fees", icon: CreditCard },
         ],
       },
       {
@@ -115,8 +106,8 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         activePaths: ["/projects", "/mentoring", "/results"],
         items: [
           { label: "Courses", href: "/subjects", icon: BookMarked },
-          { label: "Projects", href: "/projects", icon: Rocket },
-          { label: "Mentoring", href: "/mentoring", icon: HeartHandshake },
+          { label: "Capstone Projects", href: "/projects", icon: BookOpen },
+          { label: "Mentoring Log", href: "/mentoring", icon: HeartHandshake },
           { label: "Academic Progress", href: "/results", icon: TrendingUp },
         ],
       },
@@ -125,9 +116,9 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Examinations",
         activePaths: ["/exams", "/results"],
         items: [
-          { label: "Exam Schedule", href: "/exams", icon: CalendarCheck },
-          { label: "Results", href: "/results", icon: BarChart3 },
-          { label: "Grades", href: "/results", icon: Award },
+          { label: "Exam Schedule & CIE", href: "/exams", icon: CalendarCheck },
+          { label: "Semester Results", href: "/results", icon: BarChart3 },
+          { label: "Grade Sheet", href: "/results", icon: Award },
         ],
       },
       {
@@ -135,16 +126,16 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Campus",
         activePaths: ["/placements", "/events"],
         items: [
-          { label: "Notices", href: "/notices", icon: BellRing },
-          { label: "Events", href: "/events", icon: Sparkles },
-          { label: "Placements", href: "/placements", icon: Briefcase },
+          { label: "Circulars", href: "/notices", icon: BellRing },
+          { label: "Events & Seminars", href: "/events", icon: Calendar },
+          { label: "Placement Drives", href: "/placements", icon: Briefcase },
         ],
       },
     ],
     helpItems: [
       { label: "Help Center", href: "/settings", icon: HelpCircle },
-      { label: "Contact Department", href: "/notices", icon: MessageSquare },
-      { label: "Raise Request", href: "/leaves", icon: ClipboardList },
+      { label: "Department Contact", href: "/notices", icon: MessageSquare },
+      { label: "Leave Application", href: "/leaves", icon: ClipboardList },
     ],
     profileLabel: "Student Profile",
     profileItems: [
@@ -172,10 +163,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         activePaths: ["/timetable", "/attendance", "/assignments", "/notes"],
         items: [
           { label: "My Classes", href: "/timetable", icon: CalendarDays },
-          { label: "Timetable", href: "/timetable", icon: GanttChartSquare },
-          { label: "Attendance", href: "/attendance", icon: CalendarCheck },
+          { label: "Class Timetable", href: "/timetable", icon: GanttChartSquare },
+          { label: "Mark Attendance", href: "/attendance", icon: CalendarCheck },
           { label: "Assignments", href: "/assignments", icon: FileText },
-          { label: "Study Materials", href: "/notes", icon: FolderDown },
+          { label: "Course Materials", href: "/notes", icon: FolderDown },
         ],
       },
       {
@@ -184,9 +175,9 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         activePaths: ["/students", "/mentoring"],
         items: [
           { label: "Student Directory", href: "/students", icon: GraduationCap },
-          { label: "My Mentees", href: "/mentoring", icon: HeartHandshake },
+          { label: "Assigned Mentees", href: "/mentoring", icon: HeartHandshake },
           { label: "Student Performance", href: "/results", icon: TrendingUp },
-          { label: "Attendance Overview", href: "/attendance", icon: CalendarCheck },
+          { label: "Attendance Shortage", href: "/attendance", icon: CalendarCheck },
         ],
       },
       {
@@ -194,10 +185,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Academics",
         activePaths: ["/subjects", "/exams", "/results"],
         items: [
-          { label: "Subjects", href: "/subjects", icon: BookOpen },
-          { label: "Marks / Gradebook", href: "/exams", icon: Award },
-          { label: "Examinations", href: "/exams", icon: FileBadge },
-          { label: "Results", href: "/results", icon: BarChart3 },
+          { label: "Subject Allotment", href: "/subjects", icon: BookOpen },
+          { label: "CIE Marks Entry", href: "/exams", icon: Award },
+          { label: "Evaluations", href: "/exams", icon: FileBadge },
+          { label: "Results Ledger", href: "/results", icon: BarChart3 },
         ],
       },
       {
@@ -207,16 +198,16 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         items: [
           { label: "Salary & Payslips", href: "/salary", icon: CreditCard },
           { label: "Leave Applications", href: "/leaves", icon: CalendarOff },
-          { label: "Workload", href: "/workload", icon: Clock },
-          { label: "Notices", href: "/notices", icon: BellRing },
+          { label: "Weekly Workload", href: "/workload", icon: Clock },
+          { label: "Circulars", href: "/notices", icon: BellRing },
           { label: "Reports", href: "/reports", icon: BarChart3 },
         ],
       },
     ],
     helpItems: [
       { label: "Help Center", href: "/settings", icon: HelpCircle },
-      { label: "Contact HOD", href: "/notices", icon: MessageSquare },
-      { label: "Raise Request", href: "/leaves", icon: ClipboardList },
+      { label: "HOD Office Contact", href: "/notices", icon: MessageSquare },
+      { label: "Submit Request", href: "/leaves", icon: ClipboardList },
     ],
     profileLabel: "Faculty Profile",
     profileItems: [
@@ -234,7 +225,7 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         items: [
           { label: "Department Overview", href: "/", icon: LayoutDashboard },
           { label: "Academic Calendar", href: "/events", icon: CalendarDays },
-          { label: "Department Information", href: "/subjects", icon: BookOpen },
+          { label: "Department Info", href: "/subjects", icon: BookOpen },
           { label: "Department Notices", href: "/notices", icon: BellRing },
         ],
       },
@@ -243,12 +234,12 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Academics",
         activePaths: ["/subjects", "/timetable", "/attendance", "/exams", "/results"],
         items: [
-          { label: "Subjects", href: "/subjects", icon: BookOpen },
+          { label: "Curriculum & Courses", href: "/subjects", icon: BookOpen },
           { label: "Course Allocation", href: "/workload", icon: GanttChartSquare },
-          { label: "Timetable", href: "/timetable", icon: CalendarDays },
-          { label: "Attendance", href: "/attendance", icon: CalendarCheck },
-          { label: "Examinations", href: "/exams", icon: Award },
-          { label: "Results", href: "/results", icon: BarChart3 },
+          { label: "Timetable Matrix", href: "/timetable", icon: CalendarDays },
+          { label: "Attendance Register", href: "/attendance", icon: CalendarCheck },
+          { label: "Examinations Ledger", href: "/exams", icon: Award },
+          { label: "Results Audit", href: "/results", icon: BarChart3 },
         ],
       },
       {
@@ -257,10 +248,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         activePaths: ["/faculty", "/workload", "/leaves", "/salary"],
         items: [
           { label: "Faculty Directory", href: "/faculty", icon: Users },
-          { label: "Faculty Workload", href: "/workload", icon: Clock },
+          { label: "Workload Balancing", href: "/workload", icon: Clock },
           { label: "Faculty Attendance", href: "/attendance", icon: CalendarCheck },
-          { label: "Faculty Payroll & Budget", href: "/salary", icon: CreditCard },
-          { label: "Leave Approvals", href: "/leaves", icon: CalendarOff },
+          { label: "Payroll Ledger", href: "/salary", icon: CreditCard },
+          { label: "Leave Sanctions", href: "/leaves", icon: CalendarOff },
         ],
       },
       {
@@ -268,12 +259,12 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Students",
         activePaths: ["/students", "/mentoring", "/projects", "/fees"],
         items: [
-          { label: "Student Directory", href: "/students", icon: GraduationCap },
-          { label: "Attendance", href: "/attendance", icon: CalendarCheck },
-          { label: "Fee Clearance & Dues", href: "/fees", icon: Receipt },
-          { label: "Student Performance", href: "/results", icon: TrendingUp },
-          { label: "At-Risk Students", href: "/mentoring", icon: Activity },
-          { label: "Projects", href: "/projects", icon: Rocket },
+          { label: "Student Registry", href: "/students", icon: GraduationCap },
+          { label: "Attendance Overview", href: "/attendance", icon: CalendarCheck },
+          { label: "Fee Dues & Clearances", href: "/fees", icon: Receipt },
+          { label: "Academic Performance", href: "/results", icon: TrendingUp },
+          { label: "At-Risk Mentoring", href: "/mentoring", icon: Activity },
+          { label: "Capstone Projects", href: "/projects", icon: BookOpen },
         ],
       },
       {
@@ -281,10 +272,9 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Department",
         activePaths: ["/events", "/placements"],
         items: [
-          { label: "Notices", href: "/notices", icon: BellRing },
-          { label: "Events", href: "/events", icon: Sparkles },
-          { label: "Projects", href: "/projects", icon: Rocket },
-          { label: "Placements", href: "/placements", icon: Briefcase },
+          { label: "Notice Board", href: "/notices", icon: BellRing },
+          { label: "Events & Workshops", href: "/events", icon: Calendar },
+          { label: "Placement Drives", href: "/placements", icon: Briefcase },
           { label: "Academic Calendar", href: "/events", icon: CalendarDays },
         ],
       },
@@ -293,18 +283,18 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Reports",
         activePaths: ["/reports", "/audit-logs"],
         items: [
-          { label: "Attendance Reports", href: "/reports", icon: CalendarCheck },
-          { label: "Result Analysis", href: "/reports", icon: BarChart3 },
-          { label: "Faculty Workload", href: "/workload", icon: Clock },
-          { label: "Placement Reports", href: "/reports", icon: Briefcase },
-          { label: "Department Reports", href: "/reports", icon: FolderOpen },
+          { label: "Attendance Register", href: "/reports", icon: CalendarCheck },
+          { label: "Results Analysis", href: "/reports", icon: BarChart3 },
+          { label: "Workload Summary", href: "/workload", icon: Clock },
+          { label: "Placement Statistics", href: "/reports", icon: Briefcase },
+          { label: "NBA / NAAC Audit", href: "/reports", icon: FolderOpen },
         ],
       },
     ],
     helpItems: [
       { label: "Help Center", href: "/settings", icon: HelpCircle },
       { label: "System Support", href: "/settings", icon: MessageSquare },
-      { label: "Raise Request", href: "/leaves", icon: ClipboardList },
+      { label: "Submit Request", href: "/leaves", icon: ClipboardList },
     ],
     profileLabel: "HOD Profile",
     profileItems: [
@@ -323,9 +313,9 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         items: [
           { label: "College Overview", href: "/", icon: LayoutDashboard },
           { label: "Departments", href: "/reports", icon: Building2 },
-          { label: "Programs", href: "/subjects", icon: BookOpen },
+          { label: "Academic Programs", href: "/subjects", icon: BookOpen },
           { label: "Academic Calendar", href: "/events", icon: CalendarDays },
-          { label: "Notices", href: "/notices", icon: BellRing },
+          { label: "Institutional Notices", href: "/notices", icon: BellRing },
         ],
       },
       {
@@ -337,8 +327,8 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
           { label: "Programs", href: "/subjects", icon: GraduationCap },
           { label: "Academic Years", href: "/events", icon: CalendarDays },
           { label: "Semesters", href: "/timetable", icon: GanttChartSquare },
-          { label: "Subjects", href: "/subjects", icon: BookOpen },
-          { label: "Examinations", href: "/exams", icon: Award },
+          { label: "Course Master", href: "/subjects", icon: BookOpen },
+          { label: "Examinations Admin", href: "/exams", icon: Award },
         ],
       },
       {
@@ -346,8 +336,8 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "People",
         activePaths: ["/students", "/faculty"],
         items: [
-          { label: "Students", href: "/students", icon: GraduationCap },
-          { label: "Faculty", href: "/faculty", icon: Users },
+          { label: "Student Registry", href: "/students", icon: GraduationCap },
+          { label: "Faculty Registry", href: "/faculty", icon: Users },
           { label: "Users & Roles", href: "/settings", icon: ShieldCheck },
         ],
       },
@@ -356,13 +346,13 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "Operations",
         activePaths: ["/admissions", "/fees", "/documents", "/leaves", "/events", "/salary"],
         items: [
-          { label: "Payroll & Salaries", href: "/salary", icon: CreditCard },
-          { label: "Fee Management", href: "/fees", icon: CreditCard },
-          { label: "Admissions", href: "/admissions", icon: UserPlus },
-          { label: "Documents", href: "/documents", icon: FolderDown },
-          { label: "Notices", href: "/notices", icon: BellRing },
-          { label: "Events", href: "/events", icon: Sparkles },
-          { label: "Requests", href: "/leaves", icon: ClipboardList },
+          { label: "Staff Payroll", href: "/salary", icon: CreditCard },
+          { label: "Student Fee Ledger", href: "/fees", icon: CreditCard },
+          { label: "B.Tech Admissions", href: "/admissions", icon: UserPlus },
+          { label: "Document Vault", href: "/documents", icon: FolderDown },
+          { label: "Circulars", href: "/notices", icon: BellRing },
+          { label: "College Events", href: "/events", icon: Calendar },
+          { label: "Leave Requests", href: "/leaves", icon: ClipboardList },
         ],
       },
       {
@@ -372,10 +362,10 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         items: [
           { label: "Student Reports", href: "/reports", icon: GraduationCap },
           { label: "Faculty Reports", href: "/reports", icon: Users },
-          { label: "Attendance Reports", href: "/reports", icon: CalendarCheck },
-          { label: "Results Reports", href: "/reports", icon: BarChart3 },
-          { label: "Fees Reports", href: "/fees", icon: CreditCard },
-          { label: "Placement Reports", href: "/placements", icon: Briefcase },
+          { label: "Attendance Audit", href: "/reports", icon: CalendarCheck },
+          { label: "Results Audit", href: "/reports", icon: BarChart3 },
+          { label: "Fee Collection Report", href: "/fees", icon: CreditCard },
+          { label: "Placement Statistics", href: "/placements", icon: Briefcase },
         ],
       },
       {
@@ -383,26 +373,25 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
         label: "System",
         activePaths: ["/audit-logs", "/settings"],
         items: [
-          { label: "Permissions", href: "/settings", icon: Lock },
-          { label: "Audit Logs", href: "/audit-logs", icon: ScrollText },
-          { label: "System Settings", href: "/settings", icon: Settings },
+          { label: "Permissions Matrix", href: "/settings", icon: Lock },
+          { label: "Security Audit Trail", href: "/audit-logs", icon: ScrollText },
+          { label: "System Configuration", href: "/settings", icon: Settings },
         ],
       },
     ],
     helpItems: [
       { label: "Help Center", href: "/settings", icon: HelpCircle },
       { label: "Technical Support", href: "/settings", icon: MessageSquare },
-      { label: "Security", href: "/settings", icon: ShieldCheck },
+      { label: "Security Policies", href: "/settings", icon: ShieldCheck },
     ],
     profileLabel: "Administrator Profile",
     profileItems: [
       { label: "My Profile", href: "/settings", icon: User },
       { label: "Account Settings", href: "/settings", icon: Settings },
-      { label: "Security", href: "/settings", icon: Lock },
+      { label: "Security Credentials", href: "/settings", icon: Lock },
     ],
   },
 
-  // IT portal shares Administration nav for now (IT Dev is infra-focused)
   IT: {
     groups: [
       {
@@ -438,8 +427,8 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
       },
     ],
     helpItems: [
-      { label: "Documentation", href: "/settings", icon: FolderOpen },
-      { label: "System Support", href: "/settings", icon: HelpCircle },
+      { label: "API Documentation", href: "/settings", icon: FolderOpen },
+      { label: "Infrastructure Support", href: "/settings", icon: HelpCircle },
     ],
     profileLabel: "IT Dev Profile",
     profileItems: [
@@ -449,9 +438,6 @@ const NAV_CONFIG: Record<PortalType, NavConfig> = {
   },
 };
 
-/* ─────────────────────────────────────────────
-   MAIN TOPBAR COMPONENT
-────────────────────────────────────────────── */
 export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) {
   const pathname = usePathname();
   const {
@@ -461,7 +447,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     currentUser,
     notifications,
     markNotificationsAsRead,
-    showToast,
     setIsSearchOpen,
   } = useDepartment();
 
@@ -472,7 +457,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(null);
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
 
-  // Debounce timers for smooth desktop hover without flicker
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const profileTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -490,7 +474,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     }
     hoverTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
-    }, 180);
+    }, 150);
   };
 
   const handleProfileMouseEnter = () => {
@@ -507,10 +491,9 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     }
     profileTimeoutRef.current = setTimeout(() => {
       setShowProfileMenu(false);
-    }, 180);
+    }, 150);
   };
 
-  // Close menus and mobile drawer on page navigation
   useEffect(() => {
     setActiveDropdown(null);
     setShowMobileNav(false);
@@ -518,7 +501,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     setShowNotifications(false);
   }, [pathname]);
 
-  // Lock body scroll when mobile navigation drawer is open
   useEffect(() => {
     if (showMobileNav) {
       document.body.style.overflow = "hidden";
@@ -530,7 +512,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     };
   }, [showMobileNav]);
 
-  // Build userId for current user (matches messaging system demo IDs)
   function buildUserIdForTopbar(role: string | null): string {
     if (role === "Student") return "student-1NT23CS042";
     if (role === "Faculty") return "faculty-CSE-FAC-001";
@@ -540,7 +521,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     return "unknown";
   }
 
-  // Poll unread message count every 5 seconds
   useEffect(() => {
     if (!activePortal) return;
     const fetchUnread = async () => {
@@ -564,12 +544,10 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
   const navRef = useRef<HTMLDivElement>(null);
   const mobileNavRef = useRef<HTMLDivElement>(null);
 
-  // Get the nav config for the active portal
   const portal = activePortal ?? "HOD";
   const config = NAV_CONFIG[portal];
   const { groups, helpItems, profileLabel, profileItems } = config;
 
-  // Set default expanded group in mobile drawer to the active group
   useEffect(() => {
     if (showMobileNav && !expandedMobileGroup) {
       const activeGrp = groups.find((g) => isGroupActive(g));
@@ -577,7 +555,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     }
   }, [showMobileNav, groups]);
 
-  // Helper: is any path in the group currently active?
   const isGroupActive = (group: NavGroup): boolean => {
     if (!group.activePaths) return false;
     return group.activePaths.some(
@@ -585,11 +562,9 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     );
   };
 
-  // Helper: is a specific href active?
   const isPathActive = (href: string): boolean =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
-  // Close all menus on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
@@ -600,7 +575,6 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ESC closes all dropdowns
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -616,61 +590,63 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  // Initials for avatar
   const initials =
     currentRole === "HOD" ? "RK"
     : currentRole === "Faculty" ? "PS"
-    : currentRole === "Student" ? "AS"
-    : "MM";
+    : currentRole === "Student" ? "SA"
+    : "AD";
 
   const [showLogoMenu, setShowLogoMenu] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/70 px-3 sm:px-4 lg:px-8 py-2 sm:py-2.5 transition-all shadow-[0_2px_15px_rgba(0,0,0,0.03)]">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-50 bg-surface border-b border-neutral-200 px-3 sm:px-4 lg:px-6 h-12 flex items-center transition-all duration-150">
+        <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
 
-          {/* ── LEFT: Brand Logo ── */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 relative">
+          {/* ── LEFT: Brand Logo & Wordmark ── */}
+          <div className="flex items-center gap-2.5 shrink-0 relative">
             <button
               onClick={() => setShowLogoMenu(!showLogoMenu)}
-              className="flex items-center gap-2 sm:gap-2.5 group"
+              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[8px] p-0.5"
               title="CSE Nexus — NIT"
             >
-              {/* NIT CSE logo tile */}
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#005f73] to-[#0a9396] flex flex-col items-center justify-center shadow-md shadow-[#005f73]/20 shrink-0">
-                <span className="text-[7px] sm:text-[8px] font-black text-white leading-none tracking-wider">NIT</span>
-                <span className="text-[7px] sm:text-[8px] font-black text-white/80 leading-none tracking-wider">CSE</span>
+              <div className="w-7 h-7 rounded-[8px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
+                NIT
               </div>
-              {/* Word mark */}
-              <div className="flex items-baseline gap-1">
-                <span className="text-lg sm:text-xl lg:text-2xl font-black tracking-tight text-slate-950 font-sans">CSE</span>
-                <span className="text-lg sm:text-xl lg:text-2xl font-black text-[#00b4d8] tracking-tight">Nexus</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-neutral-900 tracking-tight font-sans">CSE Nexus</span>
+                <span className="text-[11px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[8px] bg-brand-50 border border-brand-200 hidden sm:inline">
+                  {portal}
+                </span>
               </div>
             </button>
 
-            {/* Logo click dropdown — only back to portals + sign out */}
             {showLogoMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowLogoMenu(false)} />
-                <div className="absolute left-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 px-2 z-50 animate-fade-in">
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="text-[11px] font-extrabold text-slate-900">CSE Nexus</p>
-                    <p className="text-[10px] text-slate-400">NIT — Computer Science &amp; Engg.</p>
+                <div className="absolute left-0 top-full mt-1.5 w-56 bg-surface rounded-[8px] shadow-popover border border-neutral-200 py-1.5 z-50 text-xs animate-fade-in">
+                  <div className="px-3 py-1.5 border-b border-neutral-200 mb-1">
+                    <p className="font-semibold text-neutral-900">Navodaya Institute of Technology</p>
+                    <p className="text-[11px] text-neutral-500">Dept. of Computer Science &amp; Engg.</p>
                   </div>
                   <button
                     onClick={() => { exitPortal(); setShowLogoMenu(false); }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-950 transition"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 transition font-medium"
                   >
-                    <Home className="w-4 h-4 text-slate-400" />
-                    <span>Back to Portal Selection</span>
+                    <Home strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                    <span>Select Workspace</span>
                   </button>
                   <Link
                     href="/login"
                     onClick={() => setShowLogoMenu(false)}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition"
+                    className="flex items-center gap-2 px-3 py-1.5 text-danger hover:bg-[#FEF2F2] transition font-medium"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
                     <span>Sign Out</span>
                   </Link>
                 </div>
@@ -678,8 +654,8 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             )}
           </div>
 
-          {/* ── CENTER: Portal Navigation (desktop: auto pop-down on cursor hover) ── */}
-          <nav ref={navRef} className="hidden lg:flex items-center gap-1 xl:gap-1.5 text-sm font-medium flex-1 justify-center">
+          {/* ── CENTER: Quick Module Navigation Dropdowns ── */}
+          <nav ref={navRef} className="hidden lg:flex items-center gap-1 text-xs font-medium flex-1 justify-center">
             {groups.map((group) => {
               const isActive = isGroupActive(group);
               const isOpen = activeDropdown === group.key;
@@ -693,28 +669,28 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   <button
                     type="button"
                     onClick={() => setActiveDropdown(isOpen ? null : group.key)}
-                    className={`flex items-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-full font-semibold text-xs transition-all whitespace-nowrap cursor-pointer ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer select-none ${
                       isActive
-                        ? "bg-[#005f73] text-white shadow-sm ring-2 ring-[#005f73]/20"
+                        ? "bg-brand-50 text-brand-700 font-semibold"
                         : isOpen
-                        ? "bg-slate-100 text-slate-950 font-bold"
-                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-50"
+                        ? "bg-neutral-100 text-neutral-900"
+                        : "text-neutral-600 hover:text-brand-700 hover:bg-brand-50/50"
                     }`}
                   >
                     <span>{group.label}</span>
                     <ChevronDown
-                      className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""} ${isActive ? "opacity-90" : "text-slate-400"}`}
+                      strokeWidth={1.5}
+                      className={`w-3 h-3 transition-transform duration-150 ${isOpen ? "rotate-180" : ""} ${isActive ? "text-brand-700" : "text-neutral-400"}`}
                     />
                   </button>
 
-                  {/* Dropdown with zero-gap hover hit bridge (pt-1.5) */}
                   {isOpen && (
                     <div
-                      className="absolute left-0 top-full pt-1.5 w-60 z-50 animate-fade-in"
+                      className="absolute left-0 top-full pt-1 w-56 z-50 animate-fade-in"
                       onMouseEnter={() => handleNavMouseEnter(group.key)}
                       onMouseLeave={handleNavMouseLeave}
                     >
-                      <div className="bg-white rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-slate-100/90 py-2 px-2">
+                      <div className="bg-surface rounded-[8px] shadow-popover border border-neutral-200 py-1 px-1">
                         {group.items.map((item) => {
                           const Icon = item.icon;
                           const active = isPathActive(item.href);
@@ -723,20 +699,21 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                               key={item.label}
                               href={item.href}
                               onClick={() => setActiveDropdown(null)}
-                              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors group ${
+                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] text-xs transition-colors ${
                                 active
-                                  ? "bg-slate-100 text-slate-950 font-semibold"
-                                  : "text-slate-700 hover:text-slate-950 hover:bg-slate-50"
+                                  ? "bg-brand-50 text-brand-700 font-semibold"
+                                  : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 font-normal"
                               }`}
                             >
                               <Icon
-                                className={`w-4 h-4 shrink-0 transition-colors stroke-[1.75] ${
-                                  active ? "text-[#005f73]" : "text-slate-400 group-hover:text-slate-700"
+                                strokeWidth={1.5}
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  active ? "text-brand-700" : "text-neutral-400"
                                 }`}
                               />
                               <span>{item.label}</span>
                               {active && (
-                                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#005f73]" />
+                                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand-600" />
                               )}
                             </Link>
                           );
@@ -747,84 +724,32 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                 </div>
               );
             })}
-
-            {/* Help & Support — auto pop-down on cursor hover */}
-            <div
-              className="relative"
-              onMouseEnter={() => handleNavMouseEnter("help")}
-              onMouseLeave={handleNavMouseLeave}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveDropdown(activeDropdown === "help" ? null : "help")}
-                className={`flex items-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer ${
-                  activeDropdown === "help"
-                    ? "bg-slate-100 text-slate-950 font-bold"
-                    : "text-slate-700 hover:text-slate-950 hover:bg-slate-50"
-                }`}
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-                <span>Help &amp; Support</span>
-              </button>
-
-              {activeDropdown === "help" && (
-                <div
-                  className="absolute left-0 top-full pt-1.5 w-52 z-50 animate-fade-in"
-                  onMouseEnter={() => handleNavMouseEnter("help")}
-                  onMouseLeave={handleNavMouseLeave}
-                >
-                  <div className="bg-white rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-slate-100/90 py-2 px-2">
-                    {helpItems.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={() => setActiveDropdown(null)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition-colors group"
-                        >
-                          <Icon className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-colors stroke-[1.75]" />
-                          <span>{item.label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
           </nav>
 
-          {/* ── RIGHT: Actions (Mobile Optimized, No Overflow) ── */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Desktop Global Search */}
+          {/* ── RIGHT: Actions (Search, Messages, Notifications, Profile) ── */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 text-slate-500 hover:text-slate-900 transition text-xs font-medium shadow-2xs"
-              title="Search records (Cmd+K)"
+              className="flex items-center gap-2 px-2.5 py-1 rounded-[8px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal"
+              title="Global Search (Cmd+K)"
             >
-              <Search className="w-3.5 h-3.5 text-slate-400" />
-              <span>Search...</span>
-              <kbd className="px-1.5 py-0.5 rounded text-[10px] bg-white border border-slate-200 text-slate-400 font-mono shadow-2xs">⌘K</kbd>
+              <Search strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+              <span className="hidden sm:inline">Search...</span>
+              <kbd className="px-1 py-0.2 rounded text-[10px] bg-surface border border-neutral-200 text-neutral-400 font-mono hidden sm:inline">
+                ⌘K
+              </kbd>
             </button>
 
-            {/* Mobile Global Search Trigger Icon */}
-            <button
-              onClick={() => setIsSearchOpen(true)}
-              className="sm:hidden w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs"
-              title="Search records"
-            >
-              <Search className="w-3.5 h-3.5" />
-            </button>
-
-            {/* Messages — links to /messages page with real unread badge */}
+            {/* Messages */}
             <Link
               href="/messages"
-              className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs"
-              title="Messages"
+              className="relative w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition"
+              title="Direct Messages"
             >
-              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <MessageSquare strokeWidth={1.5} className="w-3.5 h-3.5" />
               {unreadMsgCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] bg-[#005f73] text-white rounded-full text-[8px] sm:text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white px-1">
+                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-brand-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
                   {unreadMsgCount > 9 ? "9+" : unreadMsgCount}
                 </span>
               )}
@@ -837,12 +762,12 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowNotifications(!showNotifications);
                   setShowProfileMenu(false);
                 }}
-                className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs"
+                className="relative w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition"
                 title="Notifications"
               >
-                <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Bell strokeWidth={1.5} className="w-3.5 h-3.5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-rose-500 text-white rounded-full text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
+                  <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-danger text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
                     {unreadCount}
                   </span>
                 )}
@@ -851,22 +776,22 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               {showNotifications && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
-                  <div className="absolute right-0 mt-2 w-72 sm:w-80 p-3 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-fade-in text-xs">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
-                      <span className="font-bold text-slate-800">Notifications</span>
+                  <div className="absolute right-0 mt-1.5 w-72 p-2 bg-surface rounded-[8px] shadow-popover border border-neutral-200 z-50 animate-fade-in text-xs">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-neutral-200 mb-1.5 px-1">
+                      <span className="font-semibold text-neutral-800">Notifications</span>
                       <button
                         onClick={markNotificationsAsRead}
-                        className="text-[11px] text-[#005f73] font-semibold hover:underline flex items-center gap-1"
+                        className="text-[11px] text-neutral-600 font-medium hover:text-neutral-900 flex items-center gap-1"
                       >
-                        <CheckCheck className="w-3.5 h-3.5" />
-                        Mark read
+                        <CheckCheck strokeWidth={1.5} className="w-3 h-3" />
+                        Mark all read
                       </button>
                     </div>
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                    <div className="space-y-1 max-h-60 overflow-y-auto">
                       {notifications.map((n) => (
-                        <div key={n.id} className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                          <p className="font-bold text-slate-800">{n.title}</p>
-                          <p className="text-[11px] text-slate-500">{n.message}</p>
+                        <div key={n.id} className="p-2 rounded-[8px] bg-neutral-50 border border-neutral-200">
+                          <p className="font-medium text-neutral-800 text-xs">{n.title}</p>
+                          <p className="text-[11px] text-neutral-500 mt-0.5">{n.message}</p>
                         </div>
                       ))}
                     </div>
@@ -875,7 +800,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               )}
             </div>
 
-            {/* Profile Avatar + Hover/Click Dropdown */}
+            {/* Profile Dropdown */}
             <div
               className="relative"
               onMouseEnter={handleProfileMouseEnter}
@@ -887,40 +812,30 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowProfileMenu(!showProfileMenu);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-1.5 sm:gap-2 p-0.5 sm:px-2 sm:py-1 rounded-full border border-slate-200 hover:bg-slate-50 transition shadow-xs group"
+                className="flex items-center gap-1.5 h-8 px-2 rounded-[8px] border border-neutral-200 hover:bg-neutral-50 transition group"
                 title={profileLabel}
               >
-                <span className="w-7 h-7 rounded-full bg-slate-950 text-white font-extrabold text-xs flex items-center justify-center">
+                <span className="w-5 h-5 rounded-[8px] bg-brand-50 text-brand-700 border border-brand-200 font-semibold text-[10px] flex items-center justify-center">
                   {initials}
                 </span>
-                <span className="hidden xl:block text-xs font-bold text-slate-700 group-hover:text-slate-950 max-w-[110px] truncate">
-                  {currentUser.name.split(" ").slice(0, 2).join(" ")}
+                <span className="hidden xl:inline text-xs font-medium text-neutral-700 max-w-[90px] truncate">
+                  {currentUser.name.split(" ")[0]}
                 </span>
-                <ChevronDown className={`hidden xl:block w-3 h-3 text-slate-400 transition-transform duration-200 ${showProfileMenu ? "rotate-180" : ""}`} />
+                <ChevronDown strokeWidth={1.5} className={`w-3 h-3 text-neutral-400 transition-transform duration-150 ${showProfileMenu ? "rotate-180" : ""}`} />
               </button>
 
               {showProfileMenu && (
                 <div
-                  className="absolute right-0 top-full pt-1.5 w-64 z-50 animate-fade-in text-xs"
+                  className="absolute right-0 top-full pt-1 w-56 z-50 animate-fade-in text-xs"
                   onMouseEnter={handleProfileMouseEnter}
                   onMouseLeave={handleProfileMouseLeave}
                 >
-                  <div className="p-2 bg-white rounded-2xl shadow-2xl border border-slate-200">
-                    {/* Profile Header */}
-                    <div className="p-3 border-b border-slate-100 mb-1 flex items-center gap-3">
-                      <span className="w-9 h-9 rounded-xl bg-slate-950 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
-                        {initials}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-extrabold text-slate-900 truncate">{currentUser.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{currentUser.designation}</p>
-                        <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                          {portal === "IT" ? "IT Dev Portal" : `${portal} Portal`}
-                        </span>
-                      </div>
+                  <div className="p-1 bg-surface rounded-[8px] shadow-popover border border-neutral-200">
+                    <div className="p-2.5 border-b border-neutral-200 mb-1">
+                      <p className="font-semibold text-neutral-900 truncate">{currentUser.name}</p>
+                      <p className="text-[11px] text-neutral-500 truncate">{currentUser.designation}</p>
                     </div>
 
-                    {/* Profile Navigation Items */}
                     <div className="space-y-0.5 mb-1">
                       {profileItems.map((item) => {
                         const Icon = item.icon;
@@ -929,30 +844,50 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                             key={item.label}
                             href={item.href}
                             onClick={() => setShowProfileMenu(false)}
-                            className="flex items-center gap-2.5 p-2.5 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-slate-950 font-medium transition"
+                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition"
                           >
-                            <Icon className="w-4 h-4 text-slate-400" />
+                            <Icon strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
                             <span>{item.label}</span>
                           </Link>
                         );
                       })}
                     </div>
 
-                    {/* Switch Portal */}
-                    <div className="pt-1 border-t border-slate-100 space-y-0.5">
+                    {/* Dark Mode Toggle */}
+                    <div className="py-1 border-t border-neutral-200 mb-1">
+                      <button
+                        onClick={() => {
+                          document.documentElement.classList.toggle("dark");
+                          setIsDark(document.documentElement.classList.contains("dark"));
+                        }}
+                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
+                      >
+                        <div className="flex items-center gap-2">
+                          {isDark ? (
+                            <Sun strokeWidth={1.5} className="w-3.5 h-3.5 text-amber-500" />
+                          ) : (
+                            <Moon strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                          )}
+                          <span>{isDark ? "Light Theme" : "Dark Theme"}</span>
+                        </div>
+                        <span className="text-[10px] text-neutral-400 font-mono uppercase">{isDark ? "Dark" : "Light"}</span>
+                      </button>
+                    </div>
+
+                    <div className="pt-1 border-t border-neutral-200">
                       <button
                         onClick={() => { exitPortal(); setShowProfileMenu(false); }}
-                        className="w-full flex items-center gap-2.5 p-2.5 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
                       >
-                        <Home className="w-4 h-4 text-slate-400" />
-                        <span>Switch Portal</span>
+                        <Home strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                        <span>Switch Workspace</span>
                       </button>
                       <Link
                         href="/login"
                         onClick={() => setShowProfileMenu(false)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold transition"
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-danger hover:bg-[#FEF2F2] font-medium transition"
                       >
-                        <LogOut className="w-4 h-4" />
+                        <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
                       </Link>
                     </div>
@@ -961,196 +896,17 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               )}
             </div>
 
-            {/* Mobile hamburger button */}
+            {/* Mobile Sidebar Trigger */}
             <button
-              onClick={() => setShowMobileNav(!showMobileNav)}
-              className="lg:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition"
-              title="Menu"
+              onClick={() => onOpenMobileMenu ? onOpenMobileMenu() : setShowMobileNav(!showMobileNav)}
+              className="lg:hidden w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-50 transition"
+              title="Toggle Menu"
             >
-              {showMobileNav ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <Menu strokeWidth={1.5} className="w-4 h-4" />
             </button>
           </div>
         </div>
       </header>
-
-      {/* ── MOBILE FULL-HEIGHT SLIDE-OVER DRAWER ── */}
-      {showMobileNav && (
-        <div className="fixed inset-0 z-50 lg:hidden flex justify-end animate-fade-in">
-          {/* Dark Backdrop */}
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300"
-            onClick={() => setShowMobileNav(false)}
-          />
-
-          {/* Slide-over sheet panel */}
-          <div
-            ref={mobileNavRef}
-            className="relative z-10 w-[86vw] max-w-sm bg-white h-full shadow-2xl flex flex-col overflow-hidden"
-          >
-            {/* Top Sheet Header */}
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#005f73] to-[#0a9396] flex flex-col items-center justify-center shadow-sm shrink-0">
-                  <span className="text-[7px] font-black text-white leading-none">NIT</span>
-                  <span className="text-[7px] font-black text-white/80 leading-none">CSE</span>
-                </div>
-                <div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-base font-black text-slate-950">CSE</span>
-                    <span className="text-base font-black text-[#00b4d8]">Nexus</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-500 block -mt-0.5">
-                    {portal} Portal
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowMobileNav(false)}
-                className="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-slate-900 transition"
-                title="Close menu"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* User Profile Card inside Drawer */}
-            <div className="p-3.5 bg-slate-50/60 border-b border-slate-100">
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-full bg-slate-950 text-white font-black text-xs flex items-center justify-center shrink-0">
-                  {initials}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-extrabold text-slate-900 text-xs truncate">{currentUser.name}</p>
-                  <p className="text-[10px] text-slate-500 truncate">{currentUser.designation}</p>
-                </div>
-                <button
-                  onClick={() => { exitPortal(); setShowMobileNav(false); }}
-                  className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs hover:bg-slate-50 shrink-0"
-                >
-                  Switch
-                </button>
-              </div>
-
-              {/* Mobile Quick Action Buttons inside drawer */}
-              <div className="grid grid-cols-2 gap-2 mt-3">
-                <button
-                  onClick={() => { setIsSearchOpen(true); setShowMobileNav(false); }}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
-                >
-                  <Search className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Search (⌘K)</span>
-                </button>
-                <Link
-                  href="/messages"
-                  onClick={() => setShowMobileNav(false)}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#005f73] text-white text-[11px] font-bold shadow-2xs hover:bg-[#004e5f] transition"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Messages</span>
-                  {unreadMsgCount > 0 && (
-                    <span className="bg-rose-500 text-white text-[9px] font-black rounded-full px-1.5 py-0.2">
-                      {unreadMsgCount}
-                    </span>
-                  )}
-                </Link>
-              </div>
-            </div>
-
-            {/* Scrollable Accordion Groups */}
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-2">
-              {groups.map((group) => {
-                const isActive = isGroupActive(group);
-                const isExpanded = expandedMobileGroup === group.key;
-                return (
-                  <div key={group.key} className="rounded-xl overflow-hidden border border-slate-100 bg-white">
-                    <button
-                      onClick={() => setExpandedMobileGroup(isExpanded ? null : group.key)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold transition ${
-                        isActive
-                          ? "bg-[#005f73] text-white"
-                          : isExpanded
-                          ? "bg-slate-100 text-slate-950 font-bold"
-                          : "bg-slate-50/90 text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <span>{group.label}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""} ${isActive ? "text-white/80" : "text-slate-400"}`}
-                      />
-                    </button>
-                    {isExpanded && (
-                      <div className="py-1 px-1 divide-y divide-slate-50">
-                        {group.items.map((item) => {
-                          const Icon = item.icon;
-                          const active = isPathActive(item.href);
-                          return (
-                            <Link
-                              key={item.label}
-                              href={item.href}
-                              onClick={() => setShowMobileNav(false)}
-                              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                                active
-                                  ? "text-[#005f73] font-bold bg-slate-50"
-                                  : "text-slate-700 hover:bg-slate-50"
-                              }`}
-                            >
-                              <Icon className={`w-4 h-4 shrink-0 stroke-[1.75] ${active ? "text-[#005f73]" : "text-slate-400"}`} />
-                              <span>{item.label}</span>
-                              {active && (
-                                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#005f73]" />
-                              )}
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* Help & Support accordion */}
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-1.5">
-                  Support &amp; Resources
-                </p>
-                {helpItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setShowMobileNav(false)}
-                      className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-                    >
-                      <Icon className="w-4 h-4 text-slate-400 stroke-[1.75]" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Bottom Drawer Footer */}
-            <div className="p-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs font-bold">
-              <button
-                onClick={() => { exitPortal(); setShowMobileNav(false); }}
-                className="flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
-              >
-                <Home className="w-3.5 h-3.5 text-slate-400" />
-                <span>Switch Portal</span>
-              </button>
-              <Link
-                href="/login"
-                onClick={() => setShowMobileNav(false)}
-                className="flex items-center gap-1.5 text-rose-600 hover:text-rose-700"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Sign Out</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

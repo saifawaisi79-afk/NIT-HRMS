@@ -3,54 +3,61 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldX, ArrowLeft, Home } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export default function UnauthorizedPage() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-page flex items-center justify-center p-6 font-sans">
       <div className="max-w-md w-full text-center">
         {/* Icon */}
-        <div className="w-20 h-20 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto mb-6 shadow-sm">
-          <ShieldX className="w-10 h-10 text-rose-500" />
+        <div className="w-16 h-16 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto mb-5 shadow-none">
+          <ShieldX strokeWidth={1.5} className="w-8 h-8 text-[#B91C1C]" />
         </div>
 
         {/* Status */}
-        <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 mb-4">
-          403 — Access Denied
-        </span>
+        <div className="mb-3">
+          <Badge variant="danger" size="md">
+            403 — Access Denied
+          </Badge>
+        </div>
 
         {/* Title */}
-        <h1 className="text-3xl font-black text-slate-950 tracking-tight mb-3">
-          Not Authorized
+        <h1 className="text-2xl font-semibold text-neutral-900 tracking-tight mb-2">
+          Access Restricted
         </h1>
 
         {/* Message */}
-        <p className="text-sm text-slate-500 font-medium leading-relaxed mb-8 max-w-sm mx-auto">
-          Your current portal role does not have permission to access this page.
-          Please switch to an authorized portal or contact your administrator.
+        <p className="text-xs text-neutral-500 font-normal leading-relaxed mb-6 max-w-sm mx-auto">
+          Your current portal role does not have authorization to view this resource.
+          Please return or switch to an authorized workspace.
         </p>
 
         {/* Actions */}
         <div className="flex items-center justify-center gap-3">
-          <button
+          <Button
+            variant="secondary"
+            size="md"
+            icon={ArrowLeft}
             onClick={() => window.history.back()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition shadow-xs"
           >
-            <ArrowLeft className="w-4 h-4" />
             Go Back
-          </button>
+          </Button>
 
-          <Link
-            href="/"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-sm"
-          >
-            <Home className="w-4 h-4" />
-            Portal Selector
+          <Link href="/">
+            <Button
+              variant="primary"
+              size="md"
+              icon={Home}
+            >
+              Portal Selector
+            </Button>
           </Link>
         </div>
 
         {/* Footer note */}
-        <p className="text-[11px] text-slate-400 mt-8 font-medium">
-          If you believe this is an error, please contact your system administrator.
+        <p className="text-[11px] text-neutral-400 mt-6 font-normal">
+          Navodaya Institute of Technology • CSE Nexus Role-Based Access Control
         </p>
       </div>
     </div>

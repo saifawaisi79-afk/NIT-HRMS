@@ -95,7 +95,7 @@ interface DepartmentContextType {
   // Leaves
   leaves: LeaveItem[];
   applyLeave: (leave: Omit<LeaveItem, "id" | "appliedDate" | "status">) => void;
-  updateLeaveStatus: (id: string, status: "Approved" | "Rejected", remarks?: string) => void;
+  updateLeaveStatus: (id: string, status: "Approved" | "Rejected" | "Pending", remarks?: string) => void;
 
   // Notices
   notices: NoticeItem[];
@@ -147,15 +147,47 @@ interface DepartmentContextType {
   markNotificationsAsRead: () => void;
 
   // Toast System
-  toasts: { id: string; title: string; message: string; type: "success" | "info" | "warning" | "error" }[];
-  showToast: (title: string, message: string, type?: "success" | "info" | "warning" | "error") => void;
+  toasts: {
+    id: string;
+    title: string;
+    message: string;
+    type: "success" | "info" | "warning" | "error";
+    undo?: {
+      label?: string;
+      onUndo: () => void;
+    };
+  }[];
+  showToast: (
+    title: string,
+    message: string,
+    type?: "success" | "info" | "warning" | "error",
+    undo?: { label?: string; onUndo: () => void }
+  ) => void;
+  dismissToast: (id: string) => void;
 }
 
 const DepartmentContext = createContext<DepartmentContextType | undefined>(undefined);
 
-export function DepartmentProvider({ children }: { children: React.ReactNode }) {
-  const [activePortal, setActivePortal] = useState<PortalType | null>(null);
-  const [currentRole, setCurrentRole] = useState<UserRole>("HOD");
+export function DepartmentProvider({
+  children,
+  initialPortal = null,
+}: {
+  children: React.ReactNode;
+  initialPortal?: PortalType | null;
+}) {
+  const [activePortal, setActivePortal] = useState<PortalType | null>(() => {
+    if (initialPortal && ["Student", "Faculty", "HOD", "Administration", "IT"].includes(initialPortal)) {
+      return initialPortal;
+    }
+    return null;
+  });
+  const [currentRole, setCurrentRole] = useState<UserRole>(() => {
+    if (initialPortal === "Student") return "Student";
+    if (initialPortal === "Faculty") return "Faculty";
+    if (initialPortal === "HOD") return "HOD";
+    if (initialPortal === "Administration" || initialPortal === "IT") return "Super Admin";
+    return "HOD";
+  });
   const [department] = useState<DepartmentInfo>(DEPARTMENT_DATA);
   const [facultyList, setFacultyList] = useState<FacultyMember[]>(DEMO_FACULTY);
   const [studentList, setStudentList] = useState<StudentRecord[]>(DEMO_STUDENTS);
@@ -178,7 +210,32 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(DEMO_AUDIT_LOGS);
   const [notifications, setNotifications] = useState(DEMO_NOTIFICATIONS);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [toasts, setToasts] = useState<{ id: string; title: string; message: string; type: "success" | "info" | "warning" | "error" }[]>([]);
+  const [toasts, setToasts] = useState<
+    {
+      id: string;
+      title: string;
+      message: string;
+      type: "success" | "info" | "warning" | "error";
+      undo?: {
+        label?: string;
+        onUndo: () => void;
+      };
+    }[]
+  >([]);
+
+  // Hydrate activePortal on mount from sessionStorage
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("csex_active_portal") as PortalType | null;
+      if (saved && ["Student", "Faculty", "HOD", "Administration", "IT"].includes(saved)) {
+        setActivePortal(saved);
+        if (saved === "Student") setCurrentRole("Student");
+        else if (saved === "Faculty") setCurrentRole("Faculty");
+        else if (saved === "HOD") setCurrentRole("HOD");
+        else if (saved === "Administration" || saved === "IT") setCurrentRole("Super Admin");
+      }
+    } catch (e) {}
+  }, []);
 
   const selectPortal = (portal: PortalType) => {
     setActivePortal(portal);
@@ -257,13 +314,23 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
     },
   }[currentRole];
 
-  // Toast handler
-  const showToast = (title: string, message: string, type: "success" | "info" | "warning" | "error" = "success") => {
+  // Toast handler with Undo support
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const showToast = (
+    title: string,
+    message: string,
+    type: "success" | "info" | "warning" | "error" = "success",
+    undo?: { label?: string; onUndo: () => void }
+  ) => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, title, message, type }]);
+    setToasts((prev) => [...prev, { id, title, message, type, undo }]);
+    const duration = undo ? 8000 : 4000;
     setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4000);
+      dismissToast(id);
+    }, duration);
   };
 
   // Keyboard shortcut for Cmd+K / Ctrl+K
@@ -381,7 +448,7 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
     showToast("Leave Submitted", "Your leave application has been routed to HOD for review.");
   };
 
-  const updateLeaveStatus = (id: string, status: "Approved" | "Rejected", remarks?: string) => {
+  const updateLeaveStatus = (id: string, status: "Approved" | "Rejected" | "Pending", remarks?: string) => {
     setLeaves((prev) =>
       prev.map((l) => (l.id === id ? { ...l, status, approverRemarks: remarks || `${status} by HOD` } : l))
     );
@@ -441,6 +508,10 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
 
   // Fees Actions
   const markFeePaid = (id: string) => {
+    const feeRecord = fees.find((f) => f.id === id);
+    if (!feeRecord) return;
+    const previousSnapshot = { ...feeRecord };
+
     setFees((prev) =>
       prev.map((f) =>
         f.id === id
@@ -455,7 +526,18 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
           : f
       )
     );
-    showToast("Fee Payment Recorded", "Receipt generated and student clearance updated.");
+    showToast(
+      "Fee Payment Recorded",
+      `Payment voucher updated for ${feeRecord.studentName}.`,
+      "success",
+      {
+        label: "Undo",
+        onUndo: () => {
+          setFees((prev) => prev.map((f) => (f.id === id ? previousSnapshot : f)));
+          showToast("Payment Reverted", `Fee record for ${feeRecord.studentName} restored.`, "info");
+        },
+      }
+    );
   };
 
   const payStudentFee = (id: string, amount: number, paymentMethod: string) => {
@@ -479,6 +561,10 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
   };
 
   const grantFeeClearance = (id: string) => {
+    const feeRecord = fees.find((f) => f.id === id);
+    if (!feeRecord) return;
+    const previousSnapshot = { ...feeRecord };
+
     setFees((prev) =>
       prev.map((f) =>
         f.id === id
@@ -486,7 +572,18 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
           : f
       )
     );
-    showToast("No-Dues Clearance Approved", "Student cleared for Examination Hall Ticket.");
+    showToast(
+      "No-Dues Clearance Approved",
+      `Student ${feeRecord.studentName} cleared for Examination Hall Ticket.`,
+      "success",
+      {
+        label: "Undo",
+        onUndo: () => {
+          setFees((prev) => prev.map((f) => (f.id === id ? previousSnapshot : f)));
+          showToast("Clearance Reverted", `Hall ticket clearance for ${feeRecord.studentName} revoked.`, "info");
+        },
+      }
+    );
   };
 
   // Salary Actions
@@ -640,6 +737,7 @@ export function DepartmentProvider({ children }: { children: React.ReactNode }) 
         markNotificationsAsRead,
         toasts,
         showToast,
+        dismissToast,
       }}
     >
       {children}

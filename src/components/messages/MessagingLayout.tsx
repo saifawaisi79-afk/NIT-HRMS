@@ -131,7 +131,7 @@ export default function MessagingLayout() {
 
   function getConvSubtitle(): string {
     if (!conversation) return "";
-    if (conversation.isAnnouncement) return "📢 Announcement Channel";
+    if (conversation.isAnnouncement) return "Announcement Channel";
     if (conversation.type === "direct") {
       const other = conversation.members.find((m) => m.userId !== currentUserId);
       return other?.role || "";
@@ -226,7 +226,7 @@ export default function MessagingLayout() {
             </p>
             <button
               onClick={() => setShowNewModal(true)}
-              className="mt-5 flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-700 transition-colors"
+              className="mt-5 flex items-center gap-2 px-4 py-2 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-slate-700 transition-colors"
             >
               <MessageSquare className="w-4 h-4" />
               Start New Conversation
@@ -280,7 +280,7 @@ export default function MessagingLayout() {
                 <button
                   onClick={() => setShowInfoPanel((p) => !p)}
                   className={`p-1.5 rounded-xl transition-colors ${
-                    showInfoPanel ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-100"
+                    showInfoPanel ? "bg-brand-50 text-brand-700 font-medium border border-brand-200" : "text-slate-400 hover:bg-slate-100"
                   }`}
                   title="Conversation Info"
                 >
@@ -348,7 +348,7 @@ export default function MessagingLayout() {
                             <p className="text-[10px] text-slate-400 truncate">{m.role}</p>
                           </div>
                           {m.isAdmin && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 bg-slate-900 text-white rounded">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 bg-brand-600 text-white rounded">
                               ADMIN
                             </span>
                           )}

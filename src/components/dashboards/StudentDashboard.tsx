@@ -4,41 +4,37 @@ import React from "react";
 import Link from "next/link";
 import {
   CalendarCheck,
-  Award,
-  BookOpen,
-  FileText,
-  Clock,
-  Briefcase,
   AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  BellRing,
-  Sparkles,
-  Calendar,
   ChevronRight,
   Download,
-  CreditCard,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good Morning";
-  if (h < 17) return "Good Afternoon";
-  return "Good Evening";
-}
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { TOKENS } from "@/lib/tokens";
 
 export default function StudentDashboard() {
-  const { notices, assignments, placements, fees, showToast } = useDepartment();
+  const { notices, assignments, fees } = useDepartment();
 
   const studentFee =
     fees.find((f) => f.usn === "1NT23CS042" || f.studentName.toLowerCase().includes("saif")) || fees[0];
   const isFeeCleared = studentFee ? studentFee.pendingAmount === 0 : false;
 
+  // Real-date calculation for fee overdue status
+  const feeDueDate = studentFee ? new Date(studentFee.dueDate) : new Date("2026-09-30");
+  const today = new Date();
+  const isOverdue = !isFeeCleared && today > feeDueDate;
+  const overdueDays = Math.max(1, Math.floor((today.getTime() - feeDueDate.getTime()) / (1000 * 60 * 60 * 24)));
+
+  // Day name derived dynamically from current date
+  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const currentDayName = dayNames[today.getDay()] || "Tuesday";
+
   const studentInfo = {
     name: "Saif Awaisi",
     usn: "1NT23CS042",
-    semester: "5th Semester",
+    semester: "Semester V",
     section: "Section A",
     academicYear: "2026–27",
     program: "B.Tech Computer Science & Engineering",
@@ -47,353 +43,360 @@ export default function StudentDashboard() {
   };
 
   const subjectAttendance = [
-    { code: "CS501", name: "Database Management Systems", faculty: "Dr. Priya Sharma", percentage: 84, classesHeld: 32, attended: 27, status: "Good" },
-    { code: "CS502", name: "Operating Systems Principles", faculty: "Prof. Rajesh K.", percentage: 76, classesHeld: 32, attended: 24, status: "At Risk" },
-    { code: "CS503", name: "Computer Networks", faculty: "Prof. Amit Deshmukh", percentage: 93, classesHeld: 32, attended: 30, status: "Excellent" },
-    { code: "CS301", name: "Data Structures & Algorithms", faculty: "Prof. Ananya Roy", percentage: 91, classesHeld: 32, attended: 29, status: "Excellent" },
+    { code: "CS501", name: "Database Management Systems", faculty: "Dr. Priya Sharma", percentage: 84.4, classesHeld: 32, attended: 27 },
+    { code: "CS502", name: "Operating Systems Principles", faculty: "Prof. Rajesh K.", percentage: 75.8, classesHeld: 33, attended: 25 },
+    { code: "CS503", name: "Computer Networks", faculty: "Prof. Amit Deshmukh", percentage: 93.8, classesHeld: 32, attended: 30 },
+    { code: "CS301", name: "Data Structures & Algorithms", faculty: "Prof. Ananya Roy", percentage: 90.6, classesHeld: 32, attended: 29 },
   ];
 
   const todayClasses = [
-    { time: "09:00 AM - 10:00 AM", subject: "Data Structures & Algorithms (CS301)", faculty: "Prof. Ananya Roy", room: "Room CS-201", type: "Lecture" },
-    { time: "10:00 AM - 11:00 AM", subject: "Database Management Systems (CS501)", faculty: "Dr. Priya Sharma", room: "Room CS-202", type: "Lecture" },
-    { time: "11:15 AM - 12:15 PM", subject: "Computer Networks (CS503)", faculty: "Prof. Amit Deshmukh", room: "Room CS-201", type: "Lecture" },
-    { time: "02:00 PM - 04:00 PM", subject: "Operating Systems & Networks Lab (CS505L)", faculty: "Prof. Rajesh K. & Lab Team", room: "Computing Lab 3", type: "Practical" },
+    { period: 1, time: "09:00 AM – 10:00 AM", code: "CS301", name: "Data Structures & Algorithms", faculty: "Prof. Ananya Roy", room: "Room CS-201", type: "Lecture", isCurrent: false },
+    { period: 2, time: "10:00 AM – 11:00 AM", code: "CS501", name: "Database Management Systems", faculty: "Dr. Priya Sharma", room: "Room CS-202", type: "Lecture", isCurrent: false },
+    { period: 3, time: "11:15 AM – 12:15 PM", code: "CS503", name: "Computer Networks", faculty: "Prof. Amit Deshmukh", room: "Room CS-201", type: "Lecture", isCurrent: true }, // Highlight ongoing class
+    { period: 4, time: "02:00 PM – 04:00 PM", code: "CS505L", name: "Operating Systems & Networks Lab", faculty: "Prof. Rajesh K.", room: "Computing Lab 3", type: "Practical", isCurrent: false },
   ];
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
-      {/* Header Profile Section */}
-      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
-        <div className="flex items-center gap-3.5 sm:gap-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full ring-2 ring-[#005f73]/40 bg-slate-100 overflow-hidden shrink-0 shadow-xs">
+    <div className="space-y-5 animate-fade-in font-sans">
+      {/* Institutional Student Header */}
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-[8px] bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
             <img
               src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-              alt="Student"
+              alt="Student avatar"
               className="w-full h-full object-cover"
             />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-950 tracking-tight">
-                {getGreeting()}, {studentInfo.name.split(" ")[0]}
+              <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
+                {studentInfo.name}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
-                Active Student
-              </span>
+              <Badge variant="success" size="sm" dot>
+                Enrolled Active
+              </Badge>
             </div>
-            <p className="text-xs font-bold text-slate-700 mt-1 truncate">
-              {studentInfo.name} • USN: <span className="text-[#005f73] font-extrabold">{studentInfo.usn}</span>
+            <p className="text-xs text-neutral-600 mt-0.5 truncate">
+              Roll No / USN: <span className="font-mono text-[11px] font-semibold text-neutral-900">{studentInfo.usn}</span> • {studentInfo.program}
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-              {studentInfo.program} • {studentInfo.semester} ({studentInfo.section}) • Academic Year: {studentInfo.academicYear}
+            <p className="text-[11px] text-neutral-500 mt-0.5">
+              {studentInfo.semester} ({studentInfo.section}) • Academic Session: {studentInfo.academicYear}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <Link
-            href="/documents"
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-xs text-center"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download ID Card</span>
+        <div className="flex items-center gap-2">
+          <Link href="/documents">
+            <Button variant="secondary" size="sm" icon={Download}>
+              ID Card
+            </Button>
           </Link>
-          <Link
-            href="/attendance"
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#005f73] hover:bg-[#004e5f] text-white text-xs font-bold transition shadow-sm text-center"
-          >
-            <span>View Attendance Register</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+          <Link href="/attendance">
+            <Button variant="primary" size="sm" icon={CalendarCheck}>
+              Attendance Sheet
+            </Button>
           </Link>
         </div>
       </div>
 
-      {/* Low Attendance Alert if any subject is near or below 75% */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center gap-3 text-xs text-amber-900 shadow-xs">
-        <div className="flex items-start gap-2.5 flex-1">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
-          <div className="flex-1">
-            <span className="font-extrabold text-amber-950 mr-1">LOW ATTENDANCE WARNING:</span>
-            <span>
-              Your attendance in <strong>CS502: Operating Systems Principles</strong> is currently at <strong>76%</strong> (cutoff is 75%). Missing 1 more session may trigger semester exam debarment.
+      {/* Attendance Compliance Warning Notice with 3px left accent border */}
+      <div className="p-3.5 rounded-[8px] bg-[#FFFBEB] border border-[#FDE68A] border-l-[3px] border-l-[#D97706] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#B45309]">
+        <div className="flex items-start gap-2.5">
+          <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold text-[#78350F]">Attendance Shortage Alert: </span>
+            <span className="text-[#92400E]">
+              Your attendance in <strong>CS502: Operating Systems Principles</strong> is at <span className="tabular-nums font-mono font-semibold">75.8%</span> (mandatory AICTE cutoff is {TOKENS.thresholds.attendance.cutoff.toFixed(1)}%). Missing one lecture may lead to exam debarment.
             </span>
           </div>
         </div>
-        <Link
-          href="/leaves"
-          className="w-full sm:w-auto text-center shrink-0 px-3.5 py-1.5 rounded-full bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-[11px] transition"
-        >
-          Apply Medical / Duty Leave
+        <Link href="/leaves" className="shrink-0">
+          <Button variant="primary" size="xs">
+            Submit On-Duty / Medical Slip
+          </Button>
         </Link>
       </div>
 
-      {/* 6 Key KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">ATTENDANCE</span>
-            <CalendarCheck className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">86.4%</p>
-          <p className="text-[11px] text-emerald-600 font-bold mt-1">Good Standing</p>
+      {/* 4 Information-Dense Academic Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Overall Attendance
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {studentInfo.overallAttendance}%
+          </p>
+          <span className="text-[11px] text-[#15803D] font-medium block mt-1">Eligible for CIE-1</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">CURRENT CGPA</span>
-            <Award className="w-4 h-4 text-indigo-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">8.92</p>
-          <p className="text-[11px] text-indigo-600 font-bold mt-1">Rank: 4th in Section</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Cumulative CGPA
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {studentInfo.cgpa}
+          </p>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Rank 4 in Section A</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">SUBJECTS</span>
-            <BookOpen className="w-4 h-4 text-[#005f73]" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">6</p>
-          <p className="text-[11px] text-slate-500 font-bold mt-1">24 Total Credits</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Course Credits
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            24 Credits
+          </p>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-1">6 Registered Courses</span>
         </div>
 
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">ASSIGNMENTS</span>
-            <FileText className="w-4 h-4 text-rose-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">2</p>
-          <p className="text-[11px] text-rose-600 font-bold mt-1">Due This Week</p>
-        </div>
-
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">EXAMS</span>
-            <Clock className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">CIE-1</p>
-          <p className="text-[11px] text-amber-600 font-bold mt-1">Starts Sept 15</p>
-        </div>
-
-        <div className="p-5 rounded-[22px] bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider">PLACEMENTS</span>
-            <Briefcase className="w-4 h-4 text-purple-600" />
-          </div>
-          <p className="text-2xl font-black text-slate-950">Tier 1</p>
-          <p className="text-[11px] text-purple-600 font-bold mt-1">Eligible (0 Backlogs)</p>
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+            Semester Fee Dues
+          </span>
+          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+            {isFeeCleared ? "₹0" : `₹${studentFee.pendingAmount.toLocaleString("en-IN")}`}
+          </p>
+          <span className={`text-[11px] font-medium block mt-1 ${isFeeCleared ? "text-[#15803D]" : isOverdue ? "text-[#B91C1C]" : "text-[#B45309]"}`}>
+            {isFeeCleared ? "Clearance Approved" : isOverdue ? `Overdue by ${overdueDays} days` : `Due ${studentFee.dueDate}`}
+          </span>
         </div>
       </div>
 
-      {/* Semester Fee & Dues Quick Widget */}
-      {studentFee && (
-        <div className="p-4 sm:p-5 rounded-2xl sm:rounded-[22px] bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-              isFeeCleared ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-            }`}>
-              <CreditCard className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-black text-slate-950">
-                  Semester 5 Fee &amp; Examination Clearance
-                </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
-                  isFeeCleared
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
-                }`}>
-                  {isFeeCleared ? "Cleared & Verified" : `₹${studentFee.pendingAmount.toLocaleString()} Pending`}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                Total Fee: ₹{studentFee.totalFee.toLocaleString()} • Paid: ₹{studentFee.paidAmount.toLocaleString()} • Due Date: {studentFee.dueDate}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Link
-              href="/fees"
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#005f73] hover:bg-[#004e5f] text-white text-xs font-bold transition shadow-sm text-center"
-            >
-              <span>{isFeeCleared ? "View Receipts" : "Pay Outstanding Dues"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* Main Grid: Today's Timetable & Subject-Wise Attendance Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Today's Timetable */}
-        <div className="lg:col-span-7 p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Main Grid: Today's Classes & Subject Attendance */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Today's Class Schedule */}
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Today&apos;s Timetable</h2>
-              <p className="text-xs text-slate-400 font-medium">Friday schedule for 5th Semester Section A</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Today&apos;s class schedule
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">{currentDayName} Timetable • Semester V Section A</p>
             </div>
-            <Link
-              href="/timetable"
-              className="text-xs font-bold text-[#005f73] hover:underline flex items-center gap-1"
-            >
-              <span>Weekly Matrix</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+            <Link href="/timetable" className="text-xs font-medium text-brand-700 hover:text-brand-800 flex items-center gap-1">
+              <span>Full Matrix</span>
+              <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            {todayClasses.map((cls, idx) => (
-              <div key={idx} className="py-3.5 flex items-start justify-between gap-4 hover:bg-slate-50/80 p-2 rounded-xl transition">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-700 shrink-0 mt-0.5">
-                    {idx + 1}
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900">{cls.subject}</h3>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{cls.faculty} • {cls.room}</p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-xs font-extrabold text-[#005f73] block">{cls.time}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 mt-0.5 inline-block">
-                    {cls.type}
-                  </span>
-                </div>
+          <div className="divide-y divide-neutral-200/80 flex-1 p-1">
+            {todayClasses.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  title="No classes scheduled for today"
+                  description="Enjoy your study break or consult the full weekly matrix."
+                  actionLabel="View Full Matrix"
+                  action={{
+                    label: "View Full Matrix",
+                    onClick: () => window.location.assign("/timetable"),
+                  }}
+                />
               </div>
-            ))}
+            ) : (
+              todayClasses.map((cls) => (
+                <div
+                  key={cls.period}
+                  className={`p-3 flex items-start justify-between gap-3 rounded-[8px] transition-colors duration-150 ${
+                    cls.isCurrent
+                      ? "bg-brand-50/70 border border-brand-200/80"
+                      : "hover:bg-neutral-100/60"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-7 h-7 rounded-[8px] border border-neutral-200 bg-neutral-100 text-neutral-700 font-mono text-xs flex items-center justify-center shrink-0">
+                      P{cls.period}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className="text-xs font-medium text-neutral-900">{cls.name}</h3>
+                        <span className="font-mono text-[11px] text-neutral-500">({cls.code})</span>
+                        {cls.isCurrent && (
+                          <Badge variant="brand" size="sm">
+                            Now
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                        {cls.faculty} • <span className="font-medium text-neutral-700">{cls.room}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-mono font-medium text-neutral-700 block tabular-nums">{cls.time}</span>
+                    <Badge variant="neutral" size="sm" className="mt-1">
+                      {cls.type}
+                    </Badge>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
-        {/* Right: Subject-wise Attendance Progress */}
-        <div className="lg:col-span-5 p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Right: Subject Attendance Breakdown */}
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Attendance Summary</h2>
-              <p className="text-xs text-slate-400 font-medium">Subject-wise compliance vs 75% cutoff</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Course attendance breakdown
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">Mandatory cutoff: {TOKENS.thresholds.attendance.cutoff.toFixed(1)}% per course</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+            <Badge variant="neutral" size="sm">
               Odd Sem 2026
-            </span>
+            </Badge>
           </div>
 
-          <div className="space-y-4 pt-1">
+          <div className="p-4 space-y-4 flex-1">
             {subjectAttendance.map((sub) => {
-              const isAtRisk = sub.percentage < 78;
+              const isAtRisk = sub.percentage < TOKENS.thresholds.attendance.cutoff;
+              const isWatch = sub.percentage >= TOKENS.thresholds.attendance.cutoff && sub.percentage < TOKENS.thresholds.attendance.healthy;
+              const statusText = isAtRisk ? "At Risk (<75%)" : isWatch ? "Watch (75–85%)" : "On Track";
+              const badgeVariant = isAtRisk ? "danger" : isWatch ? "warning" : "success";
+              const barColor = isAtRisk ? "bg-[#DC2626]" : isWatch ? "bg-[#D97706]" : "bg-[#16A34A]";
+              const textColor = isAtRisk ? "text-[#B91C1C]" : isWatch ? "text-[#B45309]" : "text-[#15803D]";
+
               return (
                 <div key={sub.code} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-extrabold text-slate-900">{sub.name}</span>
-                      <span className="text-[10px] text-slate-400 ml-1.5">({sub.code})</span>
-                    </div>
-                    <span className={`font-black ${isAtRisk ? "text-rose-600" : "text-emerald-700"}`}>
+                    <span className="font-medium text-neutral-900">
+                      {sub.name} <span className="text-neutral-500 font-mono text-[11px]">({sub.code})</span>
+                    </span>
+                    <span className={`font-mono text-xs font-semibold tabular-nums ${textColor}`}>
                       {sub.percentage}%
                     </span>
                   </div>
 
-                  {/* Progress Bar */}
-                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  {/* Progress bar with tick marker at 75% cutoff */}
+                  <div className="relative w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        isAtRisk
-                          ? "bg-rose-500"
-                          : sub.percentage >= 90
-                          ? "bg-emerald-600"
-                          : "bg-[#005f73]"
-                      }`}
+                      className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${sub.percentage}%` }}
+                    />
+                    {/* Tick marker at exactly 75% */}
+                    <div
+                      className="absolute top-0 bottom-0 w-[1.5px] bg-neutral-400 z-10"
+                      style={{ left: "75%" }}
+                      title="75% Mandatory AICTE Cutoff"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                    <span>{sub.attended} of {sub.classesHeld} classes attended</span>
-                    <span className={isAtRisk ? "text-rose-600 font-bold" : "text-slate-500"}>
-                      {isAtRisk ? "⚠️ At Risk (<78%)" : "✓ On Track"}
-                    </span>
+                  <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                    <span className="tabular-nums">{sub.attended} of {sub.classesHeld} classes attended</span>
+                    <Badge variant={badgeVariant} size="sm">
+                      {statusText}
+                    </Badge>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
-            <Link
-              href="/leaves"
-              className="w-full py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold block text-center transition"
-            >
-              Submit Attendance On-Duty / Leave Slip
+          <div className="p-3 border-t border-neutral-200 bg-neutral-50/50">
+            <Link href="/leaves" className="block">
+              <Button variant="secondary" size="xs" className="w-full">
+                Apply for Medical / On-Duty Exemption
+              </Button>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Third Row: Upcoming Deliverables, Placements & Department Notices */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Upcoming Deliverables: Assignments & Exams */}
-        <div className="lg:col-span-6 p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Row 3: Pending Coursework & Circulars */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Pending Assignments */}
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Pending Coursework & Exams</h2>
-              <p className="text-xs text-slate-400 font-medium">Assignments to submit & upcoming assessments</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Pending assignments &amp; CIE tasks
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">Submissions due this academic fortnight</p>
             </div>
-            <Link href="/assignments" className="text-xs font-bold text-[#005f73] hover:underline">
-              View All
+            <Link href="/assignments" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+              View All ({assignments.length})
             </Link>
           </div>
 
-          <div className="space-y-3">
-            {assignments.slice(0, 3).map((a) => (
-              <div
-                key={a.id}
-                className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3"
-              >
-                <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                    {a.subjectCode} • Due {a.dueDate}
-                  </span>
-                  <h4 className="text-xs font-bold text-slate-900 mt-0.5">{a.title}</h4>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{a.facultyName} • Max Marks: {a.maxMarks}</p>
-                </div>
-                <Link
-                  href="/assignments"
-                  className="px-3.5 py-1.5 rounded-full bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-xs font-bold transition shrink-0"
-                >
-                  Submit
-                </Link>
+          <div className="divide-y divide-neutral-200/80 flex-1">
+            {assignments.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  title="No assignments due"
+                  description="You have no pending assignments or CIE tasks due this fortnight."
+                  actionLabel="View Past Submissions"
+                  action={{
+                    label: "View Past Submissions",
+                    onClick: () => window.location.assign("/assignments"),
+                  }}
+                />
               </div>
-            ))}
+            ) : (
+              assignments.slice(0, 3).map((a) => (
+                <div key={a.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="neutral" size="sm" className="font-mono text-[11px]">
+                        {a.subjectCode}
+                      </Badge>
+                      <span className="text-[11px] text-neutral-500 font-medium">Due {a.dueDate}</span>
+                    </div>
+                    <h3 className="text-xs font-semibold text-neutral-900 mt-1">{a.title}</h3>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">Assigned by {a.facultyName} • Max Score: {a.maxMarks}</p>
+                  </div>
+                  <Link href="/assignments" className="shrink-0 mt-1">
+                    <Button variant="primary" size="xs">
+                      Submit
+                    </Button>
+                  </Link>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
-        {/* Recent Department Notices */}
-        <div className="lg:col-span-6 p-4 sm:p-7 rounded-2xl sm:rounded-[26px] bg-white border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Recent Official Circulars */}
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-slate-950 tracking-tight">Recent Notices & Circulars</h2>
-              <p className="text-xs text-slate-400 font-medium">Official announcements from HOD and college office</p>
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Official department notices
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">Circulars from Dean Office and Head of Department</p>
             </div>
-            <Link href="/notices" className="text-xs font-bold text-[#005f73] hover:underline">
-              All Notices
+            <Link href="/notices" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+              Notice Board
             </Link>
           </div>
 
-          <div className="space-y-3">
-            {notices.slice(0, 3).map((n) => (
-              <div
-                key={n.id}
-                className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
-                    {n.category}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-medium">{n.publishedDate}</span>
-                </div>
-                <h4 className="text-xs font-bold text-slate-900">{n.title}</h4>
-                <p className="text-[11px] text-slate-500 line-clamp-1">{n.description}</p>
+          <div className="divide-y divide-neutral-200/80 flex-1">
+            {notices.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  title="No circulars published"
+                  description="All official announcements have been archived."
+                  actionLabel="View All Notices"
+                  action={{
+                    label: "View All Notices",
+                    onClick: () => window.location.assign("/notices"),
+                  }}
+                />
               </div>
-            ))}
+            ) : (
+              notices.slice(0, 3).map((n) => (
+                <div key={n.id} className="p-3.5 hover:bg-neutral-100/50 transition-colors space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="neutral" size="sm">
+                      {n.category}
+                    </Badge>
+                    <span className="text-[11px] font-mono text-neutral-500">{n.publishedDate}</span>
+                  </div>
+                  <h3 className="text-xs font-semibold text-neutral-900">{n.title}</h3>
+                  <p className="text-[11px] text-neutral-500 line-clamp-1 leading-relaxed">{n.description}</p>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

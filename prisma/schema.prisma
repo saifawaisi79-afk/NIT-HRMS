@@ -64,7 +64,6 @@ model Faculty {
 
   subjectsTaught  Subject[]
   timetableSlots  TimetableSlot[]
-  leaveRequests   LeaveRequest[]
   guidedProjects  Project[]
   studyMaterials  StudyMaterial[]
   assignments     Assignment[]
@@ -98,7 +97,6 @@ model Student {
   attendanceRecords Attendance[]
   examResults       ExamResult[]
   submissions       AssignmentSubmission[]
-  leaveRequests     LeaveRequest[]
   placementApps     PlacementApplication[]
 }
 
@@ -163,9 +161,6 @@ model LeaveRequest {
   adminRemarks String?
   appliedAt   DateTime @default(now())
   reviewedAt  DateTime?
-
-  faculty     Faculty? @relation(fields: [applicantId], references: [id], onDelete: Cascade)
-  student     Student? @relation(fields: [applicantId], references: [id], onDelete: Cascade)
 }
 
 model Exam {

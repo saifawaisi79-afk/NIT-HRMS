@@ -9,8 +9,6 @@ import {
   GraduationCap,
   BookOpen,
   BellRing,
-  Rocket,
-  Briefcase,
   ArrowRight,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
@@ -63,76 +61,76 @@ export default function GlobalSearchModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-neutral-900/40 backdrop-blur-[2px] animate-fade-in font-sans">
       <div
         className="fixed inset-0"
         onClick={() => setIsSearchOpen(false)}
       />
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10">
+      <div className="relative w-full max-w-2xl bg-surface rounded-[12px] shadow-modal border border-neutral-200 overflow-hidden z-10">
         {/* Search Input */}
-        <div className="flex items-center px-4 py-3.5 border-b border-slate-100 bg-white">
-          <Search className="w-5 h-5 text-indigo-600 mr-3" />
+        <div className="flex items-center px-4 py-3 border-b border-neutral-200 bg-surface">
+          <Search strokeWidth={1.5} className="w-5 h-5 text-brand-600 mr-3 shrink-0" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search faculty, students (USN), courses, circulars, capstone projects..."
-            className="w-full text-sm text-slate-800 placeholder-slate-400 bg-transparent border-none outline-none"
+            className="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-none outline-none font-normal"
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg mr-1"
+              className="p-1 text-neutral-400 hover:text-neutral-700 rounded-[6px] mr-1"
             >
-              <X className="w-4 h-4" />
+              <X strokeWidth={1.5} className="w-4 h-4" />
             </button>
           )}
-          <kbd className="px-2 py-0.5 text-[10px] font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded">
+          <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-neutral-400 bg-neutral-100 border border-neutral-200 rounded-[6px] font-mono">
             ESC
           </kbd>
         </div>
 
         {/* Results Body */}
-        <div className="max-h-[60vh] overflow-y-auto p-3 divide-y divide-slate-100">
+        <div className="max-h-[60vh] overflow-y-auto p-3 divide-y divide-neutral-200/80">
           {!query.trim() ? (
             <div className="p-8 text-center">
-              <div className="w-12 h-12 mx-auto rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 mb-3">
-                <Search className="w-6 h-6" />
+              <div className="w-10 h-10 mx-auto rounded-[8px] bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 mb-3">
+                <Search strokeWidth={1.5} className="w-5 h-5" />
               </div>
-              <p className="text-sm font-semibold text-slate-700">Quick Navigation & Universal Search</p>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                Type a faculty name (e.g. &quot;Priya&quot;), USN (&quot;1NT23CS001&quot;), subject code (&quot;CS501&quot;), or company (&quot;Google&quot;).
+              <p className="text-xs font-semibold text-neutral-900">Institutional Quick Search</p>
+              <p className="text-[11px] text-neutral-500 max-w-sm mx-auto mt-1">
+                Search by faculty name (e.g. &quot;Priya&quot;), student USN (&quot;1NT23CS042&quot;), or course code (&quot;CS501&quot;).
               </p>
             </div>
           ) : filtered?.totalMatches === 0 ? (
-            <div className="p-8 text-center text-slate-400">
-              <p className="text-sm font-medium">No results found for &quot;{query}&quot;</p>
-              <p className="text-xs mt-1">Try searching by keyword, USN, or department code.</p>
+            <div className="p-8 text-center text-neutral-400">
+              <p className="text-xs font-medium text-neutral-700">No records found for &quot;{query}&quot;</p>
+              <p className="text-[11px] mt-1">Verify spelling or try searching with course code / USN.</p>
             </div>
           ) : (
             <div className="space-y-4 py-2">
               {/* Faculty Group */}
               {filtered && filtered.faculty.length > 0 && (
                 <div>
-                  <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5" /> Faculty Members
+                  <p className="px-3 text-[11px] font-semibold text-neutral-500 uppercase tracking-[0.06em] mb-1.5 flex items-center gap-1.5">
+                    <Users strokeWidth={1.5} className="w-3.5 h-3.5" /> Faculty Members
                   </p>
                   <div className="space-y-1">
                     {filtered.faculty.map((f) => (
                       <button
                         key={f.id}
                         onClick={() => navigateTo(`/faculty`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-indigo-50/60 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={f.avatar} alt={f.name} className="w-8 h-8 rounded-lg object-cover" />
+                          <img src={f.avatar} alt={f.name} className="w-8 h-8 rounded-[6px] object-cover ring-1 ring-neutral-200" />
                           <div>
-                            <p className="text-xs font-bold text-slate-800 group-hover:text-indigo-600">{f.name}</p>
-                            <p className="text-[11px] text-slate-500">{f.designation} • {f.specialization}</p>
+                            <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{f.name}</p>
+                            <p className="text-[11px] text-neutral-500">{f.designation} • {f.specialization}</p>
                           </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600" />
+                        <ArrowRight strokeWidth={1.5} className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-0.5 transition" />
                       </button>
                     ))}
                   </div>
@@ -142,24 +140,26 @@ export default function GlobalSearchModal() {
               {/* Students Group */}
               {filtered && filtered.students.length > 0 && (
                 <div className="pt-2">
-                  <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5" /> Students
+                  <p className="px-3 text-[11px] font-semibold text-neutral-500 uppercase tracking-[0.06em] mb-1.5 flex items-center gap-1.5">
+                    <GraduationCap strokeWidth={1.5} className="w-3.5 h-3.5" /> Students
                   </p>
                   <div className="space-y-1">
                     {filtered.students.map((s) => (
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/students`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-indigo-50/60 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={s.avatar} alt={s.name} className="w-8 h-8 rounded-lg object-cover" />
+                          <img src={s.avatar} alt={s.name} className="w-8 h-8 rounded-[6px] object-cover ring-1 ring-neutral-200" />
                           <div>
-                            <p className="text-xs font-bold text-slate-800 group-hover:text-indigo-600">{s.name}</p>
-                            <p className="text-[11px] text-slate-500">USN: {s.usn} • Sem {s.semester} (Sec {s.section}) • CGPA: {s.cgpa}</p>
+                            <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{s.name}</p>
+                            <p className="text-[11px] text-neutral-500">
+                              USN: <span className="font-mono text-neutral-800">{s.usn}</span> • Sem {s.semester} (Sec {s.section}) • CGPA: {s.cgpa}
+                            </p>
                           </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600" />
+                        <ArrowRight strokeWidth={1.5} className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-0.5 transition" />
                       </button>
                     ))}
                   </div>
@@ -169,21 +169,23 @@ export default function GlobalSearchModal() {
               {/* Courses */}
               {filtered && filtered.sub.length > 0 && (
                 <div className="pt-2">
-                  <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" /> Courses & Subjects
+                  <p className="px-3 text-[11px] font-semibold text-neutral-500 uppercase tracking-[0.06em] mb-1.5 flex items-center gap-1.5">
+                    <BookOpen strokeWidth={1.5} className="w-3.5 h-3.5" /> Courses &amp; Subjects
                   </p>
                   <div className="space-y-1">
                     {filtered.sub.map((s) => (
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/subjects`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-indigo-50/60 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div>
-                          <p className="text-xs font-bold text-slate-800 group-hover:text-indigo-600">{s.code}: {s.name}</p>
-                          <p className="text-[11px] text-slate-500">Semester {s.semester} • Faculty: {s.facultyName} • {s.credits} Credits</p>
+                          <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">
+                            <span className="font-mono">{s.code}</span>: {s.name}
+                          </p>
+                          <p className="text-[11px] text-neutral-500">Semester {s.semester} • Faculty: {s.facultyName} • {s.credits} Credits</p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600" />
+                        <ArrowRight strokeWidth={1.5} className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-0.5 transition" />
                       </button>
                     ))}
                   </div>
@@ -193,21 +195,21 @@ export default function GlobalSearchModal() {
               {/* Notices */}
               {filtered && filtered.not.length > 0 && (
                 <div className="pt-2">
-                  <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <BellRing className="w-3.5 h-3.5" /> Notices & Circulars
+                  <p className="px-3 text-[11px] font-semibold text-neutral-500 uppercase tracking-[0.06em] mb-1.5 flex items-center gap-1.5">
+                    <BellRing strokeWidth={1.5} className="w-3.5 h-3.5" /> Notices &amp; Circulars
                   </p>
                   <div className="space-y-1">
                     {filtered.not.map((n) => (
                       <button
                         key={n.id}
                         onClick={() => navigateTo(`/notices`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-indigo-50/60 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div>
-                          <p className="text-xs font-bold text-slate-800 group-hover:text-indigo-600">{n.title}</p>
-                          <p className="text-[11px] text-slate-500">Category: {n.category} • Date: {n.publishedDate}</p>
+                          <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{n.title}</p>
+                          <p className="text-[11px] text-neutral-500">Category: {n.category} • Date: {n.publishedDate}</p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600" />
+                        <ArrowRight strokeWidth={1.5} className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-0.5 transition" />
                       </button>
                     ))}
                   </div>
@@ -218,8 +220,8 @@ export default function GlobalSearchModal() {
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Navigate with mouse or arrow keys</span>
+        <div className="px-4 py-2.5 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between text-[11px] text-neutral-500">
+          <span>Search index updated live</span>
           <span>Press ESC to close</span>
         </div>
       </div>

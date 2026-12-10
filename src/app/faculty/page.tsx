@@ -5,26 +5,24 @@ import {
   Users,
   Search,
   Plus,
-  MoreHorizontal,
   Mail,
   Phone,
   BookOpen,
   CalendarCheck,
   Award,
-  Filter,
-  X,
-  Sparkles,
-  ExternalLink,
-  Edit2,
-  Trash2,
-  CheckCircle,
-  Briefcase,
+  FileText,
+  UserCheck,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { FacultyMember } from "@/lib/data/cse-demo-data";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function FacultyPage() {
-  const { facultyList, addFaculty, updateFaculty, deleteFaculty, timetable } = useDepartment();
+  const { facultyList, addFaculty } = useDepartment();
 
   const [activeTab, setActiveTab] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -102,145 +100,112 @@ export default function FacultyPage() {
     });
   };
 
-  // Badge styling matching reference image
-  const getDesignationBadge = (designation: string) => {
+  const getDesignationBadgeVariant = (designation: string) => {
     switch (designation) {
       case "Professor":
-        return "bg-amber-100/80 text-amber-800 border-amber-200/80";
+        return "brand";
       case "Associate Professor":
-        return "bg-indigo-100/80 text-indigo-800 border-indigo-200/80";
+        return "info";
       case "Assistant Professor":
-        return "bg-sky-100/80 text-sky-800 border-sky-200/80";
+        return "neutral";
       case "Guest Faculty":
-        return "bg-emerald-100/80 text-emerald-800 border-emerald-200/80";
+        return "warning";
       default:
-        return "bg-slate-100 text-slate-800";
+        return "neutral";
     }
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Title and Top Subtitle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-5 animate-fade-in text-slate-800">
+      <Breadcrumbs items={[{ label: "Academics" }, { label: "Faculty Registry", href: "/faculty" }]} />
+
+      {/* Title & Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Faculty Registry</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">Faculty Registry</h1>
+            <Badge variant="brand">Department of Computer Science & Engineering</Badge>
+          </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage CSE department teaching staff, credentials, workload distribution, and achievements.
+            Teaching staff profiles, designation hierarchy, workload distribution, and publications
           </p>
         </div>
-        <button
+        <Button
+          size="sm"
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
-          <Plus className="w-4 h-4" />
-          <span>Add New Faculty</span>
-        </button>
+          Add Faculty Member
+        </Button>
       </div>
 
-      {/* Top 3 Spotlight Hero Cards (Inspired directly by Reference Image: Biology, Ecology, Physiology teacher of the month) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Card 1: Faculty of the Month (Warm Amber) */}
-        <div className="p-5 rounded-2xl card-spotlight-amber shadow-sm flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-start justify-between">
-            <div className="w-9 h-9 rounded-xl bg-amber-200/70 flex items-center justify-center text-amber-800 font-bold text-sm">
-              <Award className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800/70">Spotlight</span>
+      {/* Cadre Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-slate-500">Department Cadre</span>
+            <span className="text-[10px] font-semibold text-slate-400">AY 2026-27</span>
           </div>
-
-          <div className="my-4">
-            <p className="text-xs font-medium text-amber-800/90">Faculty of the Month</p>
-            <h3 className="text-lg font-bold text-slate-900 mt-0.5">Dr. Ramesh Kumar</h3>
-            <p className="text-xs text-slate-600 mt-0.5">Specialization: Artificial Intelligence & HPC</p>
-          </div>
-
-          <div className="flex items-center justify-between pt-3 border-t border-amber-200/60">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                alt="Dr. Ramesh Kumar"
-                className="w-7 h-7 rounded-full object-cover ring-2 ring-white"
-              />
-              <span className="text-xs font-semibold text-slate-800">HOD • 21 Yrs Exp</span>
-            </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
-              Professor
+          <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">{facultyList.length} Faculty</p>
+          <div className="mt-2 flex items-center gap-3 text-xs text-slate-600">
+            <span>
+              <strong className="text-slate-800">
+                {facultyList.filter((f) => f.designation === "Professor").length}
+              </strong>{" "}
+              Professors
+            </span>
+            <span>•</span>
+            <span>
+              <strong className="text-slate-800">
+                {facultyList.filter((f) => f.designation === "Associate Professor").length}
+              </strong>{" "}
+              Assoc.
+            </span>
+            <span>•</span>
+            <span>
+              <strong className="text-slate-800">
+                {facultyList.filter((f) => f.designation === "Assistant Professor").length}
+              </strong>{" "}
+              Asst.
             </span>
           </div>
         </div>
 
-        {/* Card 2: Highest Attendance (Soft Blue) */}
-        <div className="p-5 rounded-2xl card-spotlight-blue shadow-sm flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-start justify-between">
-            <div className="w-9 h-9 rounded-xl bg-blue-200/70 flex items-center justify-center text-blue-800 font-bold text-sm">
-              <CalendarCheck className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-800/70">Punctuality</span>
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-slate-500">Research & Scholarship</span>
+            <span className="text-[10px] font-semibold text-slate-400">Indexed</span>
           </div>
-
-          <div className="my-4">
-            <p className="text-xs font-medium text-blue-800/90">Highest Attendance Rate</p>
-            <h3 className="text-lg font-bold text-slate-900 mt-0.5">Dr. Priya Sharma</h3>
-            <p className="text-xs text-slate-600 mt-0.5">99.2% Recorded Lecture Attendance</p>
-          </div>
-
-          <div className="flex items-center justify-between pt-3 border-t border-blue-200/60">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
-                alt="Dr. Priya Sharma"
-                className="w-7 h-7 rounded-full object-cover ring-2 ring-white"
-              />
-              <span className="text-xs font-semibold text-slate-800">DBMS Lead • 18 Yrs</span>
-            </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-200 text-blue-900">
-              Professor
-            </span>
-          </div>
+          <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
+            {facultyList.reduce((acc, f) => acc + (f.publicationsCount || 0), 0)} Publications
+          </p>
+          <p className="mt-2 text-xs text-slate-600">
+            Scopus, IEEE, and ACM conference proceedings across all cadres
+          </p>
         </div>
 
-        {/* Card 3: Research Leader (Soft Green) */}
-        <div className="p-5 rounded-2xl card-spotlight-green shadow-sm flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-start justify-between">
-            <div className="w-9 h-9 rounded-xl bg-emerald-200/70 flex items-center justify-center text-emerald-800 font-bold text-sm">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800/70">Citations</span>
+        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-slate-500">Curriculum Delivery</span>
+            <span className="text-[10px] font-semibold text-emerald-600 font-medium">96.8% Target</span>
           </div>
-
-          <div className="my-4">
-            <p className="text-xs font-medium text-emerald-800/90">Top Research Citations</p>
-            <h3 className="text-lg font-bold text-slate-900 mt-0.5">Dr. Anand K. Rao</h3>
-            <p className="text-xs text-slate-600 mt-0.5">42 Scopus & IEEE Indexed Publications</p>
-          </div>
-
-          <div className="flex items-center justify-between pt-3 border-t border-emerald-200/60">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
-                alt="Dr. Anand Rao"
-                className="w-7 h-7 rounded-full object-cover ring-2 ring-white"
-              />
-              <span className="text-xs font-semibold text-slate-800">OS Kernel • 16 Yrs</span>
-            </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
-              Professor
-            </span>
-          </div>
+          <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">98.4% On Schedule</p>
+          <p className="mt-2 text-xs text-slate-600">
+            Regular syllabus completion rate across Semesters 1 through 8
+          </p>
         </div>
       </div>
 
-      {/* Filter Tabs & Search Row (Exact Reference Image Layout) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-        {/* Category Tabs */}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
           {["All", "Professors", "Associate Professors", "Assistant Professors", "Guest Faculty"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap ${
                 activeTab === tab
-                  ? "bg-slate-900 text-white shadow-sm"
+                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
@@ -249,121 +214,100 @@ export default function FacultyPage() {
           ))}
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <div className="relative w-full sm:w-72">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search faculty, subject, specialization..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:border-slate-500"
           />
         </div>
       </div>
 
       {/* Main Faculty Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-subtle overflow-hidden">
+      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3.5 px-4">Faculty Name</th>
-                <th className="py-3.5 px-4">Employee ID</th>
-                <th className="py-3.5 px-4">Designation</th>
-                <th className="py-3.5 px-4">Primary Subject</th>
-                <th className="py-3.5 px-4">Phone / Email</th>
-                <th className="py-3.5 px-4">Experience</th>
-                <th className="py-3.5 px-4">Attendance</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-2.5 px-3">Faculty Name</th>
+                <th className="py-2.5 px-3">Employee ID</th>
+                <th className="py-2.5 px-3">Designation</th>
+                <th className="py-2.5 px-3">Primary Subject</th>
+                <th className="py-2.5 px-3">Contact</th>
+                <th className="py-2.5 px-3 text-right">Experience</th>
+                <th className="py-2.5 px-3 text-right">Attendance</th>
+                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredFaculty.map((f) => (
                 <tr
                   key={f.id}
-                  className="hover:bg-slate-50/70 transition-colors group cursor-pointer"
+                  className="hover:bg-slate-50/80 transition-colors cursor-pointer"
                   onClick={() => setSelectedFaculty(f)}
                 >
-                  {/* Name + Avatar */}
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-3">
+                  <td className="py-2.5 px-3">
+                    <div className="flex items-center gap-2.5">
                       <img
                         src={f.avatar}
                         alt={f.name}
-                        className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200"
+                        className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200"
                       />
                       <div>
-                        <p className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                          {f.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400">{f.qualification}</p>
+                        <p className="font-semibold text-slate-900">{f.name}</p>
+                        <p className="text-[10px] text-slate-500">{f.qualification}</p>
                       </div>
                     </div>
                   </td>
 
-                  {/* Emp ID */}
-                  <td className="py-3 px-4 text-slate-600 font-mono text-[11px]">{f.empId}</td>
+                  <td className="py-2.5 px-3 text-slate-700 font-mono text-[11px]">{f.empId}</td>
 
-                  {/* Designation Badge */}
-                  <td className="py-3 px-4">
-                    <span
-                      className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold border ${getDesignationBadge(
-                        f.designation
-                      )}`}
-                    >
+                  <td className="py-2.5 px-3">
+                    <Badge variant={getDesignationBadgeVariant(f.designation) as any}>
                       {f.designation}
-                    </span>
+                    </Badge>
                   </td>
 
-                  {/* Subjects */}
-                  <td className="py-3 px-4">
-                    <span className="font-medium text-slate-800">{f.subjects[0] || "General Core"}</span>
+                  <td className="py-2.5 px-3">
+                    <span className="font-medium text-slate-800">{f.subjects[0] || "Core"}</span>
                     {f.subjects.length > 1 && (
-                      <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
+                      <span className="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
                         +{f.subjects.length - 1}
                       </span>
                     )}
                   </td>
 
-                  {/* Phone / Email */}
-                  <td className="py-3 px-4 text-slate-500">
-                    <p className="font-medium text-slate-700">{f.phone}</p>
-                    <p className="text-[11px] text-slate-400">{f.email}</p>
+                  <td className="py-2.5 px-3 text-slate-600">
+                    <p className="tabular-nums">{f.phone}</p>
+                    <p className="text-[10px] text-slate-400">{f.email}</p>
                   </td>
 
-                  {/* Experience */}
-                  <td className="py-3 px-4 text-slate-600 font-medium">{f.experienceYears} Years</td>
-
-                  {/* Attendance */}
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="font-bold text-slate-800">{f.attendanceRate}%</span>
-                    </div>
+                  <td className="py-2.5 px-3 text-right text-slate-800 tabular-nums">
+                    {f.experienceYears} yrs
                   </td>
 
-                  {/* Status */}
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        f.status === "Active"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
-                      }`}
-                    >
+                  <td className="py-2.5 px-3 text-right tabular-nums">
+                    <Badge variant="success" dot>
+                      {f.attendanceRate}%
+                    </Badge>
+                  </td>
+
+                  <td className="py-2.5 px-3">
+                    <Badge variant={f.status === "Active" ? "success" : "warning"}>
                       {f.status}
-                    </span>
+                    </Badge>
                   </td>
 
-                  {/* Actions */}
-                  <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                  <td className="py-2.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => setSelectedFaculty(f)}
-                      className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 font-semibold text-xs transition"
+                      className="px-2 py-1 text-xs font-medium text-brand hover:underline"
                     >
-                      Profile →
+                      Profile
                     </button>
                   </td>
                 </tr>
@@ -373,281 +317,262 @@ export default function FacultyPage() {
         </div>
 
         {filteredFaculty.length === 0 && (
-          <div className="p-8 text-center text-slate-400">
-            <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-            <p className="text-sm font-semibold">No faculty found matching criteria</p>
-            <p className="text-xs">Adjust your search query or tab filters.</p>
-          </div>
+          <EmptyState
+            icon={Users}
+            title="No faculty members found"
+            description="Adjust your search criteria or switch designation category."
+            action={{
+              label: "Reset Search",
+              onClick: () => {
+                setSearchQuery("");
+                setActiveTab("All");
+              },
+            }}
+          />
         )}
       </div>
 
-      {/* Faculty Profile Drawer/Modal */}
+      {/* Faculty Profile Modal */}
       {selectedFaculty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="fixed inset-0" onClick={() => setSelectedFaculty(null)} />
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 max-h-[90vh] flex flex-col">
-            {/* Modal Header */}
-            <div className="p-6 bg-gradient-to-r from-slate-900 to-indigo-950 text-white relative">
-              <button
-                onClick={() => setSelectedFaculty(null)}
-                className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <div className="flex items-center gap-4">
-                <img
-                  src={selectedFaculty.avatar}
-                  alt={selectedFaculty.name}
-                  className="w-16 h-16 rounded-2xl object-cover ring-2 ring-white/30 shadow-lg"
-                />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/20 text-white">
-                      {selectedFaculty.empId}
-                    </span>
-                    <span className="text-xs font-medium text-indigo-200">
-                      Room {selectedFaculty.officeRoom}
-                    </span>
-                  </div>
-                  <h2 className="text-xl font-bold mt-1">{selectedFaculty.name}</h2>
-                  <p className="text-xs text-slate-300">
-                    {selectedFaculty.designation} • {selectedFaculty.qualification}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Content Tabs/Details */}
-            <div className="p-6 overflow-y-auto space-y-5 text-xs">
-              {/* Specialization & Bio */}
+        <Modal
+          isOpen={!!selectedFaculty}
+          onClose={() => setSelectedFaculty(null)}
+          title={`Faculty Profile: ${selectedFaculty.name}`}
+          size="lg"
+          footer={
+            <Button variant="secondary" size="sm" onClick={() => setSelectedFaculty(null)}>
+              Close
+            </Button>
+          }
+        >
+          <div className="space-y-4 text-xs">
+            <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
+              <img
+                src={selectedFaculty.avatar}
+                alt={selectedFaculty.name}
+                className="w-14 h-14 rounded-full object-cover ring-1 ring-slate-200"
+              />
               <div>
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Specialization</h4>
-                <p className="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 font-medium">
-                  {selectedFaculty.specialization || "Computer Systems, Algorithms and Software Engineering"}
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-bold text-slate-900 text-sm">
+                    {selectedFaculty.empId}
+                  </span>
+                  <Badge variant={getDesignationBadgeVariant(selectedFaculty.designation) as any}>
+                    {selectedFaculty.designation}
+                  </Badge>
+                  <span className="text-slate-500 font-medium">Room {selectedFaculty.officeRoom}</span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900 mt-0.5">{selectedFaculty.name}</h3>
+                <p className="text-xs text-slate-500">
+                  {selectedFaculty.qualification} • Department of Computer Science & Engineering
                 </p>
               </div>
+            </div>
 
-              {/* Stats Grid */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Experience</p>
-                  <p className="text-base font-bold text-slate-800 mt-0.5">{selectedFaculty.experienceYears} Years</p>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Attendance</p>
-                  <p className="text-base font-bold text-emerald-600 mt-0.5">{selectedFaculty.attendanceRate}%</p>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Publications</p>
-                  <p className="text-base font-bold text-indigo-600 mt-0.5">{selectedFaculty.publicationsCount} Papers</p>
-                </div>
+            <div>
+              <h4 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Specialization & Research Focus
+              </h4>
+              <p className="p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-700">
+                {selectedFaculty.specialization || "Computer Systems, Algorithms and Software Engineering"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+                <p className="text-[10px] text-slate-500 font-medium">Academic Experience</p>
+                <p className="text-base font-bold text-slate-900 mt-0.5 tabular-nums">
+                  {selectedFaculty.experienceYears} Years
+                </p>
               </div>
-
-              {/* Contact Information */}
-              <div>
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Communication</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-100">
-                    <Mail className="w-4 h-4 text-slate-400" />
-                    <div>
-                      <p className="text-[10px] text-slate-400">Institutional Email</p>
-                      <p className="font-semibold text-slate-800 truncate">{selectedFaculty.email}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-100">
-                    <Phone className="w-4 h-4 text-slate-400" />
-                    <div>
-                      <p className="text-[10px] text-slate-400">Phone</p>
-                      <p className="font-semibold text-slate-800">{selectedFaculty.phone}</p>
-                    </div>
-                  </div>
-                </div>
+              <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+                <p className="text-[10px] text-slate-500 font-medium">Lecture Attendance</p>
+                <p className="text-base font-bold text-emerald-700 mt-0.5 tabular-nums">
+                  {selectedFaculty.attendanceRate}%
+                </p>
               </div>
+              <div className="p-2.5 rounded bg-slate-50 border border-slate-200">
+                <p className="text-[10px] text-slate-500 font-medium">Publications</p>
+                <p className="text-base font-bold text-brand mt-0.5 tabular-nums">
+                  {selectedFaculty.publicationsCount} Papers
+                </p>
+              </div>
+            </div>
 
-              {/* Assigned Courses */}
-              <div>
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Courses Taught</h4>
-                <div className="flex flex-wrap gap-2">
-                  {selectedFaculty.subjects.map((sub, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 font-medium"
-                    >
-                      {sub}
-                    </span>
-                  ))}
+            <div>
+              <h4 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Communication & Office
+              </h4>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2.5 rounded border border-slate-200">
+                  <p className="text-[10px] text-slate-500">Institutional Email</p>
+                  <p className="font-semibold text-slate-800">{selectedFaculty.email}</p>
+                </div>
+                <div className="p-2.5 rounded border border-slate-200">
+                  <p className="text-[10px] text-slate-500">Contact Number</p>
+                  <p className="font-semibold text-slate-800 tabular-nums">{selectedFaculty.phone}</p>
                 </div>
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
-              <button
-                onClick={() => setSelectedFaculty(null)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 transition"
-              >
-                Close
-              </button>
+            <div>
+              <h4 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Courses Taught
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedFaculty.subjects.map((sub, idx) => (
+                  <Badge key={idx} variant="neutral">
+                    {sub}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Add Faculty Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="fixed inset-0" onClick={() => setIsAddModalOpen(false)} />
-          <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 max-h-[90vh] flex flex-col">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        <Modal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          title="Add New Faculty Member"
+          size="md"
+        >
+          <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <h3 className="font-bold text-base text-slate-900">Add New Faculty Member</h3>
-                <p className="text-xs text-slate-500">Enter appointment and academic credentials</p>
-              </div>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Dr. Kavita Sharma"
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Designation</label>
-                  <select
-                    value={formData.designation}
-                    onChange={(e) => setFormData({ ...formData, designation: e.target.value as any })}
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none bg-white"
-                  >
-                    <option value="Professor">Professor</option>
-                    <option value="Associate Professor">Associate Professor</option>
-                    <option value="Assistant Professor">Assistant Professor</option>
-                    <option value="Guest Faculty">Guest Faculty</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Qualifications</label>
-                  <input
-                    type="text"
-                    value={formData.qualification}
-                    onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
-                    placeholder="e.g. Ph.D (IISc), M.Tech"
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Specialization</label>
-                  <input
-                    type="text"
-                    value={formData.specialization}
-                    onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                    placeholder="e.g. Distributed Systems"
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="kavita@nitcampus.ac.in"
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Phone Number</label>
-                  <input
-                    type="text"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+91 98450 11223"
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-600 font-semibold mb-1">Courses Taught (comma separated)</label>
+                <label className="block text-slate-700 font-medium mb-1">Full Name</label>
                 <input
                   type="text"
-                  value={formData.subjects}
-                  onChange={(e) => setFormData({ ...formData, subjects: e.target.value })}
-                  placeholder="e.g. Operating Systems, Distributed Databases"
-                  className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g. Dr. Kavita Sharma"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Experience (Years)</label>
-                  <input
-                    type="number"
-                    value={formData.experienceYears}
-                    onChange={(e) => setFormData({ ...formData, experienceYears: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Office Room</label>
-                  <input
-                    type="text"
-                    value={formData.officeRoom}
-                    onChange={(e) => setFormData({ ...formData, officeRoom: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">Publications</label>
-                  <input
-                    type="number"
-                    value={formData.publicationsCount}
-                    onChange={(e) => setFormData({ ...formData, publicationsCount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Designation</label>
+                <select
+                  value={formData.designation}
+                  onChange={(e) => setFormData({ ...formData, designation: e.target.value as any })}
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white focus:outline-none focus:border-slate-500"
+                >
+                  <option value="Professor">Professor</option>
+                  <option value="Associate Professor">Associate Professor</option>
+                  <option value="Assistant Professor">Assistant Professor</option>
+                  <option value="Guest Faculty">Guest Faculty</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Qualifications</label>
+                <input
+                  type="text"
+                  value={formData.qualification}
+                  onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                  placeholder="e.g. Ph.D (IISc), M.Tech"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-2 border-t">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-sm"
-                >
-                  Save Faculty Profile
-                </button>
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Specialization</label>
+                <input
+                  type="text"
+                  value={formData.specialization}
+                  onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                  placeholder="e.g. Distributed Systems"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
               </div>
-            </form>
-          </div>
-        </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Institutional Email</label>
+                <input
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="faculty@nitcampus.ac.in"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Phone Number</label>
+                <input
+                  type="text"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="+91 98450 11223"
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-slate-700 font-medium mb-1">Courses Taught (comma separated)</label>
+              <input
+                type="text"
+                value={formData.subjects}
+                onChange={(e) => setFormData({ ...formData, subjects: e.target.value })}
+                placeholder="e.g. Operating Systems, Distributed Databases"
+                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Experience (Yrs)</label>
+                <input
+                  type="number"
+                  value={formData.experienceYears}
+                  onChange={(e) => setFormData({ ...formData, experienceYears: Number(e.target.value) })}
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Office Room</label>
+                <input
+                  type="text"
+                  value={formData.officeRoom}
+                  onChange={(e) => setFormData({ ...formData, officeRoom: e.target.value })}
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Publications</label>
+                <input
+                  type="number"
+                  value={formData.publicationsCount}
+                  onChange={(e) => setFormData({ ...formData, publicationsCount: Number(e.target.value) })}
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:border-slate-500"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+              <Button
+                variant="secondary"
+                size="sm"
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button variant="primary" size="sm" type="submit">
+                Save Profile
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

@@ -140,7 +140,7 @@ export default function ConversationList({
           <h2 className="font-bold text-slate-800 text-sm">Messages</h2>
           <button
             onClick={onNewConversation}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-semibold hover:bg-slate-700 transition-colors"
             title="New Conversation"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export default function ConversationList({
               onClick={() => setFilter(f)}
               className={`flex-1 py-1 text-[10px] font-semibold rounded-lg capitalize transition-colors ${
                 filter === f
-                  ? "bg-slate-900 text-white"
+                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                   : "text-slate-500 hover:bg-slate-100"
               }`}
             >
@@ -221,7 +221,7 @@ export default function ConversationList({
                   onClick={() => onSelect(conv.id)}
                   className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors group ${
                     isSelected
-                      ? "bg-slate-900 text-white"
+                      ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
                       : "hover:bg-slate-50"
                   }`}
                 >
@@ -251,7 +251,7 @@ export default function ConversationList({
                       </div>
                     )}
                     {conv.unreadCount > 0 && !isSelected && (
-                      <span className="absolute -top-1 -right-1 w-4.5 h-4.5 min-w-[18px] flex items-center justify-center bg-[#005f73] text-white text-[9px] font-bold rounded-full px-1">
+                      <span className="absolute -top-1 -right-1 w-4.5 h-4.5 min-w-[18px] flex items-center justify-center bg-brand-600 text-white text-[9px] font-bold rounded-full px-1">
                         {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
                       </span>
                     )}
