@@ -1,21 +1,56 @@
 import React from "react";
 import { cookies } from "next/headers";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { DepartmentProvider, PortalType } from "@/context/DepartmentContext";
 import MainLayoutContent from "@/components/layout/MainLayoutContent";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+const geistSans = localFont({
+  src: [
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+const geistMono = localFont({
+  src: [
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -28,7 +63,7 @@ export default function RootLayout({
   const initialPortal = (cookieStore.get("csex_active_portal")?.value as PortalType) || null;
 
   return (
-    <html lang="en" className={`h-full ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}>
+    <html lang="en" className={`h-full ${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <title>CSE Nexus | Computer Science & Engineering Department Management System</title>
         <meta
