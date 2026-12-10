@@ -731,7 +731,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 px-2.5 h-8 rounded-[6px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="flex items-center gap-2 px-2.5 h-10 lg:h-8 rounded-[6px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Global Search (Cmd+K)"
               aria-label="Global Search"
             >
@@ -745,7 +745,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Messages */}
             <Link
               href="/messages"
-              className="relative w-8 h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="relative w-10 h-10 lg:w-8 lg:h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Direct Messages"
               aria-label="Direct Messages"
             >
@@ -764,7 +764,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowNotifications(!showNotifications);
                   setShowProfileMenu(false);
                 }}
-                className="relative w-8 h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="relative w-10 h-10 lg:w-8 lg:h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 title="Notifications"
                 aria-label="Notifications"
               >
@@ -815,7 +815,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowProfileMenu(!showProfileMenu);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-1.5 h-8 px-2 rounded-[6px] border border-neutral-200 hover:bg-neutral-50 transition group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="flex items-center gap-1.5 h-10 lg:h-8 px-2 rounded-[6px] border border-neutral-200 hover:bg-neutral-50 transition group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 title={profileLabel}
                 aria-label={profileLabel}
               >
@@ -903,7 +903,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Mobile Sidebar Trigger */}
             <button
               onClick={() => onOpenMobileMenu ? onOpenMobileMenu() : setShowMobileNav(!showMobileNav)}
-              className="lg:hidden w-9 h-9 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="lg:hidden w-10 h-10 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Toggle Menu"
               aria-label="Toggle Menu"
             >

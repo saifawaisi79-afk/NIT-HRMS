@@ -253,7 +253,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
           {activePortal && (
             <button
               onClick={exitPortal}
-              className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 px-2 py-0.5 rounded-[6px] border border-neutral-200 bg-surface hover:bg-neutral-100 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 px-2.5 py-2 lg:px-2 lg:py-0.5 min-h-[36px] lg:min-h-0 rounded-[6px] border border-neutral-200 bg-surface hover:bg-neutral-100 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Switch Workspace Portal"
             >
               Switch
@@ -277,7 +277,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileOpen && setMobileOpen(false)}
-                      className={`flex items-center justify-between px-2.5 py-1.5 text-xs rounded-[6px] transition-colors duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                      className={`flex items-center justify-between px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs rounded-[6px] transition-colors duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                         isActive
                           ? "bg-brand-50 text-brand-700 border-l-2 border-brand-700 font-medium pl-2"
                           : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70 border-l-2 border-transparent pl-2 font-normal"
@@ -319,7 +319,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
           </div>
           <Link
             href="/login"
-            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-neutral-600 rounded-[6px] hover:bg-neutral-100 hover:text-neutral-900 transition-colors duration-150 w-full font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            className="flex items-center gap-2 px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs text-neutral-600 rounded-[6px] hover:bg-neutral-100 hover:text-neutral-900 transition-colors duration-150 w-full font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <LogOut strokeWidth={1.5} className="w-4 h-4 text-neutral-500" />
             <span>Sign Out / Switch</span>

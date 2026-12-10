@@ -57,6 +57,9 @@
   --brand-800: #134E4A;
   --brand-900: #042F2E;
   --brand-950: #021C1C;
+  --brand-cta: #0F766E;
+  --brand-cta-hover: #115E59;
+  --brand-cta-active: #134E4A;
 
   /* ==========================================================================
      NEUTRAL SCALE (Cool, Warm-Free Grays — 10-Step Hierarchy)
@@ -152,9 +155,12 @@
   --brand-50: rgba(20, 184, 166, 0.14);
   --brand-100: rgba(20, 184, 166, 0.22);
   --brand-200: rgba(45, 212, 191, 0.28);
-  --brand-600: #14B8A6;
+  --brand-600: #0F766E;
   --brand-700: #2DD4BF;
-  --brand-800: #0D9488;
+  --brand-800: #115E59;
+  --brand-cta: #0F766E;
+  --brand-cta-hover: #0D9488;
+  --brand-cta-active: #115E59;
 
   --success: #4ADE80;
   --success-bg: rgba(22, 163, 74, 0.14);

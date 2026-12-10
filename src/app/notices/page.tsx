@@ -99,11 +99,10 @@ export default function NoticesPage() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${
-                selectedCategory === cat
-                  ? "bg-brand-50 text-brand-700 border-brand-200"
-                  : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
-              }`}
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${selectedCategory === cat
+                ? "bg-brand-50 text-brand-700 border-brand-200"
+                : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
+                }`}
             >
               {cat}
             </button>
@@ -136,8 +135,8 @@ export default function NoticesPage() {
                     notice.priority === "Urgent"
                       ? "danger"
                       : notice.priority === "High"
-                      ? "warning"
-                      : "neutral"
+                        ? "warning"
+                        : "neutral"
                   }
                   dot
                 >

@@ -93,11 +93,10 @@ export default function PlacementsPage() {
             <button
               key={st}
               onClick={() => setSelectedStatus(st)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border whitespace-nowrap transition-colors ${
-                selectedStatus === st
-                  ? "bg-brand-50 text-brand-700 border-brand-200"
-                  : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
-              }`}
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border whitespace-nowrap transition-colors ${selectedStatus === st
+                ? "bg-brand-50 text-brand-700 border-brand-200"
+                : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
+                }`}
             >
               {st} Drives
             </button>

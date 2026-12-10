@@ -81,11 +81,10 @@ export default function ReportsPage() {
           <div
             key={rep.id}
             onClick={() => setSelectedReport(rep.id)}
-            className={`p-3.5 rounded-[10px] border transition-colors cursor-pointer ${
-              selectedReport === rep.id
-                ? "bg-brand-50/60 border-brand-600"
-                : "bg-surface border-neutral-200 hover:border-neutral-300"
-            }`}
+            className={`p-3.5 rounded-[10px] border transition-colors cursor-pointer ${selectedReport === rep.id
+              ? "bg-brand-50/60 border-brand-600"
+              : "bg-surface border-neutral-200 hover:border-neutral-300"
+              }`}
           >
             <div className="flex items-center justify-between">
               <FileSpreadsheet className={`w-4 h-4 ${selectedReport === rep.id ? "text-brand-700" : "text-neutral-400"}`} strokeWidth={1.5} />

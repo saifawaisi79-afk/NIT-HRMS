@@ -135,11 +135,10 @@ export default function LeavesPage() {
             <button
               key={st}
               onClick={() => setActiveFilter(st)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${
-                activeFilter === st
-                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-200"
-                  : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
-              }`}
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${activeFilter === st
+                ? "bg-brand-50 text-brand-700 font-semibold border border-brand-200"
+                : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
+                }`}
             >
               {st}
             </button>
@@ -151,11 +150,10 @@ export default function LeavesPage() {
             <button
               key={ap}
               onClick={() => setApplicantFilter(ap)}
-              className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                applicantFilter === ap
-                  ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-                  : "text-neutral-600 hover:text-neutral-900"
-              }`}
+              className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${applicantFilter === ap
+                ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+                : "text-neutral-600 hover:text-neutral-900"
+                }`}
             >
               {ap}
             </button>
@@ -223,8 +221,8 @@ export default function LeavesPage() {
                           leave.status === "Approved"
                             ? "success"
                             : leave.status === "Rejected"
-                            ? "danger"
-                            : "warning"
+                              ? "danger"
+                              : "warning"
                         }
                         dot
                       >

@@ -41,6 +41,9 @@ const config: Config = {
           800: "var(--brand-800)",
           900: "var(--brand-900)",
           950: "var(--brand-950)",
+          cta: "var(--brand-cta)",
+          "cta-hover": "var(--brand-cta-hover)",
+          "cta-active": "var(--brand-cta-active)",
         },
         neutral: {
           50: "var(--neutral-50)",
