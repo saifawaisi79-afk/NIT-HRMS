@@ -12,7 +12,7 @@ const config: Config = {
       fontFamily: {
         sans: [
           "var(--font-sans)",
-          '"Geist Sans"',
+          '"Plus Jakarta Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
@@ -21,7 +21,7 @@ const config: Config = {
         ],
         mono: [
           "var(--font-mono)",
-          '"Geist Mono"',
+          '"JetBrains Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "monospace",

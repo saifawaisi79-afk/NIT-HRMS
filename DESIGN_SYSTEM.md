@@ -58,8 +58,8 @@ Desaturated status pairs built for WCAG AA readability in both light and dark mo
 
 ## 2. Typography & Tabular Numerals
 
-- **UI Sans (`--font-sans`):** Self-hosted `@fontsource/geist-sans` (`400`, `500`, `600`) with `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` fallback. OpenType alternates `"cv02", "cv03", "cv04", "cv11"` active globally.
-- **Identifier Mono (`--font-mono`):** Self-hosted `@fontsource/geist-mono` (`400`, `500`, `600`), reserved strictly for USNs (`1NT23CS042`), Employee IDs (`CSE-FAC-001`), course codes (`CS501`), bank/receipt IDs, IPs, and timestamps.
+- **UI Sans (`--font-sans`):** `Plus Jakarta Sans` (`400`, `500`, `600`, `700`) self-hosted via `next/font/google` in [`src/app/layout.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/layout.tsx) (`display: "swap"`), with `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` fallback.
+- **Identifier Mono (`--font-mono`):** `JetBrains Mono` (`400`, `500`, `600`) self-hosted via `next/font/google`, reserved strictly for USNs (`1NT23CS042`), Employee IDs (`CSE-FAC-001`), course codes (`CS501`), bank/receipt IDs, IPs, and timestamps.
 - **Tabular Numerals:** `.tabular-nums`, `.tnum`, and `table td` enforce `font-variant-numeric: tabular-nums lining-nums` across percentages, currency (`₹`), CGPA, marks, counts, and schedules.
 
 | Utility Class | CSS Variables / Metrics | Weight | Tracking |
