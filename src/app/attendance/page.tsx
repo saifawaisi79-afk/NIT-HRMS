@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DataState } from "@/components/ui/DataState";
+import { Avatar } from "@/components/ui/Avatar";
 import { ATTENDANCE_RULES } from "@/lib/constants";
 import { isValidAttendanceDate } from "@/lib/validation";
 
@@ -186,7 +187,7 @@ export default function AttendancePage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in font-sans">
+    <div className="space-y-5 animate-fade-in font-sans text-neutral-800">
       <Breadcrumbs
         items={[
           { label: "Teaching & Academics", href: "/attendance" },
@@ -195,12 +196,12 @@ export default function AttendancePage() {
       />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="page-title">
             Lecture Attendance Session
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Record lecture presence, track compliance against 75% cutoff, and export semester log sheets.
           </p>
         </div>
@@ -216,16 +217,16 @@ export default function AttendancePage() {
       </div>
 
       {/* Session Controls Card */}
-      <div className="p-4 bg-white border border-slate-200 rounded-lg shadow-subtle">
+      <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="overline-label block mb-1">
               Semester
             </label>
             <select
               value={selectedSemester}
-              onChange={(e) => setSelectedSemester(Number(e.target.value))}
-              className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
+              onChange={(e) => handleSemesterChange(Number(e.target.value))}
+              className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 font-medium"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
                 <option key={sem} value={sem}>
@@ -236,13 +237,13 @@ export default function AttendancePage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="overline-label block mb-1">
               Section
             </label>
             <select
               value={selectedSection}
               onChange={(e) => handleSectionChange(e.target.value)}
-              className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
+              className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 font-medium"
             >
               <option value="A">Section A (Room CS-201)</option>
               <option value="B">Section B (Room CS-202)</option>
@@ -251,13 +252,13 @@ export default function AttendancePage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="overline-label block mb-1">
               Subject / Course
             </label>
             <select
               value={selectedSubject}
               onChange={(e) => handleSubjectChange(e.target.value)}
-              className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
+              className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 font-medium"
             >
               {subjects.map((sub) => (
                 <option key={sub.id} value={sub.code}>
@@ -268,7 +269,7 @@ export default function AttendancePage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="overline-label block mb-1">
               Session Date
             </label>
             <input
@@ -282,32 +283,32 @@ export default function AttendancePage() {
                 }
                 setSelectedDate(val);
               }}
-              className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
+              className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 font-medium"
             />
           </div>
         </div>
 
         {/* Live Session Counter & Fast Actions */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="mt-3.5 pt-3 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-slate-700 tabular-nums">
+            <span className="font-semibold text-neutral-700 tabular-nums">
               Roster: {totalInClass} Students
             </span>
-            <span className="text-slate-300">•</span>
-            <span className="text-emerald-700 font-medium tabular-nums">
+            <span className="text-neutral-300">•</span>
+            <span className="text-success font-medium tabular-nums">
               Present: {presentCount}
             </span>
-            <span className="text-red-700 font-medium tabular-nums">
+            <span className="text-danger font-medium tabular-nums">
               Absent: {absentCount}
             </span>
-            <span className="text-amber-700 font-medium tabular-nums">
+            <span className="text-warning font-medium tabular-nums">
               Late: {lateCount}
             </span>
-            <span className="text-blue-700 font-medium tabular-nums">
+            <span className="text-info font-medium tabular-nums">
               On Duty: {odCount}
             </span>
-            <span className="text-slate-300">•</span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+            <span className="text-neutral-300">•</span>
+            <span className="font-semibold text-neutral-900 tabular-nums">
               Attendance: {percentage}%
             </span>
           </div>
@@ -339,29 +340,29 @@ export default function AttendancePage() {
       </div>
 
       {/* Fast Keyboard Hint Banner */}
-      <div className="flex items-center justify-between px-3 py-2 bg-brand-50/60 border border-brand-200/70 rounded-[8px] text-[11px] text-brand-900">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-brand-50 border border-brand-200 rounded-[6px] text-xs text-neutral-800">
         <div className="flex items-center gap-2">
           <Keyboard className="w-3.5 h-3.5 text-brand-700 shrink-0" />
           <span>
-            <strong>Keyboard Fast Path:</strong> Press <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">P</kbd> for Present, <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">A</kbd> for Absent, <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">L</kbd> for Late, <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">O</kbd> for On-Duty, <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">↓</kbd> / <kbd className="px-1 py-0.5 bg-white border border-brand-300 rounded font-mono font-semibold text-[10px]">↑</kbd> to navigate rows.
+            <strong className="font-semibold text-brand-800">Keyboard Fast Path:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">P</kbd> for Present, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">A</kbd> for Absent, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">L</kbd> for Late, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">O</kbd> for On-Duty, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">↓</kbd> / <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">↑</kbd> to navigate rows.
           </span>
         </div>
-        <span className="text-neutral-500 font-mono text-[10px] hidden sm:inline">Active Row: #{focusedIndex + 1}</span>
+        <span className="text-neutral-500 font-mono text-[11px] hidden sm:inline tabular-nums">Active Row: #{focusedIndex + 1}</span>
       </div>
 
       {/* Quick Search */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             placeholder="Search student or USN..."
-            className="w-full h-8 pl-8 pr-3 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400"
+            className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 placeholder:text-neutral-400"
           />
         </div>
-        <p className="text-[11px] text-slate-500 font-mono">
+        <p className="text-[11px] text-neutral-500 font-mono tabular-nums">
           Showing {displayedStudents.length} of {totalInClass} enrolled
         </p>
       </div>
@@ -376,19 +377,19 @@ export default function AttendancePage() {
         skeletonRows={6}
         skeletonColumns={5}
       >
-        <div className="bg-white rounded-lg border border-slate-200 shadow-subtle overflow-hidden">
+        <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
           <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px] tracking-wider shadow-sm">
+              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3 w-12 text-center">#</th>
-                  <th className="py-2.5 px-3">Student Name</th>
-                  <th className="py-2.5 px-3">Roll No / USN</th>
-                  <th className="py-2.5 px-3">Cumulative Rate</th>
-                  <th className="py-2.5 px-3 text-center">Session Attendance Status</th>
+                  <th className="py-2.5 px-3.5 w-12 text-center">#</th>
+                  <th className="py-2.5 px-3.5">Student Name</th>
+                  <th className="py-2.5 px-3.5">Roll No / USN</th>
+                  <th className="py-2.5 px-3.5">Cumulative Rate</th>
+                  <th className="py-2.5 px-3.5 text-center">Session Attendance Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-normal">
+              <tbody className="divide-y divide-neutral-200/70 font-normal">
                 {displayedStudents.map((s, idx) => {
                   const currentStatus = attendanceRecords[s.id] || "Present";
                   const isUnderCutoff = s.attendanceRate < 75.0;
@@ -398,37 +399,33 @@ export default function AttendancePage() {
                     <tr
                       key={s.id}
                       onClick={() => setFocusedIndex(idx)}
-                      className={`transition-colors cursor-pointer ${
+                      className={`h-11 transition-colors cursor-pointer ${
                         isFocused
-                          ? "bg-brand-50/80 ring-1 ring-inset ring-brand-400"
-                          : "hover:bg-slate-50/80"
+                          ? "bg-brand-50/70 ring-1 ring-inset ring-brand-500"
+                          : "hover:bg-neutral-100/60"
                       }`}
                     >
-                      <td className="py-2.5 px-3 font-mono text-slate-400 text-center tabular-nums">
+                      <td className="py-2.5 px-3.5 font-mono text-neutral-400 text-center tabular-nums">
                         {idx + 1}
                       </td>
 
-                      <td className="py-2.5 px-3">
+                      <td className="py-2.5 px-3.5">
                         <div className="flex items-center gap-2.5">
-                          <img
-                            src={s.avatar}
-                            alt={s.name}
-                            className="w-6 h-6 rounded object-cover ring-1 ring-slate-200"
-                          />
+                          <Avatar src={s.avatar} name={s.name} size="xs" shape="control" />
                           <div>
-                            <p className="font-medium text-slate-900">{s.name}</p>
-                            <p className="text-[10px] text-slate-500">Sec {s.section}</p>
+                            <p className="font-medium text-neutral-900 whitespace-nowrap">{s.name}</p>
+                            <p className="text-[11px] text-neutral-500">Sec {s.section}</p>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 font-mono font-medium text-slate-700">
+                      <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-700 whitespace-nowrap">
                         {s.usn}
                       </td>
 
-                      <td className="py-2.5 px-3">
+                      <td className="py-2.5 px-3.5 whitespace-nowrap">
                         <Badge
-                          variant={isUnderCutoff ? "danger" : s.attendanceRate < 80 ? "warning" : "success"}
+                          variant={isUnderCutoff ? "danger" : s.attendanceRate < 85 ? "warning" : "success"}
                           size="sm"
                           dot
                         >
@@ -436,15 +433,15 @@ export default function AttendancePage() {
                         </Badge>
                       </td>
 
-                      <td className="py-2.5 px-3">
-                        <div className="flex items-center justify-center gap-1">
+                      <td className="py-2.5 px-3.5">
+                        <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => markAttendance(s.id, "Present")}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                            className={`px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors ${
                               currentStatus === "Present"
-                                ? "bg-emerald-700 text-white shadow-subtle"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-success-solid text-white"
+                                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700"
                             }`}
                           >
                             Present
@@ -452,10 +449,10 @@ export default function AttendancePage() {
                           <button
                             type="button"
                             onClick={() => markAttendance(s.id, "Absent")}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                            className={`px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors ${
                               currentStatus === "Absent"
-                                ? "bg-red-700 text-white shadow-subtle"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-danger-solid text-white"
+                                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700"
                             }`}
                           >
                             Absent
@@ -463,10 +460,10 @@ export default function AttendancePage() {
                           <button
                             type="button"
                             onClick={() => markAttendance(s.id, "Late")}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                            className={`px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors ${
                               currentStatus === "Late"
-                                ? "bg-amber-700 text-white shadow-subtle"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-warning-solid text-white"
+                                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700"
                             }`}
                           >
                             Late
@@ -474,10 +471,10 @@ export default function AttendancePage() {
                           <button
                             type="button"
                             onClick={() => markAttendance(s.id, "On Duty")}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                            className={`px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors ${
                               currentStatus === "On Duty"
-                                ? "bg-blue-700 text-white shadow-subtle"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-info-solid text-white"
+                                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700"
                             }`}
                           >
                             On Duty

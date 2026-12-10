@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Avatar } from "@/components/ui/Avatar";
 
 export default function LeavesPage() {
   const { leaves, applyLeave, updateLeaveStatus, activePortal, showToast } = useDepartment();
@@ -76,19 +77,19 @@ export default function LeavesPage() {
   const approvedCount = leaves.filter((l) => l.status === "Approved").length;
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Operations" }, { label: "Leave & Absence Approvals", href: "/leaves" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Leave &amp; Absence Approvals
             </h1>
             <Badge variant="brand">Dean Student Welfare &amp; HOD Office</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Faculty duty leaves, medical concessions, student sports OD sanctions, and approval workflows
           </p>
         </div>
@@ -105,39 +106,39 @@ export default function LeavesPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Total Applications</span>
-          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">{leaves.length}</p>
-          <span className="text-[10px] text-slate-500">Current Semester</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Total Applications</span>
+          <p className="stat-value mt-1">{leaves.length}</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">Current Semester</span>
         </div>
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-amber-800 uppercase">Pending Review</span>
-          <p className="text-xl font-bold text-amber-800 mt-0.5 tabular-nums">{pendingCount}</p>
-          <span className="text-[10px] text-amber-700 font-medium">Action required</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label text-warning block">Pending Review</span>
+          <p className="stat-value text-warning mt-1">{pendingCount}</p>
+          <span className="text-[11px] text-warning font-medium block mt-1">Action required</span>
         </div>
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-emerald-800 uppercase">Sanctioned</span>
-          <p className="text-xl font-bold text-emerald-800 mt-0.5 tabular-nums">{approvedCount}</p>
-          <span className="text-[10px] text-emerald-700 font-medium">Processed</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label text-success block">Sanctioned</span>
+          <p className="stat-value text-success mt-1">{approvedCount}</p>
+          <span className="text-[11px] text-success font-medium block mt-1">Processed</span>
         </div>
-        <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-          <span className="text-[11px] font-medium text-slate-500 uppercase">Average Turnaround</span>
-          <p className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">4.2 Hrs</p>
-          <span className="text-[10px] text-slate-500">Fast track processing</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <span className="overline-label block">Average Turnaround</span>
+          <p className="stat-value mt-1">4.2 Hrs</p>
+          <span className="text-[11px] text-neutral-500 block mt-1">Fast track processing</span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-white border border-slate-200">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-[10px] bg-surface border border-neutral-200">
+        <div className="flex items-center gap-1 overflow-x-auto">
           {(["All", "Pending", "Approved", "Rejected"] as const).map((st) => (
             <button
               key={st}
               onClick={() => setActiveFilter(st)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${
                 activeFilter === st
-                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-200"
+                  : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
               }`}
             >
               {st}
@@ -145,15 +146,15 @@ export default function LeavesPage() {
           ))}
         </div>
 
-        <div className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-xs">
+        <div className="inline-flex rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs self-start sm:self-auto">
           {(["All", "Faculty", "Student"] as const).map((ap) => (
             <button
               key={ap}
               onClick={() => setApplicantFilter(ap)}
-              className={`px-2.5 py-1 font-medium rounded transition ${
+              className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
                 applicantFilter === ap
-                  ? "bg-white text-slate-900 shadow-subtle"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+                  : "text-neutral-600 hover:text-neutral-900"
               }`}
             >
               {ap}
@@ -163,64 +164,60 @@ export default function LeavesPage() {
       </div>
 
       {/* Leave Requests Table */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
               <tr>
-                <th className="py-2.5 px-3">Applicant</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Leave Type</th>
-                <th className="py-2.5 px-3">Dates &amp; Duration</th>
-                <th className="py-2.5 px-3">Reason</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3.5">Applicant</th>
+                <th className="py-2.5 px-3.5">Category</th>
+                <th className="py-2.5 px-3.5">Leave Type</th>
+                <th className="py-2.5 px-3.5">Dates &amp; Duration</th>
+                <th className="py-2.5 px-3.5">Reason</th>
+                <th className="py-2.5 px-3.5">Status</th>
+                <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-200/70">
               {filteredLeaves.map((leave) => {
                 const isPending = leave.status === "Pending";
                 return (
-                  <tr key={leave.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-2.5 px-3">
+                  <tr key={leave.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                    <td className="py-2.5 px-3.5">
                       <div className="flex items-center gap-2.5">
-                        <img
-                          src={leave.avatar}
-                          alt={leave.applicantName}
-                          className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200"
-                        />
+                        <Avatar src={leave.avatar} name={leave.applicantName} size="sm" shape="control" />
                         <div>
-                          <p className="font-semibold text-slate-900">{leave.applicantName}</p>
-                          <p className="text-[10px] text-slate-500 font-mono">{leave.applicantRoleOrUsn}</p>
+                          <p className="font-medium text-neutral-900 whitespace-nowrap">{leave.applicantName}</p>
+                          <p className="text-[11px] text-neutral-500 font-mono whitespace-nowrap">{leave.applicantRoleOrUsn}</p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3 font-medium text-slate-700">{leave.applicantType}</td>
+                    <td className="py-2.5 px-3.5 font-medium text-neutral-700 whitespace-nowrap">{leave.applicantType}</td>
 
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <Badge variant="neutral">{leave.leaveType}</Badge>
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-600">
-                      <p className="font-medium text-slate-800">
+                    <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">
+                      <p className="font-mono text-[11px] font-medium text-neutral-800">
                         {leave.startDate} to {leave.endDate}
                       </p>
-                      <p className="text-[10px] text-slate-400 tabular-nums">
+                      <p className="text-[11px] text-neutral-500 tabular-nums">
                         {leave.days} Day{leave.days > 1 ? "s" : ""}
                       </p>
                     </td>
 
-                    <td className="py-2.5 px-3 max-w-xs text-slate-600">
+                    <td className="py-2.5 px-3.5 max-w-xs text-neutral-600">
                       <p className="line-clamp-2">{leave.reason}</p>
                       {leave.approverRemarks && (
-                        <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
+                        <p className="text-[11px] text-success font-medium mt-0.5">
                           Remark: {leave.approverRemarks}
                         </p>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <Badge
                         variant={
                           leave.status === "Approved"
@@ -235,10 +232,12 @@ export default function LeavesPage() {
                       </Badge>
                     </td>
 
-                    <td className="py-2.5 px-3 text-right">
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       {isPending ? (
                         <div className="flex items-center justify-end gap-1.5">
-                          <button
+                          <Button
+                            variant="primary"
+                            size="xs"
                             onClick={() => {
                               updateLeaveStatus(leave.id, "Approved");
                               showToast(
@@ -251,19 +250,19 @@ export default function LeavesPage() {
                                 }
                               );
                             }}
-                            className="px-2 py-1 text-xs font-medium rounded bg-emerald-700 hover:bg-emerald-800 text-white transition"
                           >
                             Approve
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="xs"
                             onClick={() => setLeaveToReject(leave)}
-                            className="px-2 py-1 text-xs font-medium rounded border border-slate-200 hover:bg-slate-100 text-slate-700 transition"
                           >
                             Reject
-                          </button>
+                          </Button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-slate-400">Processed</span>
+                        <span className="text-[11px] text-neutral-400">Processed</span>
                       )}
                     </td>
                   </tr>
@@ -274,11 +273,13 @@ export default function LeavesPage() {
         </div>
 
         {filteredLeaves.length === 0 && (
-          <EmptyState
-            icon={CalendarOff}
-            title="No leave requests match filter"
-            description="Switch status tab or applicant category to inspect other requests."
-          />
+          <div className="p-6">
+            <EmptyState
+              icon={CalendarOff}
+              title="No leave requests match filter"
+              description="Switch status tab or applicant category to inspect other requests."
+            />
+          </div>
         )}
       </div>
 
@@ -293,11 +294,11 @@ export default function LeavesPage() {
           <form onSubmit={handleApplySubmit} className="space-y-3.5 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Applicant Category</label>
+                <label className="block text-neutral-700 font-medium mb-1">Applicant Category</label>
                 <select
                   value={formData.applicantType}
                   onChange={(e) => setFormData({ ...formData, applicantType: e.target.value as any })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 >
                   <option value="Faculty">Teaching Faculty</option>
                   <option value="Student">Enrolled Student</option>
@@ -305,11 +306,11 @@ export default function LeavesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Leave Type</label>
+                <label className="block text-neutral-700 font-medium mb-1">Leave Type</label>
                 <select
                   value={formData.leaveType}
                   onChange={(e) => setFormData({ ...formData, leaveType: e.target.value as any })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 >
                   <option value="Casual Leave">Casual Leave (CL)</option>
                   <option value="Duty Leave (OD)">Duty Leave / On Duty (OD)</option>
@@ -321,41 +322,41 @@ export default function LeavesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Start Date</label>
+                <label className="block text-neutral-700 font-medium mb-1">Start Date</label>
                 <input
                   type="date"
                   required
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">End Date</label>
+                <label className="block text-neutral-700 font-medium mb-1">End Date</label>
                 <input
                   type="date"
                   required
                   value={formData.endDate}
                   onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Reason for Absence</label>
+              <label className="block text-neutral-700 font-medium mb-1">Reason for Absence</label>
               <textarea
                 rows={3}
                 required
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 placeholder="Specify purpose of leave, academic duties arrangement, or medical condition..."
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full p-2.5 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
               <Button
                 variant="secondary"
                 size="sm"

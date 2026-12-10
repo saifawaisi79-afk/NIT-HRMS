@@ -62,19 +62,19 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Academics" }, { label: "Course Study Materials", href: "/notes" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Department Study Material Repository
             </h1>
             <Badge variant="brand">Course Handouts</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Module-wise lecture slides, lab manuals, past question banks, and reference notes
           </p>
         </div>
@@ -90,15 +90,15 @@ export default function NotesPage() {
       </div>
 
       {/* Filter Row */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-lg bg-white border border-slate-200">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-[10px] bg-surface border border-neutral-200">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Semester Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-600">
+          <div className="flex items-center gap-1.5 text-xs text-neutral-600">
             <span className="font-medium">Semester:</span>
             <select
               value={selectedSem}
               onChange={(e) => setSelectedSem(e.target.value === "All" ? "All" : Number(e.target.value))}
-              className="px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs outline-none"
+              className="h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             >
               <option value="All">All Semesters</option>
               <option value={3}>Semester 3</option>
@@ -108,12 +108,12 @@ export default function NotesPage() {
           </div>
 
           {/* Module Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 ml-2">
+          <div className="flex items-center gap-1.5 text-xs text-neutral-600">
             <span className="font-medium">Module:</span>
             <select
               value={selectedModule}
               onChange={(e) => setSelectedModule(e.target.value === "All" ? "All" : Number(e.target.value))}
-              className="px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs outline-none"
+              className="h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             >
               <option value="All">All Modules</option>
               {[1, 2, 3, 4, 5].map((m) => (
@@ -125,13 +125,13 @@ export default function NotesPage() {
 
         {/* Search */}
         <div className="relative w-full md:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search material title or course..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-slate-500"
+            className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[6px] outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
           />
         </div>
       </div>
@@ -141,42 +141,45 @@ export default function NotesPage() {
         {filteredMaterials.map((mat) => (
           <div
             key={mat.id}
-            className="p-3.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 transition flex items-start justify-between gap-3"
+            className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 hover:border-brand-500 transition-colors flex items-start justify-between gap-3"
           >
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-8 h-8 rounded bg-slate-100 flex items-center justify-center text-slate-700 shrink-0 text-xs">
-                {mat.fileType === "PDF" && <FileText className="w-4 h-4 text-rose-600" />}
-                {mat.fileType === "PPT" && <BookOpen className="w-4 h-4 text-amber-600" />}
-                {mat.fileType === "Video" && <Video className="w-4 h-4 text-sky-600" />}
-                {mat.fileType === "Code" && <FileCode className="w-4 h-4 text-emerald-600" />}
-                {mat.fileType === "DOC" && <FileText className="w-4 h-4 text-indigo-600" />}
+              <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center shrink-0 text-xs">
+                {mat.fileType === "PDF" && <FileText className="w-4 h-4 text-danger" strokeWidth={1.5} />}
+                {mat.fileType === "PPT" && <BookOpen className="w-4 h-4 text-warning" strokeWidth={1.5} />}
+                {mat.fileType === "Video" && <Video className="w-4 h-4 text-info" strokeWidth={1.5} />}
+                {mat.fileType === "Code" && <FileCode className="w-4 h-4 text-success" strokeWidth={1.5} />}
+                {mat.fileType === "DOC" && <FileText className="w-4 h-4 text-brand-700" strokeWidth={1.5} />}
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-mono font-semibold text-brand">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-mono font-semibold text-brand-700">
                     {mat.subjectCode}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded-[6px] bg-neutral-100 border border-neutral-200 text-neutral-600 font-medium leading-none">
                     Module {mat.module}
                   </span>
-                  <span className="text-[10px] text-slate-400">Sem {mat.semester}</span>
+                  <span className="text-[11px] text-neutral-400">Sem {mat.semester}</span>
                 </div>
 
-                <h3 className="font-semibold text-xs text-slate-900 mt-1 line-clamp-1">{mat.title}</h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <h3 className="font-semibold text-xs text-neutral-900 mt-1 line-clamp-1">{mat.title}</h3>
+                <p className="text-[11px] text-neutral-500 mt-0.5 tabular-nums">
                   {mat.facultyName} • {mat.fileSize} • {mat.uploadDate}
                 </p>
               </div>
             </div>
 
-            <button
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={() => handleDownload(mat.title)}
-              className="p-2 rounded border border-slate-200 hover:bg-slate-100 text-slate-600 shrink-0 transition"
               title="Download File"
+              aria-label={`Download ${mat.title}`}
+              className="shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -207,20 +210,20 @@ export default function NotesPage() {
         >
           <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Document / Material Title</label>
+              <label className="block text-neutral-700 font-medium mb-1">Document / Material Title</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Module 2: Deadlock Prevention & Banker's Algorithm"
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Subject</label>
+                <label className="block text-neutral-700 font-medium mb-1">Subject</label>
                 <select
                   value={formData.subjectCode}
                   onChange={(e) => {
@@ -234,7 +237,7 @@ export default function NotesPage() {
                       semester: sub?.semester || 5,
                     });
                   }}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 >
                   {subjects.map((s) => (
                     <option key={s.id} value={s.code}>{s.code}: {s.name}</option>
@@ -243,11 +246,11 @@ export default function NotesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Module</label>
+                <label className="block text-neutral-700 font-medium mb-1">Module</label>
                 <select
                   value={formData.module}
                   onChange={(e) => setFormData({ ...formData, module: Number(e.target.value) })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 >
                   {[1, 2, 3, 4, 5].map((m) => (
                     <option key={m} value={m}>Module {m}</option>
@@ -257,11 +260,11 @@ export default function NotesPage() {
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Resource Type</label>
+              <label className="block text-neutral-700 font-medium mb-1">Resource Type</label>
               <select
                 value={formData.fileType}
                 onChange={(e) => setFormData({ ...formData, fileType: e.target.value as any })}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               >
                 <option value="PDF">PDF Document</option>
                 <option value="PPT">Presentation (PPT)</option>
@@ -271,7 +274,7 @@ export default function NotesPage() {
               </select>
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
               <Button
                 variant="secondary"
                 size="sm"

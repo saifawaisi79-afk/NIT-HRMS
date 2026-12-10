@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export default function AssignmentsPage() {
   const { assignments, subjects, studentList, showToast } = useDepartment();
@@ -57,19 +58,19 @@ export default function AssignmentsPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Academics" }, { label: "Assignments & Submissions", href: "/assignments" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">
               Course Assignments
             </h1>
             <Badge variant="brand">Academic Term Even 2026</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5">
             Lab exercise problem sets, programming tasks, deadline tracking, and grading queue
           </p>
         </div>
@@ -92,11 +93,11 @@ export default function AssignmentsPage() {
             <div
               key={asg.id}
               onClick={() => setSelectedAssignment(asg)}
-              className="p-4 rounded-lg bg-white border border-slate-200 hover:border-slate-300 transition cursor-pointer flex flex-col justify-between"
+              className="p-4 rounded-[10px] bg-surface border border-neutral-200 hover:border-brand-500 transition-colors cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-mono font-semibold text-brand">
+                  <span className="text-xs font-mono font-semibold text-brand-700">
                     {asg.subjectCode}
                   </span>
                   <Badge variant={asg.status === "Active" ? "success" : "neutral"}>
@@ -104,29 +105,29 @@ export default function AssignmentsPage() {
                   </Badge>
                 </div>
 
-                <h3 className="font-bold text-sm text-slate-900 mt-2 line-clamp-2">{asg.title}</h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-2">{asg.description}</p>
+                <h3 className="font-semibold text-sm text-neutral-900 mt-2 line-clamp-2">{asg.title}</h3>
+                <p className="text-xs text-neutral-500 mt-1 line-clamp-2 leading-relaxed">{asg.description}</p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
-                <div className="flex items-center justify-between text-slate-600">
+              <div className="mt-4 pt-3 border-t border-neutral-200/70 space-y-2 text-xs">
+                <div className="flex items-center justify-between text-neutral-600">
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    Due: {asg.dueDate}
+                    <Calendar className="w-3.5 h-3.5 text-neutral-400" strokeWidth={1.5} />
+                    Due: <span className="font-mono text-[11px]">{asg.dueDate}</span>
                   </span>
-                  <span className="font-semibold text-slate-800 tabular-nums">{asg.maxMarks} Marks</span>
+                  <span className="font-semibold font-mono text-neutral-800 tabular-nums">{asg.maxMarks} Marks</span>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-medium text-slate-500 mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500 mb-1">
                     <span>Submissions</span>
-                    <span className="font-bold text-brand tabular-nums">
+                    <span className="font-mono font-semibold text-brand-700 tabular-nums">
                       {asg.submittedCount} / {asg.totalStudents} ({submissionRate}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden">
                     <div
-                      className="h-full bg-brand rounded-full transition-all duration-300"
+                      className="h-full bg-brand-600 rounded-full transition-all duration-300"
                       style={{ width: `${submissionRate}%` }}
                     />
                   </div>
@@ -167,51 +168,51 @@ export default function AssignmentsPage() {
             </Button>
           }
         >
-          <div className="space-y-4 text-xs text-slate-800">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-              <span className="font-mono font-bold text-brand">{selectedAssignment.subjectCode}</span>
-              <span className="text-slate-500">Max Score: {selectedAssignment.maxMarks} Marks • Due {selectedAssignment.dueDate}</span>
+          <div className="space-y-4 text-xs text-neutral-800">
+            <div className="flex items-center justify-between pb-2.5 border-b border-neutral-200">
+              <span className="font-mono font-semibold text-brand-700">{selectedAssignment.subjectCode}</span>
+              <span className="text-neutral-500 font-mono">Max Score: {selectedAssignment.maxMarks} Marks • Due {selectedAssignment.dueDate}</span>
             </div>
 
             <div>
-              <h4 className="font-bold text-slate-700 text-xs uppercase tracking-wider mb-1">
+              <h4 className="overline-label mb-1.5">
                 Assignment Instructions
               </h4>
-              <p className="p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+              <p className="p-3 rounded-[6px] bg-surface-subtle border border-neutral-200 text-neutral-700 leading-relaxed">
                 {selectedAssignment.description}
               </p>
             </div>
 
             {/* Student Submissions List */}
             <div>
-              <h4 className="font-bold text-slate-700 text-xs uppercase tracking-wider mb-2">
+              <h4 className="overline-label mb-2">
                 Student Submissions ({selectedAssignment.submittedCount} Submitted)
               </h4>
               <div className="space-y-1.5">
                 {studentList.slice(0, 5).map((s, idx) => (
                   <div
                     key={s.id}
-                    className="p-2.5 rounded border border-slate-200 flex items-center justify-between"
+                    className="p-2.5 rounded-[6px] border border-neutral-200 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5">
-                      <img src={s.avatar} alt={s.name} className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200" />
+                      <Avatar src={s.avatar} name={s.name} size="sm" shape="control" />
                       <div>
-                        <p className="font-semibold text-slate-900">{s.name}</p>
-                        <p className="text-[10px] text-slate-500 font-mono">
+                        <p className="font-medium text-neutral-900">{s.name}</p>
+                        <p className="text-[11px] text-neutral-500 font-mono">
                           {s.usn} • Submitted on time
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="text-slate-500 text-[11px]">Score:</span>
+                      <span className="text-neutral-500 text-[11px]">Score:</span>
                       <input
                         type="number"
                         defaultValue={18 - idx}
                         max={selectedAssignment.maxMarks}
-                        className="w-14 px-2 py-1 text-xs font-semibold text-center border border-slate-200 rounded bg-slate-50 tabular-nums outline-none focus:border-slate-500"
+                        className="w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 border border-neutral-300 rounded-[6px] bg-surface tabular-nums outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                       />
-                      <span className="text-slate-500">/{selectedAssignment.maxMarks}</span>
+                      <span className="text-neutral-500 font-mono">/{selectedAssignment.maxMarks}</span>
                     </div>
                   </div>
                 ))}
@@ -231,20 +232,20 @@ export default function AssignmentsPage() {
         >
           <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Assignment Title</label>
+              <label className="block text-neutral-700 font-medium mb-1">Assignment Title</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Lab Exercise 4: Buffer Pool Management"
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Course</label>
+                <label className="block text-neutral-700 font-medium mb-1">Course</label>
                 <select
                   value={formData.subjectCode}
                   onChange={(e) => {
@@ -257,7 +258,7 @@ export default function AssignmentsPage() {
                       facultyName: sub?.facultyName || formData.facultyName,
                     });
                   }}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 >
                   {subjects.map((s) => (
                     <option key={s.id} value={s.code}>{s.code}: {s.name}</option>
@@ -266,40 +267,40 @@ export default function AssignmentsPage() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Due Date</label>
+                <label className="block text-neutral-700 font-medium mb-1">Due Date</label>
                 <input
                   type="date"
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Maximum Marks</label>
+              <label className="block text-neutral-700 font-medium mb-1">Maximum Marks</label>
               <input
                 type="number"
                 min={5}
                 max={100}
                 value={formData.maxMarks}
                 onChange={(e) => setFormData({ ...formData, maxMarks: Number(e.target.value) })}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Instructions / Problem Description</label>
+              <label className="block text-neutral-700 font-medium mb-1">Instructions / Problem Description</label>
               <textarea
                 rows={3}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Enter assignment problem statement and evaluation rubric..."
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full p-2.5 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
               <Button
                 variant="secondary"
                 size="sm"
