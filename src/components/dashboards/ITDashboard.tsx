@@ -59,7 +59,7 @@ export default function ITDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -92,7 +92,7 @@ export default function ITDashboard() {
       </div>
 
       {/* Service Health Strip */}
-      <div className="p-3.5 bg-surface border border-neutral-200 rounded-[12px] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-3.5 bg-surface border border-neutral-200 rounded-[10px] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
             Cluster Health:
@@ -118,41 +118,41 @@ export default function ITDashboard() {
 
       {/* 4 Core Infrastructure KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Monitored Services
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {services.length} Services
           </p>
-          <span className="text-[11px] text-[#15803D] font-medium block mt-1">{operationalCount} Online</span>
+          <span className="text-[11px] text-success font-medium block mt-1">{operationalCount} Online</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Open Incidents
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {openIncidents.length}
           </p>
-          <span className="text-[11px] text-[#B45309] font-medium block mt-1">1 High Severity</span>
+          <span className="text-[11px] text-warning font-medium block mt-1">1 High Severity</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Recent Deployments
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {recentDeployments.length}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">4 Succeeded, 1 Failed</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             System Audit Events
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {auditLogs.length} Events
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Immutable Trail Active</span>
@@ -162,7 +162,7 @@ export default function ITDashboard() {
       {/* Main Grid: Resource Utilization & Open Incidents */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Resource Monitor */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -202,7 +202,7 @@ export default function ITDashboard() {
         </div>
 
         {/* Right: Open Incidents */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -240,7 +240,7 @@ export default function ITDashboard() {
       </div>
 
       {/* Services & Deployments Table Tabs */}
-      <div className="bg-surface border border-neutral-200 rounded-[12px]">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">
@@ -248,19 +248,19 @@ export default function ITDashboard() {
             </h2>
             <p className="text-[11px] text-neutral-500 mt-0.5">Service health endpoints and deployment history</p>
           </div>
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[8px] border border-neutral-200/60">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200">
             <button
               onClick={() => setSelectedTab("services")}
-              className={`px-2.5 py-1 text-xs rounded-[6px] transition-colors duration-150 ${
-                selectedTab === "services" ? "bg-surface font-semibold text-neutral-900 shadow-none border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
+              className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
+                selectedTab === "services" ? "bg-surface font-semibold text-neutral-900 border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
               }`}
             >
               Services
             </button>
             <button
               onClick={() => setSelectedTab("deployments")}
-              className={`px-2.5 py-1 text-xs rounded-[6px] transition-colors duration-150 ${
-                selectedTab === "deployments" ? "bg-surface font-semibold text-neutral-900 shadow-none border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
+              className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
+                selectedTab === "deployments" ? "bg-surface font-semibold text-neutral-900 border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
               }`}
             >
               Deployments

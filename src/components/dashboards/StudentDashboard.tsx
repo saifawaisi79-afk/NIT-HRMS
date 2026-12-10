@@ -12,6 +12,7 @@ import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 import { TOKENS } from "@/lib/tokens";
 
 export default function StudentDashboard() {
@@ -59,15 +60,15 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Student Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-[8px] bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
-            <img
-              src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-              alt="Student avatar"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <Avatar
+            src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
+            name={studentInfo.name}
+            size="xl"
+            tone="brand"
+            shape="control"
+          />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -101,12 +102,12 @@ export default function StudentDashboard() {
       </div>
 
       {/* Attendance Compliance Warning Notice with 3px left accent border */}
-      <div className="p-3.5 rounded-[8px] bg-[#FFFBEB] border border-[#FDE68A] border-l-[3px] border-l-[#D97706] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#B45309]">
+      <div className="p-3.5 rounded-[10px] bg-warning-bg border border-warning-border border-l-[3px] border-l-warning-solid flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-warning">
         <div className="flex items-start gap-2.5">
-          <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+          <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-warning shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-[#78350F]">Attendance Shortage Alert: </span>
-            <span className="text-[#92400E]">
+            <span className="font-semibold text-neutral-900">Attendance Shortage Alert: </span>
+            <span className="text-warning">
               Your attendance in <strong>CS502: Operating Systems Principles</strong> is at <span className="tabular-nums font-mono font-semibold">75.8%</span> (mandatory AICTE cutoff is {TOKENS.thresholds.attendance.cutoff.toFixed(1)}%). Missing one lecture may lead to exam debarment.
             </span>
           </div>
@@ -120,44 +121,44 @@ export default function StudentDashboard() {
 
       {/* 4 Information-Dense Academic Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Overall Attendance
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {studentInfo.overallAttendance}%
           </p>
-          <span className="text-[11px] text-[#15803D] font-medium block mt-1">Eligible for CIE-1</span>
+          <span className="text-[11px] text-success font-medium block mt-1">Eligible for CIE-1</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Cumulative CGPA
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {studentInfo.cgpa}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Rank 4 in Section A</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Course Credits
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             24 Credits
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">6 Registered Courses</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Semester Fee Dues
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {isFeeCleared ? "₹0" : `₹${studentFee.pendingAmount.toLocaleString("en-IN")}`}
           </p>
-          <span className={`text-[11px] font-medium block mt-1 ${isFeeCleared ? "text-[#15803D]" : isOverdue ? "text-[#B91C1C]" : "text-[#B45309]"}`}>
+          <span className={`text-[11px] font-medium block mt-1 ${isFeeCleared ? "text-success" : isOverdue ? "text-danger" : "text-warning"}`}>
             {isFeeCleared ? "Clearance Approved" : isOverdue ? `Overdue by ${overdueDays} days` : `Due ${studentFee.dueDate}`}
           </span>
         </div>
@@ -166,7 +167,7 @@ export default function StudentDashboard() {
       {/* Main Grid: Today's Classes & Subject Attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Today's Class Schedule */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -197,14 +198,14 @@ export default function StudentDashboard() {
               todayClasses.map((cls) => (
                 <div
                   key={cls.period}
-                  className={`p-3 flex items-start justify-between gap-3 rounded-[8px] transition-colors duration-150 ${
+                  className={`p-3 flex items-start justify-between gap-3 rounded-[6px] transition-colors duration-150 ${
                     cls.isCurrent
                       ? "bg-brand-50/70 border border-brand-200/80"
                       : "hover:bg-neutral-100/60"
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-[8px] border border-neutral-200 bg-neutral-100 text-neutral-700 font-mono text-xs flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-[6px] border border-neutral-200 bg-neutral-100 text-neutral-700 font-mono text-xs flex items-center justify-center shrink-0">
                       P{cls.period}
                     </div>
                     <div>
@@ -235,7 +236,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* Right: Subject Attendance Breakdown */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -254,8 +255,8 @@ export default function StudentDashboard() {
               const isWatch = sub.percentage >= TOKENS.thresholds.attendance.cutoff && sub.percentage < TOKENS.thresholds.attendance.healthy;
               const statusText = isAtRisk ? "At Risk (<75%)" : isWatch ? "Watch (75–85%)" : "On Track";
               const badgeVariant = isAtRisk ? "danger" : isWatch ? "warning" : "success";
-              const barColor = isAtRisk ? "bg-[#DC2626]" : isWatch ? "bg-[#D97706]" : "bg-[#16A34A]";
-              const textColor = isAtRisk ? "text-[#B91C1C]" : isWatch ? "text-[#B45309]" : "text-[#15803D]";
+              const barColor = isAtRisk ? "bg-danger-solid" : isWatch ? "bg-warning-solid" : "bg-success-solid";
+              const textColor = isAtRisk ? "text-danger" : isWatch ? "text-warning" : "text-success";
 
               return (
                 <div key={sub.code} className="space-y-1.5">
@@ -293,7 +294,7 @@ export default function StudentDashboard() {
             })}
           </div>
 
-          <div className="p-3 border-t border-neutral-200 bg-neutral-50/50">
+          <div className="p-3 border-t border-neutral-200 bg-surface-subtle">
             <Link href="/leaves" className="block">
               <Button variant="secondary" size="xs" className="w-full">
                 Apply for Medical / On-Duty Exemption
@@ -306,7 +307,7 @@ export default function StudentDashboard() {
       {/* Row 3: Pending Coursework & Circulars */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Pending Assignments */}
-        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -357,7 +358,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* Recent Official Circulars */}
-        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">

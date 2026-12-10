@@ -22,7 +22,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Admin Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -56,51 +56,51 @@ export default function AdminDashboard() {
 
       {/* 4 Summary Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Enrolled Students
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {department.totalStudents}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">B.Tech Semesters 1–8</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Faculty Strength
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {department.totalFaculty}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">100% Ph.D / M.Tech Scale</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Fee Collection Ratio
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {collectionPercentage}%
           </p>
-          <span className="text-[11px] text-[#15803D] font-medium block mt-1">₹{(totalPaid / 100000).toFixed(1)}L of ₹{(totalTarget / 100000).toFixed(1)}L</span>
+          <span className="text-[11px] text-success font-medium block mt-1">₹{(totalPaid / 100000).toFixed(1)}L of ₹{(totalTarget / 100000).toFixed(1)}L</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Payroll Ledger
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             ₹1.24 Cr
           </p>
-          <span className="text-[11px] text-[#15803D] font-medium block mt-1">August Cycle Disbursed</span>
+          <span className="text-[11px] text-success font-medium block mt-1">August Cycle Disbursed</span>
         </div>
       </div>
 
       {/* Main Grid: Fee Ledger & Admissions Candidate Pipeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Fee Collection Overview */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col overflow-hidden">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -148,7 +148,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Right: Admissions Candidate Pipeline */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col overflow-hidden">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          <div className="p-3 border-t border-neutral-200 bg-neutral-50/50">
+          <div className="p-3 border-t border-neutral-200 bg-surface-subtle">
             <Link href="/admissions" className="block">
               <Button variant="secondary" size="xs" className="w-full">
                 Process Candidate Verification
@@ -191,7 +191,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Row 3: Institutional Security & Audit Trail */}
-      <div className="bg-surface border border-neutral-200 rounded-[12px]">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">

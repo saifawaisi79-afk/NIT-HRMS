@@ -13,6 +13,7 @@ import {
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Avatar";
 
 export default function FacultyDashboard() {
   const { salaries } = useDepartment();
@@ -77,15 +78,15 @@ export default function FacultyDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Faculty Profile Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-[8px] bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
-            <img
-              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
-              alt="Faculty Avatar"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <Avatar
+            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
+            name={facultyInfo.name}
+            size="xl"
+            tone="brand"
+            shape="control"
+          />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -120,41 +121,41 @@ export default function FacultyDashboard() {
 
       {/* 4 Core Operational Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Classes Today
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {facultyInfo.classesToday} Sessions
           </p>
-          <span className="text-[11px] text-[#B45309] font-medium block mt-1">1 Session Pending Mark</span>
+          <span className="text-[11px] text-warning font-medium block mt-1">1 Session Pending Mark</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Assigned Students
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {facultyInfo.assignedStudents} Students
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Semester V (Sec A &amp; B)</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Avg Attendance Rate
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {facultyInfo.avgAttendance}%
           </p>
-          <span className="text-[11px] text-[#15803D] font-medium block mt-1">Above 85% Institute Benchmark</span>
+          <span className="text-[11px] text-success font-medium block mt-1">Above 85% Institute Benchmark</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
+          <span className="overline-label block">
             Weekly Workload
           </span>
-          <p className="text-[28px] leading-8 font-semibold text-neutral-900 mt-1 tabular-nums">
+          <p className="stat-value mt-1">
             {facultyInfo.teachingHours} Hours
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">AICTE Guideline: 16 hrs</span>
@@ -163,9 +164,9 @@ export default function FacultyDashboard() {
 
       {/* Compensation & Salary Ledger Summary */}
       {facultySalary && (
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
+            <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
               <CreditCard strokeWidth={1.5} className="w-4 h-4" />
             </div>
             <div>
@@ -193,7 +194,7 @@ export default function FacultyDashboard() {
       {/* Main Grid: Today's Classes & Students Requiring Attention */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Today's Classes & Attendance Recording */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -240,7 +241,7 @@ export default function FacultyDashboard() {
         </div>
 
         {/* Right: At-Risk Students Requiring Mentoring */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[12px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -261,7 +262,7 @@ export default function FacultyDashboard() {
                     <span className="text-xs font-semibold text-neutral-900">{stu.name}</span>
                     <span className="text-[11px] font-mono text-neutral-500">({stu.usn})</span>
                   </div>
-                  <p className="text-[11px] text-[#B91C1C] font-medium mt-0.5">{stu.issue}</p>
+                  <p className="text-[11px] text-danger font-medium mt-0.5">{stu.issue}</p>
                 </div>
                 <Link href="/mentoring" className="shrink-0 mt-0.5">
                   <Button variant="secondary" size="xs">
@@ -272,7 +273,7 @@ export default function FacultyDashboard() {
             ))}
           </div>
 
-          <div className="p-3 border-t border-neutral-200 bg-neutral-50/50">
+          <div className="p-3 border-t border-neutral-200 bg-surface-subtle">
             <Link href="/mentoring" className="block">
               <Button variant="secondary" size="xs" className="w-full">
                 Open Mentorship Records
@@ -284,7 +285,7 @@ export default function FacultyDashboard() {
 
       {/* Row 3: Department Workflows */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
               <Award strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
@@ -301,7 +302,7 @@ export default function FacultyDashboard() {
           </Link>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
               <FileText strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
@@ -318,7 +319,7 @@ export default function FacultyDashboard() {
           </Link>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[12px] flex flex-col justify-between">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-neutral-900 mb-1.5">
               <BookOpen strokeWidth={1.5} className="w-4 h-4 text-brand-600" />
