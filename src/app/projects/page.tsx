@@ -72,19 +72,19 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Academics" }, { label: "Capstone & Research Projects", href: "/projects" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="page-title text-neutral-900">
               Capstone &amp; Research Projects
             </h1>
             <Badge variant="brand">Major Projects &amp; Innovations</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-1">
             Final year capstone engineering projects, faculty guide assignments, milestones, and repositories
           </p>
         </div>
@@ -106,10 +106,10 @@ export default function ProjectsPage() {
             <button
               key={dom}
               onClick={() => setSelectedDomain(dom)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${
                 selectedDomain === dom
-                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
               }`}
             >
               {dom === "All" ? "All Domains" : dom}
@@ -118,13 +118,13 @@ export default function ProjectsPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tech stack, title..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-slate-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400 transition-colors"
           />
         </div>
       </div>
@@ -134,48 +134,46 @@ export default function ProjectsPage() {
         {filteredProjects.map((p) => (
           <div
             key={p.id}
-            className="p-4 rounded-lg bg-white border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between"
+            className="p-4 rounded-[10px] bg-surface border border-neutral-200 hover:border-neutral-300 transition-colors flex flex-col justify-between"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                  {p.domain}
-                </span>
-                <Badge variant={p.status === "Completed" ? "success" : "warning"}>
+                <Badge variant="neutral">{p.domain}</Badge>
+                <Badge variant={p.status === "Completed" ? "success" : "warning"} dot>
                   {p.status}
                 </Badge>
               </div>
 
-              <h3 className="font-bold text-sm text-slate-900 mt-2 line-clamp-2">{p.title}</h3>
-              <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{p.abstract}</p>
+              <h3 className="card-title text-neutral-900 mt-2.5 line-clamp-2">{p.title}</h3>
+              <p className="text-xs text-neutral-500 mt-1 line-clamp-2 leading-relaxed">{p.abstract}</p>
 
-              <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5 text-xs">
+              <div className="mt-3 pt-2.5 border-t border-neutral-100 space-y-1.5 text-xs">
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-semibold">Tech:</span>
-                  <span className="font-mono text-slate-700 text-[11px] font-medium ml-1.5">{p.techStack}</span>
+                  <span className="overline-label text-neutral-400">Tech:</span>
+                  <span className="font-mono text-neutral-700 text-[11px] font-medium ml-1.5">{p.techStack}</span>
                 </div>
 
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-semibold">Guide:</span>
-                  <span className="text-slate-800 font-medium ml-1.5">{p.guide}</span>
+                  <span className="overline-label text-neutral-400">Guide:</span>
+                  <span className="text-neutral-800 font-medium ml-1.5">{p.guide}</span>
                 </div>
 
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-semibold">Team:</span>
-                  <span className="text-slate-700 ml-1.5">{p.team.join(", ")}</span>
+                  <span className="overline-label text-neutral-400">Team:</span>
+                  <span className="text-neutral-700 ml-1.5">{p.team.join(", ")}</span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 pt-2.5 border-t border-slate-100">
-              <div className="flex items-center justify-between text-[10px] font-medium text-slate-500 mb-1">
+            <div className="mt-4 pt-2.5 border-t border-neutral-100">
+              <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500 mb-1.5">
                 <span>Progress Milestone</span>
-                <span className="text-brand font-bold tabular-nums">{p.progressPercent}%</span>
+                <span className="text-brand-700 font-semibold tabular-nums">{p.progressPercent}%</span>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mb-3">
+              <div className="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden mb-3">
                 <div
-                  className="h-full bg-brand rounded-full transition-all duration-300"
-                  style={{ width: `${p.progressPercent}%` }}
+                  className="h-full bg-brand-600 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, p.progressPercent)}%` }}
                 />
               </div>
 
@@ -184,7 +182,7 @@ export default function ProjectsPage() {
                   href={p.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 flex items-center justify-center gap-1.5 py-1 text-xs font-medium rounded border border-slate-200 hover:bg-slate-50 text-slate-700 transition"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-[6px] border border-neutral-200 bg-surface hover:bg-neutral-50 text-neutral-700 transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
                   <span>GitHub</span>
@@ -194,7 +192,7 @@ export default function ProjectsPage() {
                     href={p.demoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 flex items-center justify-center gap-1.5 py-1 text-xs font-medium rounded bg-brand-600 hover:bg-brand-700 text-white transition"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-[6px] bg-brand-600 hover:bg-brand-700 text-white transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Demo</span>
@@ -224,35 +222,35 @@ export default function ProjectsPage() {
         >
           <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Project Title</label>
+              <label className="block text-neutral-700 font-medium mb-1">Project Title</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Real-Time Autonomous Fleet Telemetry"
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Domain</label>
+                <label className="block text-neutral-700 font-medium mb-1">Domain</label>
                 <input
                   type="text"
                   value={formData.domain}
                   onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
                   placeholder="e.g. Autonomous AI"
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Faculty Guide</label>
+                <label className="block text-neutral-700 font-medium mb-1">Faculty Guide</label>
                 <select
                   value={formData.guide}
                   onChange={(e) => setFormData({ ...formData, guide: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
                 >
                   {facultyList.map((f) => (
                     <option key={f.id} value={`${f.name} (${f.designation})`}>
@@ -263,42 +261,42 @@ export default function ProjectsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Team Members (comma separated)</label>
+                <label className="block text-neutral-700 font-medium mb-1">Team Members (comma separated)</label>
                 <input
                   type="text"
                   value={formData.team}
                   onChange={(e) => setFormData({ ...formData, team: e.target.value })}
                   placeholder="Aarav Sharma, Rohan Verma"
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Tech Stack</label>
+                <label className="block text-neutral-700 font-medium mb-1">Tech Stack</label>
                 <input
                   type="text"
                   value={formData.techStack}
                   onChange={(e) => setFormData({ ...formData, techStack: e.target.value })}
                   placeholder="e.g. PyTorch, Next.js, FastAPI"
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Project Abstract</label>
+              <label className="block text-neutral-700 font-medium mb-1">Project Abstract</label>
               <textarea
                 rows={3}
                 value={formData.abstract}
                 onChange={(e) => setFormData({ ...formData, abstract: e.target.value })}
                 placeholder="Brief summary of engineering challenge and solution..."
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 leading-relaxed placeholder:text-neutral-400"
               />
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
               <Button
                 variant="secondary"
                 size="sm"

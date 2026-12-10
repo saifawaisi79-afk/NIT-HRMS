@@ -30,19 +30,19 @@ export default function AuditLogsPage() {
   });
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Administration" }, { label: "Institutional Audit Trail", href: "/audit-logs" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="page-title text-neutral-900">
               Institutional Audit Trail &amp; Security Logs
             </h1>
             <Badge variant="brand">Immutable Compliance Ledger</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-1">
             Tamper-evident record of administrative changes, attendance entries, marks submission, and approvals
           </p>
         </div>
@@ -58,28 +58,28 @@ export default function AuditLogsPage() {
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search audit trail by user, action or module..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-slate-500"
+              className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:bg-surface placeholder:text-neutral-400 transition-colors"
             />
           </div>
 
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1.5 text-xs flex-wrap">
             {["All", "HOD", "Faculty", "Super Admin"].map((rf) => (
               <button
                 key={rf}
                 onClick={() => setRoleFilter(rf)}
-                className={`px-2.5 py-1 font-medium rounded-md transition ${
+                className={`px-2.5 py-1 font-medium rounded-[6px] border transition-colors ${
                   roleFilter === rf
-                    ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-brand-50 text-brand-700 border-brand-200"
+                    : "bg-surface text-neutral-600 border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900"
                 }`}
               >
                 {rf}
@@ -91,7 +91,7 @@ export default function AuditLogsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-semibold">
+              <tr className="border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
                 <th className="py-2.5 px-3">Timestamp</th>
                 <th className="py-2.5 px-3">Acting User</th>
                 <th className="py-2.5 px-3">Role</th>
@@ -100,19 +100,27 @@ export default function AuditLogsPage() {
                 <th className="py-2.5 px-3 text-right">IP Address</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-100">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] tabular-nums">{log.timestamp}</td>
-                  <td className="py-2.5 px-3 font-semibold text-slate-900">{log.user}</td>
+                <tr key={log.id} className="hover:bg-neutral-50 transition-colors">
+                  <td className="py-2.5 px-3 text-neutral-500 font-mono text-[11px] tabular-nums whitespace-nowrap">{log.timestamp}</td>
+                  <td className="py-2.5 px-3 font-medium text-neutral-900">{log.user}</td>
                   <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700">
+                    <Badge
+                      variant={
+                        log.role === "Super Admin"
+                          ? "brand"
+                          : log.role === "HOD"
+                          ? "info"
+                          : "neutral"
+                      }
+                    >
                       {log.role}
-                    </span>
+                    </Badge>
                   </td>
-                  <td className="py-2.5 px-3 text-slate-800">{log.action}</td>
-                  <td className="py-2.5 px-3 font-semibold text-brand">{log.module}</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-slate-500 text-[11px] tabular-nums">
+                  <td className="py-2.5 px-3 text-neutral-700">{log.action}</td>
+                  <td className="py-2.5 px-3 font-medium text-brand-700">{log.module}</td>
+                  <td className="py-2.5 px-3 text-right font-mono text-neutral-500 text-[11px] tabular-nums">
                     {log.ipAddress}
                   </td>
                 </tr>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Send, X, Reply, Loader2, Smile } from "lucide-react";
+import { Send, X, Reply, Loader2, Megaphone } from "lucide-react";
 
 interface ReplyTarget {
   id: string;
@@ -102,18 +102,19 @@ export default function MessageInput({
   const isDisabled = disabled || isBlocked || sending;
 
   return (
-    <div className="border-t border-slate-200 bg-white px-4 py-3">
+    <div className="border-t border-neutral-200 bg-surface px-4 py-3">
       {/* Reply Preview */}
       {replyTarget && (
-        <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-neutral-50 rounded-[8px] border-l-[3px] border-brand-600">
+        <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-surface-subtle rounded-[6px] border-l-[3px] border-brand-600">
           <Reply className="w-3.5 h-3.5 text-brand-600 shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold text-brand-700">{replyTarget.senderName}</p>
-            <p className="text-[11px] text-slate-500 truncate">{replyTarget.content}</p>
+            <p className="text-[11px] text-neutral-500 truncate">{replyTarget.content}</p>
           </div>
           <button
             onClick={onClearReply}
-            className="p-0.5 text-slate-400 hover:text-slate-600 shrink-0"
+            className="p-1 text-neutral-400 hover:text-neutral-700 rounded-[6px] shrink-0 transition-colors"
+            aria-label="Clear reply"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -122,20 +123,20 @@ export default function MessageInput({
 
       {/* Error */}
       {error && (
-        <div className="mb-2 text-xs text-rose-600 bg-rose-50 px-3 py-1.5 rounded-lg">
+        <div className="mb-2 text-xs text-danger bg-danger-bg border border-danger-border px-3 py-1.5 rounded-[6px]">
           {error}
         </div>
       )}
 
       {/* Announcement block message */}
       {isBlocked ? (
-        <div className="flex items-center gap-2 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700">
-          <span>📢</span>
+        <div className="flex items-center gap-2 px-4 py-3 bg-warning-bg border border-warning-border rounded-[6px] text-xs text-warning font-medium">
+          <Megaphone className="w-4 h-4 shrink-0" />
           <span>Only administrators can post in announcement channels.</span>
         </div>
       ) : (
-        <div className={`flex items-end gap-2 bg-slate-50 rounded-2xl border transition-colors ${
-          disabled ? "border-slate-100 opacity-60" : "border-slate-200 focus-within:border-slate-400 focus-within:bg-white"
+        <div className={`flex items-end gap-2 bg-surface-subtle rounded-[10px] border transition-colors duration-150 ${
+          disabled ? "border-neutral-100 opacity-60" : "border-neutral-200 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:bg-surface"
         }`}>
           {/* Textarea */}
           <textarea
@@ -150,19 +151,20 @@ export default function MessageInput({
             }
             disabled={isDisabled}
             rows={1}
-            className="flex-1 px-4 py-3 text-sm bg-transparent resize-none focus:outline-none placeholder-slate-400 min-h-[44px] max-h-[120px] leading-relaxed disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-3 text-sm text-neutral-900 bg-transparent resize-none focus:outline-none placeholder:text-neutral-400 min-h-[44px] max-h-[120px] leading-relaxed disabled:cursor-not-allowed"
           />
 
           {/* Send Button */}
           <button
             onClick={handleSend}
             disabled={isDisabled || !content.trim()}
-            className={`m-1.5 p-2 rounded-xl transition-all ${
+            className={`m-1.5 p-2 rounded-[6px] transition-colors duration-150 ${
               content.trim() && !isDisabled
-                ? "bg-brand-600 text-white hover:bg-slate-700 shadow-sm"
-                : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                ? "bg-brand-600 text-white hover:bg-brand-700"
+                : "bg-neutral-200 text-neutral-400 cursor-not-allowed"
             }`}
             title="Send (Enter)"
+            aria-label="Send message"
           >
             {sending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -174,7 +176,7 @@ export default function MessageInput({
       )}
 
       {!isBlocked && (
-        <p className="text-[10px] text-slate-300 mt-1.5 px-1">
+        <p className="text-[11px] text-neutral-400 mt-1.5 px-1">
           Press Enter to send · Shift+Enter for new line
         </p>
       )}

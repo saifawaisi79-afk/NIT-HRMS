@@ -11,8 +11,8 @@ export default function UnauthorizedPage() {
     <div className="min-h-screen bg-page flex items-center justify-center p-6 font-sans">
       <div className="max-w-md w-full text-center">
         {/* Icon */}
-        <div className="w-16 h-16 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto mb-5 shadow-none">
-          <ShieldX strokeWidth={1.5} className="w-8 h-8 text-[#B91C1C]" />
+        <div className="w-16 h-16 rounded-[10px] bg-danger-bg border border-danger-border flex items-center justify-center mx-auto mb-5 shadow-none">
+          <ShieldX strokeWidth={1.5} className="w-8 h-8 text-danger" />
         </div>
 
         {/* Status */}

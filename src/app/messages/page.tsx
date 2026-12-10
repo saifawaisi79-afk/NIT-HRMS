@@ -11,10 +11,10 @@ export default function MessagesPage() {
   if (!activePortal) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
-          <MessageSquare className="w-8 h-8 text-slate-400" />
+        <div className="w-14 h-14 rounded-[10px] bg-neutral-100 border border-neutral-200 flex items-center justify-center mb-4">
+          <MessageSquare className="w-6 h-6 text-neutral-400" strokeWidth={1.5} />
         </div>
-        <p className="text-slate-600 font-semibold">Select a portal to access Messages</p>
+        <p className="text-neutral-700 font-semibold">Select a portal to access Messages</p>
       </div>
     );
   }
@@ -24,11 +24,11 @@ export default function MessagesPage() {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <MessageSquare strokeWidth={1.5} className="w-5 h-5 text-brand-600" />
+          <h1 className="page-title text-neutral-900 flex items-center gap-2">
+            <MessageSquare strokeWidth={1.5} className="w-5 h-5 text-brand-700" />
             Messages
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-1">
             {activePortal} Portal — Secure departmental communications
           </p>
         </div>

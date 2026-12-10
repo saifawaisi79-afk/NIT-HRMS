@@ -38,19 +38,19 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Administration" }, { label: "Academic & Compliance Reports", href: "/reports" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="page-title text-neutral-900">
               Academic &amp; HRMS Reports
             </h1>
             <Badge variant="brand">NBA &amp; NAAC Accreditation Audit</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-1">
             Audit-ready registers for AICTE, NBA Accreditation, Department Advisory Board, and Dean Office
           </p>
         </div>
@@ -81,32 +81,32 @@ export default function ReportsPage() {
           <div
             key={rep.id}
             onClick={() => setSelectedReport(rep.id)}
-            className={`p-3.5 rounded-lg border transition cursor-pointer ${
+            className={`p-3.5 rounded-[10px] border transition-colors cursor-pointer ${
               selectedReport === rep.id
-                ? "bg-slate-50 border-slate-900 shadow-subtle"
-                : "bg-white border-slate-200 hover:border-slate-300"
+                ? "bg-brand-50/60 border-brand-600"
+                : "bg-surface border-neutral-200 hover:border-neutral-300"
             }`}
           >
             <div className="flex items-center justify-between">
-              <FileSpreadsheet className={`w-4 h-4 ${selectedReport === rep.id ? "text-slate-900" : "text-slate-400"}`} />
+              <FileSpreadsheet className={`w-4 h-4 ${selectedReport === rep.id ? "text-brand-700" : "text-neutral-400"}`} strokeWidth={1.5} />
               {selectedReport === rep.id && (
                 <span className="w-2 h-2 rounded-full bg-brand-600" />
               )}
             </div>
-            <h3 className="font-bold text-xs text-slate-900 mt-2">{rep.name}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">{rep.desc}</p>
+            <h3 className="font-semibold text-xs text-neutral-900 mt-2">{rep.name}</h3>
+            <p className="text-[11px] text-neutral-500 mt-0.5 leading-relaxed">{rep.desc}</p>
           </div>
         ))}
       </div>
 
       {/* Filter Row */}
-      <div className="p-3 rounded-lg bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-3 rounded-[10px] bg-surface border border-neutral-200 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-medium text-slate-600">Report Scope:</span>
+          <span className="font-medium text-neutral-600">Report Scope:</span>
           <select
             value={selectedSem}
             onChange={(e) => setSelectedSem(e.target.value)}
-            className="px-2.5 py-1 font-medium bg-slate-50 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+            className="px-2.5 py-1.5 font-medium bg-surface-subtle border border-neutral-200 rounded-[6px] text-xs text-neutral-800 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
           >
             <option value="All">All Semesters</option>
             <option value="3">3rd Semester B.Tech</option>
@@ -115,20 +115,20 @@ export default function ReportsPage() {
           </select>
         </div>
 
-        <div className="text-slate-500 text-[11px]">
-          Academic Year: <strong>2026-27</strong> • Department of CSE • Generated on {new Date().toLocaleDateString()}
+        <div className="text-neutral-500 text-[11px] tabular-nums">
+          Academic Year: <strong className="text-neutral-800">2026-27</strong> • Department of CSE • Generated on {new Date().toLocaleDateString()}
         </div>
       </div>
 
       {/* Report Preview Table */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden p-5 print:p-0 print:border-none">
+      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden p-5 print:p-0 print:border-none">
         {/* Printable Header */}
-        <div className="text-center pb-4 border-b border-slate-200">
-          <h2 className="text-base font-bold text-slate-900 uppercase tracking-wide">
+        <div className="text-center pb-4 border-b border-neutral-200">
+          <h2 className="text-base font-semibold text-neutral-900 uppercase tracking-wide">
             National Institute of Technology (NIT)
           </h2>
-          <p className="text-xs text-slate-600">Department of Computer Science &amp; Engineering</p>
-          <p className="text-xs text-brand font-semibold mt-0.5 uppercase">
+          <p className="text-xs text-neutral-600">Department of Computer Science &amp; Engineering</p>
+          <p className="text-xs text-brand-700 font-semibold mt-1 uppercase tracking-[0.04em]">
             {reports.find((r) => r.id === selectedReport)?.name}
           </p>
         </div>
@@ -137,7 +137,7 @@ export default function ReportsPage() {
         <div className="mt-4 overflow-x-auto">
           {selectedReport === "attendance" && (
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3">USN</th>
                   <th className="py-2.5 px-3">Student Name</th>
@@ -149,17 +149,17 @@ export default function ReportsPage() {
                   <th className="py-2.5 px-3 text-right">Compliance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {studentList.map((s) => (
-                  <tr key={s.id}>
-                    <td className="py-2 px-3 font-mono font-medium text-slate-700">{s.usn}</td>
-                    <td className="py-2 px-3 font-semibold text-slate-900">{s.name}</td>
-                    <td className="py-2 px-3 text-slate-600">Sem {s.semester}</td>
-                    <td className="py-2 px-3 text-slate-600">Sec {s.section}</td>
-                    <td className="py-2 px-3 text-right tabular-nums">120</td>
-                    <td className="py-2 px-3 text-right tabular-nums">{Math.round((120 * s.attendanceRate) / 100)}</td>
-                    <td className="py-2 px-3 text-right font-medium text-slate-900 tabular-nums">{s.attendanceRate}%</td>
-                    <td className="py-2 px-3 text-right">
+                  <tr key={s.id} className="hover:bg-neutral-50 transition-colors">
+                    <td className="py-2.5 px-3 font-mono font-medium text-neutral-700">{s.usn}</td>
+                    <td className="py-2.5 px-3 font-medium text-neutral-900">{s.name}</td>
+                    <td className="py-2.5 px-3 text-neutral-600 tabular-nums">Sem {s.semester}</td>
+                    <td className="py-2.5 px-3 text-neutral-600">Sec {s.section}</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums text-neutral-700">120</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums text-neutral-700">{Math.round((120 * s.attendanceRate) / 100)}</td>
+                    <td className="py-2.5 px-3 text-right font-medium text-neutral-900 tabular-nums">{s.attendanceRate}%</td>
+                    <td className="py-2.5 px-3 text-right">
                       <Badge variant={s.attendanceRate >= 75 ? "success" : "danger"} dot>
                         {s.attendanceRate >= 75 ? "Eligible" : "Shortage Warning"}
                       </Badge>
@@ -172,7 +172,7 @@ export default function ReportsPage() {
 
           {selectedReport === "workload" && (
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3">Emp ID</th>
                   <th className="py-2.5 px-3">Faculty Name</th>
@@ -183,16 +183,16 @@ export default function ReportsPage() {
                   <th className="py-2.5 px-3 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {facultyList.map((f) => (
-                  <tr key={f.id}>
-                    <td className="py-2 px-3 font-mono text-slate-700">{f.empId}</td>
-                    <td className="py-2 px-3 font-semibold text-slate-900">{f.name}</td>
-                    <td className="py-2 px-3 text-slate-600">{f.designation}</td>
-                    <td className="py-2 px-3 text-slate-700">{f.subjects.join(", ") || "Department Core"}</td>
-                    <td className="py-2 px-3 text-right font-medium text-slate-900 tabular-nums">16 hrs/wk</td>
-                    <td className="py-2 px-3 text-right font-semibold text-emerald-700 tabular-nums">{f.attendanceRate}%</td>
-                    <td className="py-2 px-3 text-right">
+                  <tr key={f.id} className="hover:bg-neutral-50 transition-colors">
+                    <td className="py-2.5 px-3 font-mono text-neutral-700">{f.empId}</td>
+                    <td className="py-2.5 px-3 font-medium text-neutral-900">{f.name}</td>
+                    <td className="py-2.5 px-3 text-neutral-600">{f.designation}</td>
+                    <td className="py-2.5 px-3 text-neutral-700">{f.subjects.join(", ") || "Department Core"}</td>
+                    <td className="py-2.5 px-3 text-right font-medium text-neutral-900 tabular-nums">16 hrs/wk</td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-success tabular-nums">{f.attendanceRate}%</td>
+                    <td className="py-2.5 px-3 text-right">
                       <Badge variant="success">{f.status}</Badge>
                     </td>
                   </tr>
@@ -203,7 +203,7 @@ export default function ReportsPage() {
 
           {(selectedReport === "results" || selectedReport === "placements") && (
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3">USN</th>
                   <th className="py-2.5 px-3">Student Name</th>
@@ -213,17 +213,17 @@ export default function ReportsPage() {
                   <th className="py-2.5 px-3 text-right">Result Standing</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {studentList.map((s) => (
-                  <tr key={s.id}>
-                    <td className="py-2 px-3 font-mono font-medium text-slate-700">{s.usn}</td>
-                    <td className="py-2 px-3 font-semibold text-slate-900">{s.name}</td>
-                    <td className="py-2 px-3 text-right font-medium text-slate-900 tabular-nums">{s.cgpa.toFixed(2)}</td>
-                    <td className="py-2 px-3 font-medium text-slate-800">{s.placedCompany || "Eligible"}</td>
-                    <td className="py-2 px-3 text-right font-medium text-slate-900 tabular-nums">
+                  <tr key={s.id} className="hover:bg-neutral-50 transition-colors">
+                    <td className="py-2.5 px-3 font-mono font-medium text-neutral-700">{s.usn}</td>
+                    <td className="py-2.5 px-3 font-medium text-neutral-900">{s.name}</td>
+                    <td className="py-2.5 px-3 text-right font-medium text-neutral-900 tabular-nums">{s.cgpa.toFixed(2)}</td>
+                    <td className="py-2.5 px-3 font-medium text-neutral-800">{s.placedCompany || "Eligible"}</td>
+                    <td className="py-2.5 px-3 text-right font-medium text-neutral-900 tabular-nums">
                       {s.placedPackage ? `₹${s.placedPackage} LPA` : "-"}
                     </td>
-                    <td className="py-2 px-3 text-right">
+                    <td className="py-2.5 px-3 text-right">
                       <Badge variant="success">First Class Distinction</Badge>
                     </td>
                   </tr>

@@ -65,19 +65,19 @@ export default function NoticesPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in text-slate-800">
+    <div className="space-y-5 animate-fade-in text-neutral-800">
       <Breadcrumbs items={[{ label: "Operations" }, { label: "Official Circulars & Notices", href: "/notices" }]} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="page-title text-neutral-900">
               Official Notice Board
             </h1>
             <Badge variant="brand">Registrar &amp; Dean Academic</Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-1">
             Department circulars, examination schedules, placement bulletins, and institutional directives
           </p>
         </div>
@@ -99,10 +99,10 @@ export default function NoticesPage() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${
                 selectedCategory === cat
-                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
               }`}
             >
               {cat}
@@ -111,13 +111,13 @@ export default function NoticesPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search circulars..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-slate-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400 transition-colors"
           />
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function NoticesPage() {
         {filteredNotices.map((notice) => (
           <div
             key={notice.id}
-            className="p-4 rounded-lg bg-white border border-slate-200 hover:border-slate-300 transition"
+            className="p-4 rounded-[10px] bg-surface border border-neutral-200 hover:border-neutral-300 transition-colors"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -143,38 +143,37 @@ export default function NoticesPage() {
                 >
                   {notice.priority}
                 </Badge>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                  {notice.category}
-                </span>
-                <span className="text-[11px] text-slate-500">
+                <Badge variant="neutral">{notice.category}</Badge>
+                <span className="text-xs text-neutral-500">
                   Target: {notice.targetAudience}
                 </span>
               </div>
 
-              <span className="text-xs text-slate-500 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-xs text-neutral-500 tabular-nums flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-neutral-400" />
                 Published {notice.publishedDate}
               </span>
             </div>
 
-            <h3 className="text-sm font-bold text-slate-900 mt-2">{notice.title}</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">{notice.description}</p>
+            <h3 className="card-title text-neutral-900 mt-2">{notice.title}</h3>
+            <p className="text-xs text-neutral-600 mt-1 leading-relaxed">{notice.description}</p>
 
-            <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">
-                Issued by: <strong className="text-slate-700 font-medium">{notice.publishedBy}</strong>
+            <div className="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between text-xs">
+              <span className="text-neutral-500">
+                Issued by: <strong className="text-neutral-800 font-medium">{notice.publishedBy}</strong>
               </span>
 
               {notice.attachmentName ? (
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => showToast("Downloading Attachment", notice.attachmentName || "")}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition"
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{notice.attachmentName}</span>
-                </button>
+                  {notice.attachmentName}
+                </Button>
               ) : (
-                <span className="text-[11px] text-slate-400">Official Circular</span>
+                <span className="text-[11px] text-neutral-400">Official Circular</span>
               )}
             </div>
           </div>
@@ -199,24 +198,24 @@ export default function NoticesPage() {
         >
           <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Circular Headline</label>
+              <label className="block text-neutral-700 font-medium mb-1">Circular Headline</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Schedule for Mid-Term Continuous Internal Evaluation"
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Category</label>
+                <label className="block text-neutral-700 font-medium mb-1">Category</label>
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
                 >
                   <option value="Academic">Academic</option>
                   <option value="Examination">Examination</option>
@@ -227,11 +226,11 @@ export default function NoticesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Priority</label>
+                <label className="block text-neutral-700 font-medium mb-1">Priority</label>
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
                 >
                   <option value="Normal">Normal</option>
                   <option value="High">High</option>
@@ -240,11 +239,11 @@ export default function NoticesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Target Audience</label>
+                <label className="block text-neutral-700 font-medium mb-1">Target Audience</label>
                 <select
                   value={formData.targetAudience}
                   onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value as any })}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
                 >
                   <option value="All">All Department</option>
                   <option value="Faculty">Faculty Only</option>
@@ -254,18 +253,18 @@ export default function NoticesPage() {
             </div>
 
             <div>
-              <label className="block text-slate-700 font-medium mb-1">Circular Content</label>
+              <label className="block text-neutral-700 font-medium mb-1">Circular Content</label>
               <textarea
                 rows={4}
                 required
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Enter official circular details, instructions, and dates..."
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs outline-none focus:border-slate-500"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 leading-relaxed placeholder:text-neutral-400"
               />
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
               <Button
                 variant="secondary"
                 size="sm"

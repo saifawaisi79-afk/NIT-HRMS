@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { X, Search, Loader2, UserPlus, Check, Users } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
 import { useDepartment } from "@/context/DepartmentContext";
 import { getInitials, getRoleBadgeClass } from "@/lib/messaging-permissions";
 
@@ -115,24 +116,25 @@ export default function NewConversationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-[2px]"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-surface rounded-[12px] shadow-modal w-full max-w-md mx-4 overflow-hidden animate-fade-in border border-neutral-200">
+      <div className="bg-surface rounded-[14px] shadow-modal w-full max-w-md mx-4 overflow-hidden animate-fade-in border border-neutral-200">
         {/* Header */}
         <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[8px] bg-brand-600 flex items-center justify-center">
-              <UserPlus className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-[6px] bg-brand-50 border border-brand-200 flex items-center justify-center">
+              <UserPlus className="w-4 h-4 text-brand-700" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-800 text-sm">New Conversation</h2>
-              <p className="text-[11px] text-slate-400">Select an authorized contact</p>
+              <h2 className="font-semibold text-neutral-900 text-sm">New Conversation</h2>
+              <p className="text-[11px] text-neutral-500">Select an authorized contact</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+            aria-label="Close modal"
+            className="p-1.5 text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 rounded-[6px] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -141,14 +143,14 @@ export default function NewConversationModal({
         {/* Search */}
         <div className="px-4 pt-4 pb-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
             <input
               autoFocus
               type="text"
               placeholder="Search by name, email, ID, or role..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-300"
+              className="w-full pl-9 pr-3 py-2 text-sm text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
             />
           </div>
         </div>
@@ -156,15 +158,15 @@ export default function NewConversationModal({
         {/* Results */}
         <div className="overflow-y-auto max-h-72 px-2 pb-2">
           {searching && results.length === 0 ? (
-            <div className="flex items-center justify-center py-8 text-slate-400 gap-2">
+            <div className="flex items-center justify-center py-8 text-neutral-400 gap-2">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span className="text-sm">Searching...</span>
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-8">
-              <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm text-slate-400">No users found</p>
-              <p className="text-xs text-slate-300 mt-1">
+              <Users className="w-7 h-7 text-neutral-300 mx-auto mb-2" />
+              <p className="text-sm text-neutral-500">No users found</p>
+              <p className="text-xs text-neutral-400 mt-1">
                 Only authorized contacts are shown
               </p>
             </div>
@@ -175,37 +177,33 @@ export default function NewConversationModal({
                 <button
                   key={contact.userId}
                   onClick={() => handleSelect(contact)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors mb-0.5 ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left transition-colors mb-0.5 border ${
                     isSelected
-                      ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                      : "hover:bg-slate-50"
+                      ? "bg-brand-50 border-brand-200"
+                      : "border-transparent hover:bg-neutral-50"
                   }`}
                 >
-                  {contact.avatarUrl ? (
-                    <img
-                      src={contact.avatarUrl}
-                      alt={contact.displayName}
-                      className="w-9 h-9 rounded-xl object-cover shrink-0"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-xl bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600 shrink-0">
-                      {getInitials(contact.displayName)}
-                    </div>
-                  )}
+                  <Avatar
+                    src={contact.avatarUrl}
+                    name={contact.displayName}
+                    size="md"
+                    shape="control"
+                    tone="brand"
+                  />
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-semibold truncate ${isSelected ? "text-white" : "text-slate-800"}`}>
+                    <p className={`text-sm font-medium truncate ${isSelected ? "text-brand-800" : "text-neutral-900"}`}>
                       {contact.displayName}
                     </p>
-                    <p className={`text-[11px] truncate ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                    <p className={`text-[11px] truncate ${isSelected ? "text-brand-700/80" : "text-neutral-500"}`}>
                       {contact.designation}
                     </p>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium shrink-0 ${
-                    isSelected ? "bg-white/20 text-white border-white/30" : getRoleBadgeClass(contact.role)
+                  <span className={`text-[11px] px-2 py-0.5 rounded-[6px] border font-medium shrink-0 ${
+                    getRoleBadgeClass(contact.role)
                   }`}>
                     {contact.role}
                   </span>
-                  {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-brand-600 shrink-0" />}
                 </button>
               );
             })
@@ -214,27 +212,27 @@ export default function NewConversationModal({
 
         {/* Error */}
         {error && (
-          <div className="mx-4 mb-2 text-xs text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">
+          <div className="mx-4 mb-2 text-xs text-danger bg-danger-bg border border-danger-border px-3 py-2 rounded-[6px]">
             {error}
           </div>
         )}
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between">
-          <p className="text-[11px] text-slate-400">
+        <div className="px-4 py-3 border-t border-neutral-200 bg-surface-subtle flex items-center justify-between">
+          <p className="text-[11px] text-neutral-500">
             {selected ? `Selected: ${selected.displayName}` : "Showing authorized contacts only"}
           </p>
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-200/60 rounded-[6px] transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleStart}
               disabled={!selected || creating}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-600 text-white rounded-xl hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-brand-600 text-white rounded-[6px] hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               Start Chat

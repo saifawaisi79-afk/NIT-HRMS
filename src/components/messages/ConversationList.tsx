@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Search, Plus, MessageSquare, Users, Megaphone, Filter, Check } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
 import { useDepartment } from "@/context/DepartmentContext";
 import { formatMessageTime, getInitials, getRoleBadgeClass } from "@/lib/messaging-permissions";
 
@@ -133,14 +134,14 @@ export default function ConversationList({
   }
 
   return (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200">
+    <div className="flex flex-col h-full bg-surface border-r border-neutral-200">
       {/* Header */}
-      <div className="p-4 border-b border-slate-100">
+      <div className="p-4 border-b border-neutral-100">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-bold text-slate-800 text-sm">Messages</h2>
+          <h2 className="font-semibold text-neutral-900 text-sm tracking-[-0.01em]">Messages</h2>
           <button
             onClick={onNewConversation}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-semibold hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-brand-600 text-white rounded-[6px] text-xs font-medium hover:bg-brand-700 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
             title="New Conversation"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -150,13 +151,13 @@ export default function ConversationList({
 
         {/* Search */}
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
           <input
             type="text"
             placeholder="Search conversations..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-300 placeholder-slate-400"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-surface-subtle border border-neutral-200 rounded-[6px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 placeholder:text-neutral-400 transition-colors duration-150"
           />
         </div>
 
@@ -166,10 +167,10 @@ export default function ConversationList({
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`flex-1 py-1 text-[10px] font-semibold rounded-lg capitalize transition-colors ${
+              className={`flex-1 py-1 text-[11px] font-medium rounded-[6px] capitalize transition-colors duration-150 border ${
                 filter === f
-                  ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                  : "text-slate-500 hover:bg-slate-100"
+                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  : "border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700"
               }`}
             >
               {f}
@@ -183,31 +184,31 @@ export default function ConversationList({
         {loading ? (
           <div className="p-4 space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center gap-3 animate-pulse">
-                <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0" />
+              <div key={i} className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-[6px] skeleton-shimmer shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3 bg-slate-200 rounded w-3/4" />
-                  <div className="h-2.5 bg-slate-100 rounded w-1/2" />
+                  <div className="h-3 skeleton-shimmer rounded-[6px] w-3/4" />
+                  <div className="h-2.5 skeleton-shimmer rounded-[6px] w-1/2" />
                 </div>
               </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-12 px-4 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
-              <MessageSquare className="w-7 h-7 text-slate-400" />
+            <div className="w-12 h-12 rounded-[10px] bg-neutral-100 border border-neutral-200 flex items-center justify-center mb-3">
+              <MessageSquare className="w-5 h-5 text-neutral-400" />
             </div>
-            <p className="text-sm font-semibold text-slate-700 mb-1">
+            <p className="text-sm font-semibold text-neutral-800 mb-1">
               {search ? "No results found" : "No conversations yet"}
             </p>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-neutral-500 leading-relaxed">
               {search
                 ? "Try a different search term."
                 : "Click \"New\" to start a conversation with an authorized user."}
             </p>
           </div>
         ) : (
-          <div className="py-1">
+          <div className="py-1 divide-y divide-neutral-100">
             {filtered.map((conv) => {
               const { url, name } = getConvAvatar(conv);
               const convRole = getConvRole(conv);
@@ -219,39 +220,37 @@ export default function ConversationList({
                 <button
                   key={conv.id}
                   onClick={() => onSelect(conv.id)}
-                  className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors group ${
+                  className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors duration-150 group border-l-2 ${
                     isSelected
-                      ? "bg-brand-50 text-brand-700 font-medium border border-brand-200"
-                      : "hover:bg-slate-50"
+                      ? "bg-brand-50/70 border-l-brand-600 text-neutral-900"
+                      : "border-l-transparent hover:bg-neutral-50"
                   }`}
                 >
                   {/* Avatar */}
                   <div className="relative shrink-0">
-                    {url ? (
-                      <img
-                        src={url}
-                        alt={name}
-                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-white"
-                      />
-                    ) : (
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold ring-2 ring-white ${
+                    {conv.isAnnouncement || isGroup ? (
+                      <div className={`w-10 h-10 rounded-[6px] flex items-center justify-center border ${
                         conv.isAnnouncement
-                          ? "bg-amber-100 text-amber-700"
-                          : isGroup
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-emerald-100 text-emerald-700"
+                          ? "bg-warning-bg text-warning border-warning-border"
+                          : "bg-brand-50 text-brand-700 border-brand-200"
                       }`}>
                         {conv.isAnnouncement ? (
-                          <Megaphone className="w-5 h-5" />
-                        ) : isGroup ? (
-                          <Users className="w-4 h-4" />
+                          <Megaphone className="w-4 h-4" />
                         ) : (
-                          getInitials(name)
+                          <Users className="w-4 h-4" />
                         )}
                       </div>
+                    ) : (
+                      <Avatar
+                        src={url}
+                        name={name}
+                        size="md"
+                        shape="control"
+                        tone="brand"
+                      />
                     )}
                     {conv.unreadCount > 0 && !isSelected && (
-                      <span className="absolute -top-1 -right-1 w-4.5 h-4.5 min-w-[18px] flex items-center justify-center bg-brand-600 text-white text-[9px] font-bold rounded-full px-1">
+                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center bg-brand-600 text-white text-[10px] font-semibold tabular-nums rounded-full px-1">
                         {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
                       </span>
                     )}
@@ -260,17 +259,17 @@ export default function ConversationList({
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <p className={`text-xs font-semibold truncate ${isSelected ? "text-white" : "text-slate-800"}`}>
+                      <p className={`text-xs font-semibold truncate ${isSelected ? "text-brand-800" : "text-neutral-900"}`}>
                         {getConvName(conv)}
                       </p>
-                      <span className={`text-[10px] shrink-0 ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                      <span className={`text-[11px] tabular-nums shrink-0 ${isSelected ? "text-brand-700" : "text-neutral-400"}`}>
                         {conv.lastMessageAt ? formatMessageTime(conv.lastMessageAt) : ""}
                       </span>
                     </div>
 
                     {/* Role / Member count */}
                     {(convRole || isGroup) && (
-                      <p className={`text-[10px] mb-0.5 truncate ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                      <p className={`text-[11px] mb-0.5 truncate ${isSelected ? "text-brand-700/80" : "text-neutral-500"}`}>
                         {isGroup ? `${memberCount} members` : convRole}
                       </p>
                     )}
@@ -278,12 +277,12 @@ export default function ConversationList({
                     {/* Last message preview */}
                     <p className={`text-[11px] truncate leading-relaxed ${
                       isSelected
-                        ? conv.unreadCount > 0 ? "text-white font-medium" : "text-slate-300"
-                        : conv.unreadCount > 0 ? "text-slate-700 font-medium" : "text-slate-400"
+                        ? "text-neutral-700"
+                        : conv.unreadCount > 0 ? "text-neutral-800 font-medium" : "text-neutral-500"
                     }`}>
                       {conv.lastMessage
                         ? conv.lastMessage.messageType === "system"
-                          ? `📢 ${conv.lastMessage.content}`
+                          ? conv.lastMessage.content
                           : conv.lastMessagePreview || "No messages yet"
                         : "No messages yet"}
                     </p>
