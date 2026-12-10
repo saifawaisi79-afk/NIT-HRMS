@@ -27,21 +27,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    // 8px radius for controls, 150ms ease transition, visible 2px brand focus ring
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-[8px]";
+      "inline-flex items-center justify-center font-medium transition-colors duration-150 ease-out select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:pointer-events-none rounded-[6px]";
 
     const variantStyles = {
       primary:
-        "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 border border-brand-700 shadow-none",
+        "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 border border-brand-700",
       secondary:
-        "bg-surface text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 shadow-none",
+        "bg-surface text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200",
       outline:
-        "bg-surface text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 active:bg-neutral-100 border border-neutral-300 shadow-none",
+        "bg-surface text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 active:bg-neutral-100 border border-neutral-300",
       ghost:
-        "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 border border-transparent shadow-none",
+        "bg-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 border border-transparent",
       danger:
-        "bg-danger text-white hover:bg-[#991B1B] active:bg-[#7F1D1D] border border-danger shadow-none",
+        "bg-danger-solid text-white hover:bg-danger border border-danger",
     };
 
     const sizeStyles = {
@@ -63,14 +62,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ) : leftIcon ? (
           <span className="shrink-0">{leftIcon}</span>
         ) : Icon && iconPosition === "left" ? (
-          <Icon className="w-4 h-4 shrink-0" />
+          <Icon className="w-3.5 h-3.5 shrink-0" />
         ) : null}
         {children}
-        {!loading && (rightIcon ? (
-          <span className="shrink-0">{rightIcon}</span>
-        ) : Icon && iconPosition === "right" ? (
-          <Icon className="w-4 h-4 shrink-0" />
-        ) : null)}
+        {!loading &&
+          (rightIcon ? (
+            <span className="shrink-0">{rightIcon}</span>
+          ) : Icon && iconPosition === "right" ? (
+            <Icon className="w-3.5 h-3.5 shrink-0" />
+          ) : null)}
       </button>
     );
   }

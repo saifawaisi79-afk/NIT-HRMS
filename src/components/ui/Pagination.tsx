@@ -23,7 +23,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-2 border-t border-neutral-200 text-xs text-neutral-500">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3.5 py-2.5 border-t border-neutral-200 text-xs text-neutral-500 bg-surface-subtle">
       <div className="flex items-center gap-2">
         <span className="tabular-nums">
           Showing <span className="font-medium text-neutral-800">{startItem}</span>–
@@ -36,7 +36,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="h-7 px-2 text-xs border border-neutral-200 rounded-[8px] bg-surface text-neutral-700 focus:outline-none focus:ring-1 focus:ring-brand-600"
+              className="h-7 px-2 text-xs border border-neutral-300 rounded-[6px] bg-surface text-neutral-800 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             >
               {[10, 20, 50, 100].map((size) => (
                 <option key={size} value={size}>

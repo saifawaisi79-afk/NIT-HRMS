@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
+import { Avatar } from "@/components/ui/Avatar";
 
 export default function GlobalSearchModal() {
   const router = useRouter();
@@ -66,7 +67,7 @@ export default function GlobalSearchModal() {
         className="fixed inset-0"
         onClick={() => setIsSearchOpen(false)}
       />
-      <div className="relative w-full max-w-2xl bg-surface rounded-[12px] shadow-modal border border-neutral-200 overflow-hidden z-10">
+      <div className="relative w-full max-w-2xl bg-surface rounded-[14px] shadow-modal border border-neutral-200 overflow-hidden z-10">
         {/* Search Input */}
         <div className="flex items-center px-4 py-3 border-b border-neutral-200 bg-surface">
           <Search strokeWidth={1.5} className="w-5 h-5 text-brand-600 mr-3 shrink-0" />
@@ -95,7 +96,7 @@ export default function GlobalSearchModal() {
         <div className="max-h-[60vh] overflow-y-auto p-3 divide-y divide-neutral-200/80">
           {!query.trim() ? (
             <div className="p-8 text-center">
-              <div className="w-10 h-10 mx-auto rounded-[8px] bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 mb-3">
+              <div className="w-10 h-10 mx-auto rounded-[6px] bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 mb-3">
                 <Search strokeWidth={1.5} className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-neutral-900">Institutional Quick Search</p>
@@ -121,10 +122,10 @@ export default function GlobalSearchModal() {
                       <button
                         key={f.id}
                         onClick={() => navigateTo(`/faculty`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={f.avatar} alt={f.name} className="w-8 h-8 rounded-[6px] object-cover ring-1 ring-neutral-200" />
+                          <Avatar src={f.avatar} name={f.name} size="md" shape="control" />
                           <div>
                             <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{f.name}</p>
                             <p className="text-[11px] text-neutral-500">{f.designation} • {f.specialization}</p>
@@ -148,10 +149,10 @@ export default function GlobalSearchModal() {
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/students`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={s.avatar} alt={s.name} className="w-8 h-8 rounded-[6px] object-cover ring-1 ring-neutral-200" />
+                          <Avatar src={s.avatar} name={s.name} size="md" shape="control" />
                           <div>
                             <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{s.name}</p>
                             <p className="text-[11px] text-neutral-500">
@@ -177,7 +178,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/subjects`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div>
                           <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">
@@ -203,7 +204,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={n.id}
                         onClick={() => navigateTo(`/notices`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[8px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
                       >
                         <div>
                           <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{n.title}</p>

@@ -18,33 +18,40 @@ export default function ToastContainer() {
     >
       {toasts.map((toast) => {
         const icons = {
-          success: <CheckCircle2 strokeWidth={1.5} className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />,
-          warning: <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />,
-          info: <Info strokeWidth={1.5} className="w-4 h-4 text-[#0369A1] shrink-0 mt-0.5" />,
-          error: <XCircle strokeWidth={1.5} className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5" />,
+          success: <CheckCircle2 strokeWidth={1.5} className="w-4 h-4 text-success shrink-0 mt-0.5" />,
+          warning: <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-warning shrink-0 mt-0.5" />,
+          info: <Info strokeWidth={1.5} className="w-4 h-4 text-info shrink-0 mt-0.5" />,
+          error: <XCircle strokeWidth={1.5} className="w-4 h-4 text-danger shrink-0 mt-0.5" />,
         };
 
         const borders = {
-          success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
-          warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
-          info: "border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1]",
-          error: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+          success: "border-success-border bg-surface text-neutral-900",
+          warning: "border-warning-border bg-surface text-neutral-900",
+          info: "border-info-border bg-surface text-neutral-900",
+          error: "border-danger-border bg-surface text-neutral-900",
+        };
+
+        const accentBars = {
+          success: "border-l-[3px] border-l-success-solid",
+          warning: "border-l-[3px] border-l-warning-solid",
+          info: "border-l-[3px] border-l-info-solid",
+          error: "border-l-[3px] border-l-danger-solid",
         };
 
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-2.5 p-3 rounded-[8px] border shadow-popover transition-all duration-150 animate-fade-in ${borders[toast.type]}`}
+            className={`pointer-events-auto flex items-start gap-2.5 p-3 rounded-[10px] border shadow-popover transition-all duration-150 ease-out animate-fade-in ${borders[toast.type]} ${accentBars[toast.type]}`}
           >
             {icons[toast.type]}
             <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-1">
-                <p className="text-xs font-semibold">{toast.title}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold text-neutral-900">{toast.title}</p>
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="text-neutral-400 hover:text-neutral-700 p-0.5 rounded transition-colors focus:outline-none"
+                  className="text-neutral-400 hover:text-neutral-700 p-0.5 rounded-[6px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   aria-label="Dismiss toast"
                 >
                   <X className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -58,7 +65,7 @@ export default function ToastContainer() {
                     toast.undo?.onUndo();
                     dismissToast(toast.id);
                   }}
-                  className="mt-1.5 text-xs font-semibold underline text-neutral-900 hover:text-brand-700 focus:outline-none transition-colors"
+                  className="mt-1.5 text-xs font-semibold underline text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded transition-colors"
                 >
                   {toast.undo.label || "Undo"}
                 </button>

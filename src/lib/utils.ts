@@ -14,23 +14,42 @@ export function formatCurrency(amount: number) {
 }
 
 export function getAttendanceColor(rate: number) {
-  if (rate >= 90) return { bg: "bg-emerald-50 text-emerald-700 border-emerald-200", badge: "text-emerald-700 font-semibold", dot: "bg-emerald-500", label: "Excellent" };
-  if (rate >= 75) return { bg: "bg-sky-50 text-sky-700 border-sky-200", badge: "text-sky-700 font-semibold", dot: "bg-sky-500", label: "Good" };
-  return { bg: "bg-rose-50 text-rose-700 border-rose-200", badge: "text-rose-700 font-semibold", dot: "bg-rose-500", label: "Warning (<75%)" };
+  if (rate >= 85) {
+    return {
+      bg: "bg-success-bg text-success border-success-border",
+      badge: "text-success font-semibold",
+      dot: "bg-success-solid",
+      label: "Healthy",
+    };
+  }
+  if (rate >= 75) {
+    return {
+      bg: "bg-warning-bg text-warning border-warning-border",
+      badge: "text-warning font-semibold",
+      dot: "bg-warning-solid",
+      label: "Watch",
+    };
+  }
+  return {
+    bg: "bg-danger-bg text-danger border-danger-border",
+    badge: "text-danger font-semibold",
+    dot: "bg-danger-solid",
+    label: "Shortage (<75%)",
+  };
 }
 
 export function getGradeBadge(grade: string) {
   switch (grade) {
     case "O":
     case "A+":
-      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      return "bg-success-bg text-success border-success-border";
     case "A":
     case "B+":
-      return "bg-indigo-50 text-indigo-700 border-indigo-200";
+      return "bg-brand-50 text-brand-700 border-brand-200";
     case "B":
     case "C":
-      return "bg-amber-50 text-amber-700 border-amber-200";
+      return "bg-warning-bg text-warning border-warning-border";
     default:
-      return "bg-rose-50 text-rose-700 border-rose-200";
+      return "bg-danger-bg text-danger border-danger-border";
   }
 }

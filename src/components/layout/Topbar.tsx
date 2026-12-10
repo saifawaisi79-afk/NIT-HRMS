@@ -612,15 +612,15 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
           <div className="flex items-center gap-2.5 shrink-0 relative">
             <button
               onClick={() => setShowLogoMenu(!showLogoMenu)}
-              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[8px] p-0.5"
+              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[6px] p-0.5"
               title="CSE Nexus — NIT"
             >
-              <div className="w-7 h-7 rounded-[8px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
+              <div className="w-7 h-7 rounded-[6px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
                 NIT
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold text-neutral-900 tracking-tight font-sans">CSE Nexus</span>
-                <span className="text-[11px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[8px] bg-brand-50 border border-brand-200 hidden sm:inline">
+                <span className="text-[11px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[6px] bg-brand-50 border border-brand-200 hidden sm:inline">
                   {portal}
                 </span>
               </div>
@@ -629,14 +629,14 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {showLogoMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowLogoMenu(false)} />
-                <div className="absolute left-0 top-full mt-1.5 w-56 bg-surface rounded-[8px] shadow-popover border border-neutral-200 py-1.5 z-50 text-xs animate-fade-in">
+                <div className="absolute left-0 top-full mt-1.5 w-56 bg-surface rounded-[10px] shadow-popover border border-neutral-200 py-1.5 z-50 text-xs animate-fade-in">
                   <div className="px-3 py-1.5 border-b border-neutral-200 mb-1">
                     <p className="font-semibold text-neutral-900">Navodaya Institute of Technology</p>
                     <p className="text-[11px] text-neutral-500">Dept. of Computer Science &amp; Engg.</p>
                   </div>
                   <button
                     onClick={() => { exitPortal(); setShowLogoMenu(false); }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 transition font-medium"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 transition font-medium"
                   >
                     <Home strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
                     <span>Select Workspace</span>
@@ -644,7 +644,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   <Link
                     href="/login"
                     onClick={() => setShowLogoMenu(false)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-danger hover:bg-[#FEF2F2] transition font-medium"
+                    className="flex items-center gap-2 px-3 py-1.5 text-danger hover:bg-danger-bg transition font-medium"
                   >
                     <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
                     <span>Sign Out</span>
@@ -669,7 +669,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   <button
                     type="button"
                     onClick={() => setActiveDropdown(isOpen ? null : group.key)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer select-none ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                       isActive
                         ? "bg-brand-50 text-brand-700 font-semibold"
                         : isOpen
@@ -690,7 +690,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                       onMouseEnter={() => handleNavMouseEnter(group.key)}
                       onMouseLeave={handleNavMouseLeave}
                     >
-                      <div className="bg-surface rounded-[8px] shadow-popover border border-neutral-200 py-1 px-1">
+                      <div className="bg-surface rounded-[10px] shadow-popover border border-neutral-200 py-1 px-1">
                         {group.items.map((item) => {
                           const Icon = item.icon;
                           const active = isPathActive(item.href);
@@ -699,7 +699,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                               key={item.label}
                               href={item.href}
                               onClick={() => setActiveDropdown(null)}
-                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] text-xs transition-colors ${
+                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors ${
                                 active
                                   ? "bg-brand-50 text-brand-700 font-semibold"
                                   : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 font-normal"
@@ -731,12 +731,13 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 px-2.5 py-1 rounded-[8px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal"
+              className="flex items-center gap-2 px-2.5 h-8 rounded-[6px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Global Search (Cmd+K)"
+              aria-label="Global Search"
             >
               <Search strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
               <span className="hidden sm:inline">Search...</span>
-              <kbd className="px-1 py-0.2 rounded text-[10px] bg-surface border border-neutral-200 text-neutral-400 font-mono hidden sm:inline">
+              <kbd className="px-1 py-0.5 rounded-[4px] text-[10px] bg-surface border border-neutral-200 text-neutral-400 font-mono hidden sm:inline leading-none">
                 ⌘K
               </kbd>
             </button>
@@ -744,8 +745,9 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Messages */}
             <Link
               href="/messages"
-              className="relative w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition"
+              className="relative w-8 h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Direct Messages"
+              aria-label="Direct Messages"
             >
               <MessageSquare strokeWidth={1.5} className="w-3.5 h-3.5" />
               {unreadMsgCount > 0 && (
@@ -762,12 +764,13 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowNotifications(!showNotifications);
                   setShowProfileMenu(false);
                 }}
-                className="relative w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition"
+                className="relative w-8 h-8 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 title="Notifications"
+                aria-label="Notifications"
               >
                 <Bell strokeWidth={1.5} className="w-3.5 h-3.5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-danger text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-danger-solid text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
                     {unreadCount}
                   </span>
                 )}
@@ -776,7 +779,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               {showNotifications && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
-                  <div className="absolute right-0 mt-1.5 w-72 p-2 bg-surface rounded-[8px] shadow-popover border border-neutral-200 z-50 animate-fade-in text-xs">
+                  <div className="absolute right-0 mt-1.5 w-72 p-2 bg-surface rounded-[10px] shadow-popover border border-neutral-200 z-50 animate-fade-in text-xs">
                     <div className="flex items-center justify-between pb-1.5 border-b border-neutral-200 mb-1.5 px-1">
                       <span className="font-semibold text-neutral-800">Notifications</span>
                       <button
@@ -789,7 +792,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                     </div>
                     <div className="space-y-1 max-h-60 overflow-y-auto">
                       {notifications.map((n) => (
-                        <div key={n.id} className="p-2 rounded-[8px] bg-neutral-50 border border-neutral-200">
+                        <div key={n.id} className="p-2 rounded-[6px] bg-surface-subtle border border-neutral-200">
                           <p className="font-medium text-neutral-800 text-xs">{n.title}</p>
                           <p className="text-[11px] text-neutral-500 mt-0.5">{n.message}</p>
                         </div>
@@ -812,10 +815,11 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   setShowProfileMenu(!showProfileMenu);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-1.5 h-8 px-2 rounded-[8px] border border-neutral-200 hover:bg-neutral-50 transition group"
+                className="flex items-center gap-1.5 h-8 px-2 rounded-[6px] border border-neutral-200 hover:bg-neutral-50 transition group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 title={profileLabel}
+                aria-label={profileLabel}
               >
-                <span className="w-5 h-5 rounded-[8px] bg-brand-50 text-brand-700 border border-brand-200 font-semibold text-[10px] flex items-center justify-center">
+                <span className="w-5 h-5 rounded-[6px] bg-brand-50 text-brand-700 border border-brand-200 font-semibold text-[10px] flex items-center justify-center">
                   {initials}
                 </span>
                 <span className="hidden xl:inline text-xs font-medium text-neutral-700 max-w-[90px] truncate">
@@ -830,7 +834,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   onMouseEnter={handleProfileMouseEnter}
                   onMouseLeave={handleProfileMouseLeave}
                 >
-                  <div className="p-1 bg-surface rounded-[8px] shadow-popover border border-neutral-200">
+                  <div className="p-1 bg-surface rounded-[10px] shadow-popover border border-neutral-200">
                     <div className="p-2.5 border-b border-neutral-200 mb-1">
                       <p className="font-semibold text-neutral-900 truncate">{currentUser.name}</p>
                       <p className="text-[11px] text-neutral-500 truncate">{currentUser.designation}</p>
@@ -844,7 +848,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                             key={item.label}
                             href={item.href}
                             onClick={() => setShowProfileMenu(false)}
-                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition"
+                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-neutral-100 font-normal transition"
                           >
                             <Icon strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
                             <span>{item.label}</span>
@@ -860,11 +864,11 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                           document.documentElement.classList.toggle("dark");
                           setIsDark(document.documentElement.classList.contains("dark"));
                         }}
-                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
+                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
                       >
                         <div className="flex items-center gap-2">
                           {isDark ? (
-                            <Sun strokeWidth={1.5} className="w-3.5 h-3.5 text-amber-500" />
+                            <Sun strokeWidth={1.5} className="w-3.5 h-3.5 text-warning" />
                           ) : (
                             <Moon strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
                           )}
@@ -877,7 +881,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                     <div className="pt-1 border-t border-neutral-200">
                       <button
                         onClick={() => { exitPortal(); setShowProfileMenu(false); }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-neutral-100 font-normal transition text-left"
                       >
                         <Home strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
                         <span>Switch Workspace</span>
@@ -885,7 +889,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                       <Link
                         href="/login"
                         onClick={() => setShowProfileMenu(false)}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] text-danger hover:bg-[#FEF2F2] font-medium transition"
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-danger hover:bg-danger-bg font-medium transition"
                       >
                         <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -899,8 +903,9 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Mobile Sidebar Trigger */}
             <button
               onClick={() => onOpenMobileMenu ? onOpenMobileMenu() : setShowMobileNav(!showMobileNav)}
-              className="lg:hidden w-8 h-8 rounded-[8px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-50 transition"
+              className="lg:hidden w-9 h-9 rounded-[6px] border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Toggle Menu"
+              aria-label="Toggle Menu"
             >
               <Menu strokeWidth={1.5} className="w-4 h-4" />
             </button>

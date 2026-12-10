@@ -110,7 +110,7 @@ export default function PortalSelector() {
       <header className="w-full border-b border-neutral-200 bg-surface">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-[8px] bg-brand-600 text-white flex items-center justify-center font-semibold text-sm tracking-wider">
+            <div className="w-8 h-8 rounded-[6px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs tracking-wider">
               NIT
             </div>
             <div>
@@ -178,12 +178,12 @@ export default function PortalSelector() {
                     handleSelect(portal.id, portal.name);
                   }
                 }}
-                className="group p-5 bg-surface border border-neutral-200 rounded-[12px] hover:border-brand-500 hover:shadow-popover transition-all duration-150 cursor-pointer flex flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="group p-5 bg-surface border border-neutral-200 rounded-[10px] hover:border-brand-600 hover:bg-surface-subtle transition-colors duration-150 cursor-pointer flex flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-[8px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:border-brand-200 transition-colors">
+                      <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:border-brand-200 transition-colors">
                         <Icon strokeWidth={1.5} className="w-4 h-4" />
                       </div>
                       <div>
@@ -215,7 +215,7 @@ export default function PortalSelector() {
         </div>
 
         {/* Developer / IT Portal Option */}
-        <div className="mt-4 p-3.5 bg-neutral-100/70 border border-neutral-200 rounded-[12px] flex items-center justify-between">
+        <div className="mt-4 p-3.5 bg-surface-subtle border border-neutral-200 rounded-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <Terminal strokeWidth={1.5} className="w-4 h-4 text-neutral-600 shrink-0" />
             <div>
@@ -247,7 +247,7 @@ export default function PortalSelector() {
           <div className="flex items-center gap-4 text-neutral-400">
             {systemStatus.map((s) => (
               <span key={s.label} className="flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-success-solid" />
                 <span className="text-neutral-600 font-mono text-[10px]">{s.label}</span>
               </span>
             ))}

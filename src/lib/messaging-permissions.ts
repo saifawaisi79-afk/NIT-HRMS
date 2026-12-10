@@ -105,13 +105,13 @@ export function getRoleLabel(role: string): string {
  */
 export function getRoleBadgeClass(role: string): string {
   const classes: Record<string, string> = {
-    Student: "bg-blue-50 text-blue-700 border-blue-200",
-    Faculty: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    HOD: "bg-purple-50 text-purple-700 border-purple-200",
-    Administration: "bg-amber-50 text-amber-700 border-amber-200",
-    IT: "bg-slate-50 text-slate-700 border-slate-200",
+    Student: "bg-info-bg text-info border-info-border",
+    Faculty: "bg-brand-50 text-brand-700 border-brand-200",
+    HOD: "bg-success-bg text-success border-success-border",
+    Administration: "bg-warning-bg text-warning border-warning-border",
+    IT: "bg-neutral-100 text-neutral-700 border-neutral-200",
   };
-  return classes[role] || "bg-slate-50 text-slate-700";
+  return classes[role] || "bg-neutral-100 text-neutral-700 border-neutral-200";
 }
 
 /**

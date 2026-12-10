@@ -13,27 +13,28 @@ export interface BreadcrumbsProps {
 
 export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-slate-500 mb-2">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-neutral-500 mb-1.5">
       <Link
         href="/"
-        className="flex items-center text-slate-400 hover:text-slate-700 transition"
+        className="flex items-center text-neutral-400 hover:text-neutral-800 transition-colors duration-150 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         title="Dashboard"
+        aria-label="Dashboard"
       >
-        <Home className="w-3 h-3" />
+        <Home className="w-3.5 h-3.5" strokeWidth={1.5} />
       </Link>
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (
           <React.Fragment key={index}>
-            <ChevronRight className="w-3 h-3 text-slate-300 shrink-0" />
+            <ChevronRight className="w-3 h-3 text-neutral-300 shrink-0" strokeWidth={1.5} />
             {isLast || !item.href ? (
-              <span className="font-medium text-slate-700 truncate max-w-[180px]">
+              <span className="font-medium text-neutral-700 truncate max-w-[220px]">
                 {item.label}
               </span>
             ) : (
               <Link
                 href={item.href}
-                className="hover:text-slate-700 transition truncate max-w-[150px]"
+                className="text-neutral-500 hover:text-neutral-800 transition-colors duration-150 truncate max-w-[180px] rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 {item.label}
               </Link>

@@ -29,7 +29,7 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
       {/* Skip to Content Accessible Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-brand-600 focus:text-white focus:rounded-[8px] focus:shadow-md text-xs font-semibold focus:outline-none"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-brand-600 focus:text-white focus:rounded-[6px] focus:shadow-popover text-xs font-semibold focus:outline-none"
       >
         Skip to main content
       </a>

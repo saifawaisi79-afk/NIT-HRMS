@@ -3426,7 +3426,7 @@ export const DEMO_EVENTS: EventItem[] = [
     registrations: 148,
     maxCapacity: 200,
     status: "Upcoming",
-    badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgeColor: "bg-brand-50 text-brand-700 border-brand-200",
   },
   {
     id: "evt-2",
@@ -3440,7 +3440,7 @@ export const DEMO_EVENTS: EventItem[] = [
     registrations: 60,
     maxCapacity: 60,
     status: "Upcoming",
-    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeColor: "bg-success-bg text-success border-success-border",
   },
   {
     id: "evt-3",
@@ -3454,7 +3454,7 @@ export const DEMO_EVENTS: EventItem[] = [
     registrations: 110,
     maxCapacity: 150,
     status: "Upcoming",
-    badgeColor: "bg-sky-50 text-sky-700 border-sky-200",
+    badgeColor: "bg-info-bg text-info border-info-border",
   },
 ];
 
