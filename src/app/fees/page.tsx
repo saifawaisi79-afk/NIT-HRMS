@@ -120,7 +120,7 @@ export default function FeesPage() {
         />
 
         {/* Student Fee Header */}
-        <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="page-title">
@@ -372,11 +372,10 @@ export default function FeesPage() {
                       key={method.id}
                       type="button"
                       onClick={() => setSelectedMethod(method.id as any)}
-                      className={`p-2.5 rounded-[6px] border text-left text-xs transition-colors flex items-center gap-2 ${
-                        isSel
-                          ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
-                          : "border-neutral-200 text-neutral-700 hover:bg-neutral-100/70"
-                      }`}
+                      className={`p-2.5 rounded-[6px] border text-left text-xs transition-colors flex items-center gap-2 ${isSel
+                        ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
+                        : "border-neutral-200 text-neutral-700 hover:bg-neutral-100/70"
+                        }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{method.label}</span>
@@ -494,7 +493,7 @@ export default function FeesPage() {
       />
 
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="page-title">
@@ -521,41 +520,41 @@ export default function FeesPage() {
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
           <span className="overline-label block">
             Total Receivable
           </span>
-          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
+          <p className="stat-value mt-1">
             ₹{totalReceivable.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">{fees.length} Enrolled Students</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
           <span className="overline-label block">
             Total Collected
           </span>
-          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
+          <p className="stat-value text-success mt-1">
             ₹{totalCollected.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">Reconciled via Bank Gateway</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
           <span className="overline-label block">
             Outstanding Dues
           </span>
-          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
+          <p className="stat-value text-danger mt-1">
             ₹{totalPending.toLocaleString("en-IN")}
           </p>
           <span className="text-[11px] text-danger font-medium block mt-1">Pending Clearance</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] min-w-0">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
           <span className="overline-label block">
             Clearance Rate
           </span>
-          <p className="text-[17px] sm:text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 mt-1">
+          <p className="stat-value mt-1">
             {clearanceRate}%
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Target &gt;80% Achieved</span>
@@ -581,11 +580,10 @@ export default function FeesPage() {
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors whitespace-nowrap ${
-                  statusFilter === st
-                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
-                    : "text-neutral-600 hover:text-neutral-900"
-                }`}
+                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors whitespace-nowrap ${statusFilter === st
+                  ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                  : "text-neutral-600 hover:text-neutral-900"
+                  }`}
               >
                 {st}
               </button>

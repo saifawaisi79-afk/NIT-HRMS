@@ -605,7 +605,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-surface border-b border-neutral-200 px-3 sm:px-4 lg:px-6 h-12 flex items-center transition-all duration-150">
+      <header className="sticky top-0 z-50 bg-surface border-b border-neutral-200 shadow-card px-3 sm:px-4 lg:px-6 h-12 flex items-center transition-all duration-150">
         <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
 
           {/* ── LEFT: Brand Logo & Wordmark ── */}
@@ -674,7 +674,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                         ? "bg-brand-50 text-brand-700 font-semibold"
                         : isOpen
                         ? "bg-neutral-100 text-neutral-900"
-                        : "text-neutral-600 hover:text-brand-700 hover:bg-brand-50/50"
+                        : "text-neutral-600 hover:text-brand-700 hover:bg-brand-50"
                     }`}
                   >
                     <span>{group.label}</span>
@@ -702,7 +702,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                               className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors ${
                                 active
                                   ? "bg-brand-50 text-brand-700 font-semibold"
-                                  : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 font-normal"
+                                  : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 font-normal"
                               }`}
                             >
                               <Icon
@@ -731,7 +731,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 px-2.5 h-10 lg:h-8 rounded-[6px] border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="flex items-center gap-2 px-2.5 h-10 lg:h-8 rounded-[6px] border border-neutral-200 bg-surface-subtle hover:bg-surface hover:border-neutral-300 shadow-card text-neutral-500 hover:text-neutral-900 transition text-xs font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Global Search (Cmd+K)"
               aria-label="Global Search"
             >

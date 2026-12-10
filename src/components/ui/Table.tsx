@@ -11,7 +11,7 @@ export const Table: React.FC<TableProps> = ({
   ...props
 }) => {
   return (
-    <div className="w-full overflow-x-auto border border-neutral-200 rounded-[10px] bg-surface">
+    <div className="w-full overflow-x-auto border border-neutral-200 rounded-[10px] bg-surface shadow-card">
       <table
         className={`w-full text-xs text-left border-collapse ${className}`}
         {...props}

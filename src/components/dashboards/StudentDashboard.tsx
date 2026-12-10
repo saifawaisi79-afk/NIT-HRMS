@@ -7,6 +7,9 @@ import {
   AlertTriangle,
   ChevronRight,
   Download,
+  Award,
+  BookOpen,
+  IndianRupee,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
@@ -60,7 +63,7 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Student Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <Avatar
             src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
@@ -120,42 +123,54 @@ export default function StudentDashboard() {
       </div>
 
       {/* 4 Information-Dense Academic Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Overall Attendance
-          </span>
-          <p className="stat-value mt-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Overall Attendance
+            </span>
+            <CalendarCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {studentInfo.overallAttendance}%
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">Eligible for CIE-1</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Cumulative CGPA
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Cumulative CGPA
+            </span>
+            <Award className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {studentInfo.cgpa}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Rank 4 in Section A</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Course Credits
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Course Credits
+            </span>
+            <BookOpen className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             24 Credits
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">6 Registered Courses</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Semester Fee Dues
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Semester Fee Dues
+            </span>
+            <IndianRupee className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {isFeeCleared ? "₹0" : `₹${studentFee.pendingAmount.toLocaleString("en-IN")}`}
           </p>
           <span className={`text-[11px] font-medium block mt-1 ${isFeeCleared ? "text-success" : isOverdue ? "text-danger" : "text-warning"}`}>
@@ -167,7 +182,7 @@ export default function StudentDashboard() {
       {/* Main Grid: Today's Classes & Subject Attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Today's Class Schedule */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -200,8 +215,8 @@ export default function StudentDashboard() {
                   key={cls.period}
                   className={`p-3 flex items-start justify-between gap-3 rounded-[6px] transition-colors duration-150 ${
                     cls.isCurrent
-                      ? "bg-brand-50/70 border border-brand-200/80"
-                      : "hover:bg-neutral-100/60"
+                      ? "bg-brand-50 border border-brand-200"
+                      : "hover:bg-neutral-100"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -236,7 +251,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* Right: Subject Attendance Breakdown */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -307,7 +322,7 @@ export default function StudentDashboard() {
       {/* Row 3: Pending Coursework & Circulars */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Pending Assignments */}
-        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -358,7 +373,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* Recent Official Circulars */}
-        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-6 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">

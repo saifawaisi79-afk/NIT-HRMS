@@ -148,6 +148,14 @@ table td {
   background-color: var(--surface);
   border: 1px solid var(--neutral-200);
   border-radius: var(--radius-container);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Architectural subtle dot backdrop for portal landing */
+.bg-dot-subtle {
+  background-image: radial-gradient(var(--neutral-300) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 .table-responsive {
@@ -163,6 +171,11 @@ table td {
 }
 
 /* Print Discipline (Payslips, Receipts, Reports, Timetables) */
+/* Subtle executive card depth across bordered 10px containers */
+:where(.bg-surface.border.rounded-\[10px\]) {
+  box-shadow: var(--shadow-card);
+}
+
 @media print {
   body {
     background: #ffffff !important;

@@ -11,6 +11,8 @@ import {
   GitBranch,
   Eye,
   Settings,
+  AlertTriangle,
+  Activity,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
@@ -59,7 +61,7 @@ export default function ITDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -92,7 +94,7 @@ export default function ITDashboard() {
       </div>
 
       {/* Service Health Strip */}
-      <div className="p-3.5 bg-surface border border-neutral-200 rounded-[10px] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-3.5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
             Cluster Health:
@@ -117,42 +119,54 @@ export default function ITDashboard() {
       </div>
 
       {/* 4 Core Infrastructure KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Monitored Services
-          </span>
-          <p className="stat-value mt-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Monitored Services
+            </span>
+            <Server className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {services.length} Services
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">{operationalCount} Online</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Open Incidents
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Open Incidents
+            </span>
+            <AlertTriangle className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {openIncidents.length}
           </p>
           <span className="text-[11px] text-warning font-medium block mt-1">1 High Severity</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Recent Deployments
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Recent Deployments
+            </span>
+            <GitBranch className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {recentDeployments.length}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">4 Succeeded, 1 Failed</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            System Audit Events
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              System Audit Events
+            </span>
+            <Activity className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {auditLogs.length} Events
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Immutable Trail Active</span>
@@ -162,7 +176,7 @@ export default function ITDashboard() {
       {/* Main Grid: Resource Utilization & Open Incidents */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Resource Monitor */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -202,7 +216,7 @@ export default function ITDashboard() {
         </div>
 
         {/* Right: Open Incidents */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -240,7 +254,7 @@ export default function ITDashboard() {
       </div>
 
       {/* Services & Deployments Table Tabs */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">

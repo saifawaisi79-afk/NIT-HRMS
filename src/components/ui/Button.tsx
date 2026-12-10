@@ -32,15 +32,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        "bg-brand-cta text-white hover:bg-brand-cta-hover active:bg-brand-cta-active border border-brand-cta-hover",
+        "bg-brand-cta text-white hover:bg-brand-cta-hover active:bg-brand-cta-active border border-brand-cta-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(15,118,110,0.18)]",
       secondary:
-        "bg-surface text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200",
+        "bg-surface text-neutral-800 hover:bg-neutral-50 active:bg-neutral-100 border border-neutral-200 hover:border-neutral-300 shadow-card",
       outline:
-        "bg-surface text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 active:bg-neutral-100 border border-neutral-300",
+        "bg-surface text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 active:bg-neutral-100 border border-neutral-300 shadow-card",
       ghost:
         "bg-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 border border-transparent",
       danger:
-        "bg-danger-solid text-white hover:bg-danger border border-danger",
+        "bg-danger-solid text-white hover:bg-danger border border-danger shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(185,28,28,0.18)]",
     };
 
     const sizeStyles = {

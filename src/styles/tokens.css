@@ -57,11 +57,11 @@
   /* ==========================================================================
      NEUTRAL SCALE (Cool, Warm-Free Grays — 10-Step Hierarchy)
      ========================================================================== */
-  --neutral-50: #F8F9FA;   /* Page Background */
-  --neutral-100: #F1F3F5;  /* Subtle row hover & sunken filter track */
-  --neutral-200: #E4E7EC;  /* Standard 1px hairline borders */
-  --neutral-300: #D0D5DD;  /* Form control borders & strong hairlines */
-  --neutral-400: #98A2B3;  /* Placeholders & muted icons */
+  --neutral-50: #F3F5F8;   /* Page Background (cooler studio canvas so crisp white cards pop) */
+  --neutral-100: #ECEFF4;  /* Subtle row hover & sunken filter track */
+  --neutral-200: #E2E6ED;  /* Standard 1px hairline borders */
+  --neutral-300: #CDD4DF;  /* Form control borders & strong hairlines */
+  --neutral-400: #94A0B2;  /* Placeholders & muted icons */
   --neutral-500: #5B6472;  /* Secondary text (passes WCAG AA 5.6:1 on white) */
   --neutral-600: #475467;  /* Body / subheadings */
   --neutral-700: #344054;  /* Strong labels & navigation links */
@@ -70,7 +70,7 @@
 
   --bg-page: var(--neutral-50);
   --surface: #FFFFFF;
-  --surface-subtle: #FCFCFD;
+  --surface-subtle: #F9FAFC;
 
   /* ==========================================================================
      SEMANTIC COLORS (Desaturated, Accessible WCAG AA >= 4.5:1)
@@ -103,11 +103,11 @@
   --radius-modal: 14px;     /* Modals, dialogs, drawers */
 
   /* ==========================================================================
-     ELEVATION & SHADOWS (Hairline Borders Default; Shadow Only on Float)
+     ELEVATION & SHADOWS (Hairline Borders + Subtle Card Micro-Elevation)
      ========================================================================== */
-  --shadow-card: none;
-  --shadow-popover: 0 4px 12px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -1px rgba(16, 24, 40, 0.04);
-  --shadow-modal: 0 18px 36px -8px rgba(16, 24, 40, 0.14), 0 4px 8px -2px rgba(16, 24, 40, 0.05);
+  --shadow-card: 0 1px 2px 0 rgba(16, 24, 40, 0.04), 0 1px 3px 0 rgba(16, 24, 40, 0.03);
+  --shadow-popover: 0 6px 16px -4px rgba(16, 24, 40, 0.1), 0 2px 6px -1px rgba(16, 24, 40, 0.04);
+  --shadow-modal: 0 20px 44px -10px rgba(16, 24, 40, 0.16), 0 4px 10px -2px rgba(16, 24, 40, 0.05);
 
   /* ==========================================================================
      SKELETON SHIMMER
@@ -130,8 +130,8 @@
 
 /* Layered Dark Mode — Deep Charcoal Grays (never pure black) with AA contrast */
 .dark {
-  --neutral-50: #0B0F17;   /* Dark Canvas Background */
-  --neutral-100: #1A2333;  /* Dark Hover / Sunken Track */
+  --neutral-50: #090D14;   /* Dark Canvas Background */
+  --neutral-100: #172030;  /* Dark Hover / Sunken Track */
   --neutral-200: #222D3D;  /* Dark 1px Hairline Border */
   --neutral-300: #334155;  /* Dark Input Border */
   --neutral-400: #64748B;  /* Muted placeholder */
@@ -142,8 +142,9 @@
   --neutral-900: #F8FAFC;  /* Primary text */
 
   --bg-page: var(--neutral-50);
-  --surface: #111827;
-  --surface-subtle: #151E2E;
+  --surface: #101622;
+  --surface-subtle: #141C2B;
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
 
   --brand-50: rgba(20, 184, 166, 0.14);
   --brand-100: rgba(20, 184, 166, 0.22);

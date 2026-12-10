@@ -9,6 +9,9 @@ import {
   ChevronRight,
   BarChart3,
   AlertTriangle,
+  Users,
+  UserCheck,
+  ClipboardList,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
@@ -38,7 +41,7 @@ export default function HODDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Executive Department Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -71,42 +74,54 @@ export default function HODDashboard() {
       </div>
 
       {/* 4 Core Department Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Department Students
-          </span>
-          <p className="stat-value mt-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Department Students
+            </span>
+            <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {department.totalStudents} Enrolled
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">Faculty Ratio 1:22</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Faculty Strength
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Faculty Strength
+            </span>
+            <UserCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {department.totalFaculty} Faculty
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">32 of 34 Present Today</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Student Attendance Avg
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Student Attendance Avg
+            </span>
+            <BarChart3 className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {department.avgAttendance}%
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">Target &gt;80% Achieved</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Pending Sanctions
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Pending Sanctions
+            </span>
+            <ClipboardList className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {pendingLeaves.length} Requests
           </p>
           <span className="text-[11px] text-warning font-medium block mt-1">Requires HOD Approval</span>
@@ -115,7 +130,7 @@ export default function HODDashboard() {
 
       {/* Financial Overview: Faculty Payroll & Student Fee Clearance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex items-center justify-between gap-3 text-xs">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
               <CreditCard strokeWidth={1.5} className="w-4 h-4" />
@@ -135,7 +150,7 @@ export default function HODDashboard() {
           </Link>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex items-center justify-between gap-3 text-xs">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
               <Receipt strokeWidth={1.5} className="w-4 h-4" />
@@ -159,7 +174,7 @@ export default function HODDashboard() {
       {/* Main Grid: Faculty Workload Matrix & Leave Approvals */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Faculty Workload */}
-        <div className="lg:col-span-8 bg-surface border border-neutral-200 rounded-[10px] flex flex-col overflow-hidden">
+        <div className="lg:col-span-8 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col overflow-hidden">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -207,7 +222,7 @@ export default function HODDashboard() {
         </div>
 
         {/* Right: Leave Approvals Queue */}
-        <div className="lg:col-span-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+        <div className="lg:col-span-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -253,7 +268,7 @@ export default function HODDashboard() {
       </div>
 
       {/* Row 3: Faculty Registry with Designation Filter */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">
@@ -316,7 +331,7 @@ export default function HODDashboard() {
       </div>
 
       {/* Row 4: Students At Risk Monitor */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-warning" />

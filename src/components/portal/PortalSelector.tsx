@@ -8,25 +8,54 @@ import {
   Shield,
   CreditCard,
   ArrowRight,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  TrendingUp,
+  CheckCircle2,
+  Activity,
   Terminal,
+  Layers,
+  ChevronRight,
 } from "lucide-react";
 import { useDepartment, PortalType } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
 
 const announcements = [
-  "Exam schedule for Semester VI is now published — refer to Academic Calendar",
+  "Exam schedule for Semester VI is now live — refer to Academic Calendar",
   "Convocation Ceremony registrations remain open until 30th September",
   "Faculty appraisal submissions due by 20th October via Faculty Portal",
-  "Scholarship disbursement for Batch 2022-26 processed on 12th September",
-  "Scheduled system maintenance: Sunday 02:00 AM – 04:00 AM IST",
+  "Scholarship disbursement for Batch 2022–26 processed on 12th September",
+  "System maintenance window: Sunday 02:00 AM – 04:00 AM IST",
   "Department Heads: verify semester timetable matrix before 15th October",
 ];
 
+const features = [
+  {
+    icon: BookOpen,
+    title: "Unified Academic Records",
+    desc: "Attendance, grades, course history and documents — organized in one source of truth across every portal.",
+    tag: "Core Module",
+  },
+  {
+    icon: CalendarDays,
+    title: "Smart Timetable Engine",
+    desc: "Conflict-aware slot allocation, room schedules, and balanced AICTE faculty teaching norms.",
+    tag: "Scheduling",
+  },
+  {
+    icon: TrendingUp,
+    title: "Real-Time Analytics",
+    desc: "Live attendance compliance tracking, fee collection visibility, and executive department KPIs.",
+    tag: "Insights",
+  },
+];
+
 const systemStatus = [
-  { label: "Core API", status: "Operational" },
-  { label: "PostgreSQL DB", status: "Operational" },
-  { label: "Auth Service", status: "Operational" },
-  { label: "Storage Vault", status: "Operational" },
+  { label: "API Server" },
+  { label: "Database" },
+  { label: "Auth Service" },
+  { label: "File Storage" },
 ];
 
 export default function PortalSelector() {
@@ -54,16 +83,16 @@ export default function PortalSelector() {
       setTimeout(() => {
         setTickerIdx((i) => (i + 1) % announcements.length);
         setFade(true);
-      }, 200);
-    }, 5000);
+      }, 250);
+    }, 4500);
     return () => clearInterval(interval);
   }, []);
 
   const handleSelect = (portalId: PortalType, portalName: string) => {
     selectPortal(portalId);
     showToast(
-      `${portalName} Active`,
-      `Session established for ${portalName}. Redirecting to workspace...`,
+      `${portalName} Activated`,
+      `Workspace session ready for ${portalName}.`,
       "success"
     );
     router.push("/");
@@ -74,186 +103,248 @@ export default function PortalSelector() {
       id: "Student" as PortalType,
       name: "Student Portal",
       badge: "Self-Service",
-      description: "Class timetable, attendance logs, exam grades, assignments, fee receipts, and study materials.",
+      variant: "brand" as const,
+      description: "Personal workspace, attendance & academic records",
       icon: GraduationCap,
-      contextMeta: "USN: 1NT23CS042 • Sem 5-A",
     },
     {
       id: "Faculty" as PortalType,
       name: "Faculty Portal",
       badge: "Academic & Teaching",
-      description: "Course workload, lecture attendance marking, CIE marks entry, and student mentoring.",
+      variant: "info" as const,
+      description: "Teaching workload, attendance marking & evaluation",
       icon: UserCheck,
-      contextMeta: "Prof. Priya Sharma • Associate Professor",
     },
     {
       id: "HOD" as PortalType,
       name: "HOD Portal",
-      badge: "Department Admin",
-      description: "Department oversight, timetable scheduling, faculty leave sanctions, and NAAC/NBA reports.",
+      badge: "Dept. Management",
+      variant: "warning" as const,
+      description: "Department oversight, timetable & executive approvals",
       icon: Shield,
-      contextMeta: "Dr. Ramesh Kumar • Professor & Head",
     },
     {
       id: "Administration" as PortalType,
       name: "Administration Portal",
-      badge: "Institutional",
-      description: "College admissions pipeline, student fee ledger, staff payroll ledger, and compliance audits.",
+      badge: "College Admin",
+      variant: "success" as const,
+      description: "Admissions, fee ledgers, payroll & college operations",
       icon: CreditCard,
-      contextMeta: "Dean Office & Registrar • Academic Session 2026-27",
     },
   ];
 
+  const heroStats = [
+    { value: "4", label: "Active Portals", type: "dot" as const },
+    { value: "16", label: "Academic Modules", type: "dotBrand" as const },
+    { value: "100%", label: "Data Integrity", type: "check" as const },
+    { value: "24/7", label: "Availability", type: "activity" as const },
+  ];
+
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-page text-neutral-900 font-sans antialiased">
-      {/* Top institutional strip */}
-      <header className="w-full border-b border-neutral-200 bg-surface">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-[6px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs tracking-wider">
-              NIT
-            </div>
-            <div>
-              <span className="font-semibold text-neutral-900 text-sm tracking-tight block">
-                CSE Nexus
-              </span>
-              <span className="text-[11px] text-neutral-500 block -mt-0.5">
-                Department of Computer Science &amp; Engineering
-              </span>
-            </div>
-          </div>
+    <div className="min-h-screen w-full flex flex-col justify-between p-4 sm:p-6 lg:p-10 relative overflow-hidden bg-page text-neutral-900 font-sans antialiased">
+      {/* Subtle architectural dot canvas */}
+      <div className="bg-dot-subtle absolute inset-0 pointer-events-none opacity-45" />
 
-          <div className="flex items-center gap-2">
-            <Badge variant="success" size="sm" dot>
-              System Operational
-            </Badge>
-            <span className="text-[11px] text-neutral-400 font-mono hidden sm:inline">
-              {statusTime} IST
+      {/* Top Announcement Ticker */}
+      <div className="w-full max-w-6xl mx-auto mb-6 relative z-10">
+        <div className="flex items-center gap-3 bg-surface border border-neutral-200 rounded-[10px] px-4 py-2.5 shadow-card">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Bell strokeWidth={1.75} className="w-3.5 h-3.5 text-brand-600" />
+            <span className="text-[10px] font-bold text-brand-700 uppercase tracking-widest">
+              Notice
             </span>
           </div>
-        </div>
-
-        {/* Live announcement bulletin */}
-        <div className="border-t border-neutral-200/80 bg-neutral-50/70 px-4 sm:px-6 py-2">
-          <div className="max-w-6xl mx-auto flex items-center gap-3 text-xs">
-            <span className="font-semibold text-neutral-700 uppercase tracking-wider text-[10px] shrink-0">
-              Bulletin:
-            </span>
-            <p
-              style={{ transition: "opacity 0.2s ease", opacity: fade ? 1 : 0 }}
-              className="text-neutral-600 truncate flex-1 text-xs"
-            >
-              {announcements[tickerIdx]}
-            </p>
-            <span className="text-[11px] font-mono text-neutral-400 shrink-0">
-              {tickerIdx + 1}/{announcements.length}
-            </span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
-        <div className="mb-8">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
-            Select Your Workspace Portal
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 mt-1 max-w-2xl leading-relaxed">
-            Institutional management and academic administration portal for students, faculty, and administrative staff of the Navodaya Institute of Technology.
+          <div className="w-px h-4 bg-neutral-200 shrink-0" />
+          <p
+            style={{ transition: "opacity 0.25s ease", opacity: fade ? 1 : 0 }}
+            className="text-xs sm:text-[13px] font-medium text-neutral-600 truncate flex-1"
+          >
+            {announcements[tickerIdx]}
           </p>
+          <span className="shrink-0 text-[11px] font-mono tabular-nums text-neutral-400">
+            {tickerIdx + 1}/{announcements.length}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Split Hero Grid (Restored Previous Starting Page Layout) */}
+      <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center relative z-10 py-4 lg:py-8">
+        {/* Left: Hero Messaging & 2x2 Metrics */}
+        <div className="lg:col-span-6 lg:pr-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-brand-200 shadow-card mb-5">
+            <span className="w-2 h-2 rounded-full bg-brand-600 shrink-0" />
+            <span className="text-[11px] font-semibold text-brand-700 tracking-wider uppercase">
+              NIT Portal HRMS • CSE Nexus
+            </span>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-bold text-neutral-900 tracking-[-0.03em] leading-[1.06]">
+            The Modern
+            <br />
+            <span className="text-brand-600">Workforce Platform</span>
+          </h1>
+
+          <p className="text-neutral-600 text-sm sm:text-base font-normal mt-4 max-w-md leading-relaxed">
+            Role-based portals, real-time analytics, and complete academic &amp; department management in one unified system.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3.5 mt-8 max-w-md">
+            {heroStats.map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-surface rounded-[10px] p-4 sm:p-5 border border-neutral-200 hover:border-brand-300 shadow-card hover:shadow-popover transition-all duration-150 relative overflow-hidden group"
+              >
+                <div className="absolute top-0 inset-x-0 h-[2px] bg-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight tabular-nums block">
+                    {stat.value}
+                  </span>
+                  {stat.type === "dot" && <span className="w-2 h-2 rounded-full bg-info-solid" />}
+                  {stat.type === "dotBrand" && <span className="w-2 h-2 rounded-full bg-brand-600" />}
+                  {stat.type === "check" && <CheckCircle2 strokeWidth={1.75} className="w-4 h-4 text-success" />}
+                  {stat.type === "activity" && <Activity strokeWidth={1.75} className="w-4 h-4 text-brand-600" />}
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider mt-1.5 block">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* 4 Primary Workspace Portals */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {portalList.map((portal) => {
-            const Icon = portal.icon;
-            return (
-              <div
-                key={portal.id}
-                onClick={() => handleSelect(portal.id, portal.name)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    handleSelect(portal.id, portal.name);
-                  }
-                }}
-                className="group p-5 bg-surface border border-neutral-200 rounded-[10px] hover:border-brand-600 hover:bg-surface-subtle transition-colors duration-150 cursor-pointer flex flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-              >
+        {/* Right: Elevated Workspace Launcher Card */}
+        <div className="lg:col-span-6 flex justify-center lg:justify-end">
+          <div className="bg-surface rounded-[14px] p-6 sm:p-8 shadow-modal border border-neutral-200 border-t-[3px] border-t-brand-600 max-w-[500px] w-full relative">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-[8px] bg-brand-cta text-white flex items-center justify-center font-bold text-xs tracking-wider shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+                  NIT
+                </div>
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:border-brand-200 transition-colors">
-                        <Icon strokeWidth={1.5} className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h2 className="text-sm font-semibold text-neutral-900 group-hover:text-brand-700 transition-colors">
-                          {portal.name}
-                        </h2>
-                        <span className="text-[11px] text-neutral-500 font-mono">
-                          {portal.contextMeta}
-                        </span>
-                      </div>
-                    </div>
-                    <Badge variant="neutral" size="sm">
-                      {portal.badge}
-                    </Badge>
+                  <div className="text-base font-bold tracking-tight text-neutral-900 flex items-center gap-1.5">
+                    <span>CSE Nexus</span>
+                    <span className="text-brand-600 font-semibold text-xs">• Portal</span>
                   </div>
-
-                  <p className="text-xs text-neutral-600 mt-3 leading-relaxed">
-                    {portal.description}
+                  <p className="text-[11px] text-neutral-500">
+                    Navodaya Institute of Technology
                   </p>
                 </div>
+              </div>
+              <Badge variant="brand" size="sm">
+                Direct Access
+              </Badge>
+            </div>
 
-                <div className="mt-4 pt-3 border-t border-neutral-200/80 flex items-center justify-between text-xs font-medium text-neutral-700 group-hover:text-brand-700 transition-colors">
-                  <span>Enter workspace</span>
-                  <ArrowRight strokeWidth={1.5} className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 mt-5 tracking-tight">
+              Select Portal
+            </h2>
+            <p className="text-xs sm:text-[13px] text-neutral-500 mt-1 mb-5">
+              Click a portal below to enter instantly into your department workspace
+            </p>
+
+            {/* 4 Stacked Portal Rows */}
+            <div className="space-y-2.5">
+              {portalList.map((portal) => {
+                const Icon = portal.icon;
+                return (
+                  <button
+                    key={portal.id}
+                    type="button"
+                    onClick={() => handleSelect(portal.id, portal.name)}
+                    className="w-full text-left p-3.5 rounded-[10px] border border-neutral-200 bg-surface-subtle hover:bg-surface hover:border-brand-600 hover:shadow-card transition-all duration-150 flex items-center justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-10 h-10 rounded-[8px] border border-neutral-200 bg-surface text-neutral-700 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:border-brand-200 flex items-center justify-center shrink-0 transition-colors duration-150">
+                        <Icon strokeWidth={1.6} className="w-[18px] h-[18px]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-neutral-900 text-sm tracking-tight group-hover:text-brand-700 transition-colors">
+                            {portal.name}
+                          </span>
+                          <Badge variant={portal.variant} size="sm">
+                            {portal.badge}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-neutral-500 mt-0.5 truncate">
+                          {portal.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-neutral-100 text-neutral-500 group-hover:bg-brand-cta group-hover:text-white transition-colors duration-150 shrink-0">
+                      <ArrowRight strokeWidth={1.75} className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-neutral-200 flex items-center justify-between gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => handleSelect("IT", "IT Portal")}
+                className="inline-flex items-center gap-1.5 text-neutral-600 hover:text-brand-700 font-medium transition-colors"
+              >
+                <Terminal strokeWidth={1.5} className="w-3.5 h-3.5" />
+                <span>IT Infrastructure Console &rarr;</span>
+              </button>
+              <span className="text-[11px] font-mono text-neutral-400">AY 2026–27</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Platform Highlights */}
+      <div className="max-w-6xl w-full mx-auto mt-6 mb-5 relative z-10">
+        <div className="flex items-center gap-2 mb-3">
+          <Layers strokeWidth={1.6} className="w-3.5 h-3.5 text-brand-600" />
+          <span className="overline-label">Platform Highlights</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          {features.map((f) => {
+            const FIcon = f.icon;
+            return (
+              <div
+                key={f.title}
+                className="bg-surface rounded-[10px] border border-neutral-200 hover:border-neutral-300 p-4 sm:p-5 shadow-card transition-all duration-150 group"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="w-9 h-9 rounded-[8px] bg-brand-50 border border-brand-200 text-brand-700 flex items-center justify-center">
+                    <FIcon strokeWidth={1.6} className="w-[18px] h-[18px]" />
+                  </div>
+                  <Badge variant="neutral" size="sm">
+                    {f.tag}
+                  </Badge>
                 </div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1 flex items-center justify-between">
+                  <span>{f.title}</span>
+                  <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </h3>
+                <p className="text-xs text-neutral-500 leading-relaxed">{f.desc}</p>
               </div>
             );
           })}
         </div>
+      </div>
 
-        {/* Developer / IT Portal Option */}
-        <div className="mt-4 p-3.5 bg-surface-subtle border border-neutral-200 rounded-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <Terminal strokeWidth={1.5} className="w-4 h-4 text-neutral-600 shrink-0" />
-            <div>
-              <span className="text-xs font-semibold text-neutral-800">
-                IT Infrastructure &amp; System Administration
-              </span>
-              <span className="text-[11px] text-neutral-500 ml-2 hidden sm:inline">
-                API health, deployments, security audit logs, and service status
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={() => handleSelect("IT", "IT Portal")}
-            className="text-xs font-medium text-brand-700 hover:text-brand-800 hover:underline shrink-0"
-          >
-            Open IT Console &rarr;
-          </button>
-        </div>
-      </main>
-
-      {/* Institutional Footer */}
-      <footer className="w-full border-t border-neutral-200 bg-surface py-4 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
-          <div className="flex items-center gap-3">
-            <span>Navodaya Institute of Technology • CSE Department</span>
-            <span className="hidden sm:inline text-neutral-300">•</span>
-            <span className="hidden sm:inline">Academic Management Information System</span>
-          </div>
-          <div className="flex items-center gap-4 text-neutral-400">
+      {/* System Status Strip */}
+      <div className="max-w-6xl w-full mx-auto relative z-10 pb-2">
+        <div className="bg-surface border border-neutral-200 rounded-[10px] px-4 sm:px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 shadow-card">
+          <span className="overline-label shrink-0">System Status</span>
+          <div className="flex-1 flex flex-wrap gap-x-5 gap-y-1.5">
             {systemStatus.map((s) => (
-              <span key={s.label} className="flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-success-solid" />
-                <span className="text-neutral-600 font-mono text-[10px]">{s.label}</span>
+              <span key={s.label} className="flex items-center gap-1.5 text-xs font-medium text-neutral-700">
+                <span className="w-2 h-2 rounded-full bg-success-solid shrink-0" />
+                {s.label}
               </span>
             ))}
           </div>
+          <span className="text-[11px] font-mono text-neutral-500 shrink-0 tabular-nums">
+            All systems operational • {statusTime} IST
+          </span>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

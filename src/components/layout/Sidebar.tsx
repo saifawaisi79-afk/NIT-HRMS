@@ -231,18 +231,18 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-neutral-900/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileOpen && setMobileOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-12 bottom-0 left-0 z-40 flex flex-col w-64 bg-surface border-r border-neutral-200 transition-transform duration-150 ease-out lg:translate-x-0 ${
+        className={`fixed top-12 bottom-0 left-0 z-40 flex flex-col w-64 bg-surface-subtle border-r border-neutral-200 transition-transform duration-150 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-modal" : "-translate-x-full"
         }`}
       >
         {/* Department Badge Strip */}
-        <div className="px-3.5 py-2.5 border-b border-neutral-200 bg-surface-subtle flex items-center justify-between">
+        <div className="px-3.5 py-2.5 border-b border-neutral-200 bg-surface flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-success-solid shrink-0" />
             <div className="min-w-0">
@@ -277,10 +277,10 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileOpen && setMobileOpen(false)}
-                      className={`flex items-center justify-between px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs rounded-[6px] transition-colors duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                      className={`flex items-center justify-between px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs rounded-[6px] transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                         isActive
-                          ? "bg-brand-50 text-brand-700 border-l-2 border-brand-700 font-medium pl-2"
-                          : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70 border-l-2 border-transparent pl-2 font-normal"
+                          ? "bg-surface text-brand-700 border border-brand-200 border-l-[3px] border-l-brand-600 font-semibold shadow-card pl-2"
+                          : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent border-l-[3px] border-l-transparent pl-2 font-normal"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 truncate">
@@ -307,7 +307,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
 
         {/* User Card & Sign Out */}
         <div className="p-2.5 border-t border-neutral-200 bg-surface-subtle">
-          <div className="flex items-center gap-2.5 p-2 rounded-[6px] bg-surface border border-neutral-200 mb-2">
+          <div className="flex items-center gap-2.5 p-2 rounded-[8px] bg-surface border border-neutral-200 shadow-card mb-2">
             <Avatar src={currentUser.avatar} name={currentUser.name} size="md" tone="brand" shape="control" />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-neutral-900 truncate">{currentUser.name}</p>

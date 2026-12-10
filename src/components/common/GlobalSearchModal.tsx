@@ -62,7 +62,7 @@ export default function GlobalSearchModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-neutral-900/40 backdrop-blur-[2px] animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/45 backdrop-blur-[2px] animate-fade-in font-sans">
       <div
         className="fixed inset-0"
         onClick={() => setIsSearchOpen(false)}

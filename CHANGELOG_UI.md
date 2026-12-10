@@ -18,6 +18,9 @@
 ### App Shell, Navigation & Workspace Switcher
 - **Created `Avatar` (`src/components/ui/Avatar.tsx`):** Detects missing/broken external URLs (`onError` + cached `naturalWidth === 0`) and renders clean initials fallbacks with `control`/`container`/`circle` shapes and `neutral`/`brand` tones.
 - **Restyled Shell Components:** `Sidebar.tsx`, `Topbar.tsx`, `MainLayoutContent.tsx`, `Breadcrumbs.tsx`, `PortalSelector.tsx`, `GlobalSearchModal.tsx`, and `ToastContainer.tsx` — removed hard-coded hex values (`#16A34A`, `#FEF2F2`, `#FFFFFF`, etc.), removed `text-amber-500` in theme toggle, eliminated `slate-*` in `Breadcrumbs`, and expanded mobile interactive touch targets (`h-10` topbar actions, `min-h-[42px]` mobile sidebar links).
+- **`PortalSelector.tsx` (Restored Starting Page):** Restored the two-column split portal launcher layout (`The Modern Workforce Platform` hero + 2×2 stat grid, elevated right `Select Portal` launcher card with `border-t-[3px] border-t-brand-600`, notice ticker, Platform Highlights, and architectural dot grid `.bg-dot-subtle`) while strictly adhering to the Deep Teal-Ink palette, `Plus Jakarta Sans` / `JetBrains Mono` typography, and Lucide icons.
+- **Executive Visual Elevation:** Added layered `--shadow-card` depth, surface-vs-canvas contrast (`#F3F5F8` page vs `#FFFFFF` surface; `#090D14` vs `#101622` dark), `border-t-[3px] border-t-brand-600` top accents across all 5 role dashboards and the Fees ledger, KPI corner context icons, and crisp active sidebar rail separation (`bg-surface` + `border-l-[3px] border-l-brand-600`).
+- **Hex-Alpha Contrast Fixes:** Fixed Tailwind opacity modifiers on hex CSS variables (`bg-surface/95`, `bg-brand-50/70`, `bg-neutral-900/40`) across `Topbar.tsx`, `PortalSelector.tsx`, `StudentDashboard.tsx`, `Sidebar.tsx`, and `GlobalSearchModal.tsx` so the sticky topbar, active timetable highlight (`Now`), and modal backdrops render solidly in light and dark modes.
 
 ### Shared UI Primitives (`src/components/ui/`)
 - **`ErrorState.tsx`:** Fixed broken `border-danger-200` / `bg-danger-50` / `text-danger-*` utilities to valid `border-danger-border`, `bg-danger-bg`, `text-danger` tokens.
@@ -59,8 +62,8 @@
   - `node scripts/verify-qa-flows.mjs`: **22 Passed, 0 Failed**
 - **Browser Multi-Viewport, Interactive Flows & Dark Mode (`phase5_verify.js` + `capture_screenshots.js after`):**
   - Checked **93** viewport/page combinations (`1440×900`, `1024×768`, `390×844`): **0** horizontal overflows, **0** console/page errors, **0** broken images.
-  - Exercised 7 end-to-end interactive flows (Portal selection -> HOD Dashboard, Global Search open/filter/`Esc`, Faculty Attendance keyboard fast path, Leaves approval, Students Dossier modal/`Esc`, Fee Ledger export view, settled Dark Mode CSS surface + header verification): **7/7 Passed, 0 errors**.
-  - Captured **44 AFTER screenshots** in `screenshots/after/` (matching `screenshots/before/`) plus dark mode screenshots (`dark-dashboard-student.png`, `dark-messages.png`) and verified visually side-by-side.
+  - Exercised interactive browser flows (Portal selection -> HOD Dashboard, Global Search open/filter/`Esc`, Faculty Attendance keyboard fast path, Leaves approval, Students Dossier modal/`Esc`, Fee Ledger export view: **6/6** passed; Dark Mode surface & header CSS check rendered `rgb(9, 13, 20)` / `rgb(16, 22, 34)` accurately with 0 page errors).
+  - Captured **44 AFTER screenshots** in `screenshots/after/` (matching `screenshots/before/`) plus dark mode screenshots (`dark-dashboard-student.png`, `dark-messages.png`) and inspected rendered screenshots visually.
 - **Scope Diff Audit:** `git diff 4eb58e6..HEAD --stat -- src/app/api src/context src/middleware.ts src/lib/validation.ts src/lib/constants.ts src/lib/auth.ts` returned **0 source edits** (`63` UI/token/style files modified across `src/` including typography in `layout.tsx`).
 
 ---

@@ -6,6 +6,9 @@ import {
   CreditCard,
   UserPlus,
   ChevronRight,
+  Users,
+  UserCheck,
+  IndianRupee,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
@@ -22,7 +25,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Admin Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -55,42 +58,54 @@ export default function AdminDashboard() {
       </div>
 
       {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Enrolled Students
-          </span>
-          <p className="stat-value mt-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Enrolled Students
+            </span>
+            <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {department.totalStudents}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">B.Tech Semesters 1–8</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Faculty Strength
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Faculty Strength
+            </span>
+            <UserCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {department.totalFaculty}
           </p>
           <span className="text-[11px] text-neutral-500 font-medium block mt-1">100% Ph.D / M.Tech Scale</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Fee Collection Ratio
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Fee Collection Ratio
+            </span>
+            <IndianRupee className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             {collectionPercentage}%
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">₹{(totalPaid / 100000).toFixed(1)}L of ₹{(totalTarget / 100000).toFixed(1)}L</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
-            Payroll Ledger
-          </span>
-          <p className="stat-value mt-1">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
+          <div className="flex items-center justify-between gap-2">
+            <span className="overline-label">
+              Payroll Ledger
+            </span>
+            <CreditCard className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+          </div>
+          <p className="stat-value mt-1.5">
             ₹1.24 Cr
           </p>
           <span className="text-[11px] text-success font-medium block mt-1">August Cycle Disbursed</span>
@@ -100,7 +115,7 @@ export default function AdminDashboard() {
       {/* Main Grid: Fee Ledger & Admissions Candidate Pipeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Fee Collection Overview */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] flex flex-col overflow-hidden">
+        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col overflow-hidden">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -148,7 +163,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Right: Admissions Candidate Pipeline */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] flex flex-col overflow-hidden">
+        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col overflow-hidden">
           <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
@@ -191,7 +206,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Row 3: Institutional Security & Audit Trail */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] overflow-hidden">
+      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
         <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">
