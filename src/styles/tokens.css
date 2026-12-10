@@ -1,10 +1,9 @@
 /* ==========================================================================
-   CSE NEXUS — DESIGN TOKENS (SINGLE SOURCE OF TRUTH)
-   Reference Feel: Linear, Stripe Dashboard, GitHub
+   CSE NEXUS (NIT PORTAL) — DESIGN TOKENS (SINGLE SOURCE OF TRUTH)
+   Reference Feel: Linear, Stripe Dashboard, Rippling, Deel
    Institution: Navodaya Institute of Technology (NIT) Raichur
    ========================================================================== */
 
-/* 1. Self-hosted Typefaces (@fontsource) with Zero External Network Latency */
 @import "@fontsource/geist-sans/400.css";
 @import "@fontsource/geist-sans/500.css";
 @import "@fontsource/geist-sans/600.css";
@@ -16,19 +15,21 @@
   /* ==========================================================================
      TYPOGRAPHY
      ========================================================================== */
-  --font-sans: "Geist Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Type Scale Tokens */
-  --text-page-title: 24px;
-  --leading-page-title: 32px;
-  --tracking-page-title: -0.01em;
+  --text-page-title: 22px;
+  --leading-page-title: 28px;
+  --tracking-page-title: -0.02em;
 
-  --text-section-title: 16px;
-  --leading-section-title: 24px;
+  --text-section-title: 15px;
+  --leading-section-title: 22px;
   --tracking-section-title: -0.01em;
 
-  --text-body: 14px;
+  --text-card-title: 14px;
+  --leading-card-title: 20px;
+
+  --text-body: 13px;
   --leading-body: 20px;
 
   --text-caption: 12px;
@@ -38,12 +39,12 @@
   --leading-overline: 16px;
   --tracking-overline: 0.06em;
 
-  --text-stat: 28px;
+  --text-stat: 26px;
   --leading-stat: 32px;
 
   /* ==========================================================================
      BRAND PALETTE (Deep Teal-Ink)
-     Restrained institutional brand suited for an engineering college
+     Restrained institutional brand used sparingly for CTAs & active nav
      ========================================================================== */
   --brand-50: #F0FDFA;
   --brand-100: #CCFBF1;
@@ -51,121 +52,134 @@
   --brand-300: #5EEAD4;
   --brand-400: #2DD4BF;
   --brand-500: #14B8A6;
-  --brand-600: #0F766E; /* Authoritative Deep Teal-Ink */
-  --brand-700: #115E59; /* Active / Hover Accent */
+  --brand-600: #0F766E;
+  --brand-700: #115E59;
   --brand-800: #134E4A;
   --brand-900: #042F2E;
   --brand-950: #021C1C;
 
   /* ==========================================================================
-     NEUTRAL SCALE (Cool, Crisp, Warm-Free Grays)
+     NEUTRAL SCALE (Cool, Warm-Free Grays — 10-Step Hierarchy)
      ========================================================================== */
-  --neutral-50: #F7F8FA;  /* Page Background */
-  --neutral-100: #F1F3F5; /* Subtle row hover & control backgrounds */
-  --neutral-200: #E5E7EB; /* Standard 1px Borders & Dividers */
-  --neutral-300: #D1D5DB; /* Strong borders & form controls */
-  --neutral-400: #9CA3AF; /* Placeholders & disabled text */
-  --neutral-500: #5B6472; /* Secondary text & neutral icons */
-  --neutral-600: #374151; /* Dark neutral */
-  --neutral-700: #1F2937; /* Strong neutral */
-  --neutral-800: #111827; /* Dark headings */
-  --neutral-900: #0B1220; /* Primary text & title headings */
+  --neutral-50: #F8F9FA;   /* Page Background */
+  --neutral-100: #F1F3F5;  /* Subtle row hover & sunken filter track */
+  --neutral-200: #E4E7EC;  /* Standard 1px hairline borders */
+  --neutral-300: #D0D5DD;  /* Form control borders & strong hairlines */
+  --neutral-400: #98A2B3;  /* Placeholders & muted icons */
+  --neutral-500: #5B6472;  /* Secondary text (passes WCAG AA 5.6:1 on white) */
+  --neutral-600: #475467;  /* Body / subheadings */
+  --neutral-700: #344054;  /* Strong labels & navigation links */
+  --neutral-800: #1D2939;  /* Subtitles & interactive states */
+  --neutral-900: #101828;  /* Primary headings & tabular metrics */
 
   --bg-page: var(--neutral-50);
-  --surface: #FFFFFF;     /* Card, Modal, and Surface containers */
+  --surface: #FFFFFF;
+  --surface-subtle: #FCFCFD;
 
   /* ==========================================================================
-     SEMANTIC COLORS (All pairs pass WCAG AA >= 4.5:1 for body text)
+     SEMANTIC COLORS (Desaturated, Accessible WCAG AA >= 4.5:1)
      ========================================================================== */
-  /* Success: Healthy Attendance >= 85%, Approved, Cleared, Present */
   --success: #15803D;
   --success-bg: #F0FDF4;
   --success-border: #BBF7D0;
   --success-solid: #16A34A;
 
-  /* Warning: Watch Attendance 75–85%, Pending, Due Soon */
   --warning: #B45309;
   --warning-bg: #FFFBEB;
   --warning-border: #FDE68A;
   --warning-solid: #D97706;
 
-  /* Danger: Attendance < 75% Cutoff, Overdue, Debarment Risk, Absent */
   --danger: #B91C1C;
   --danger-bg: #FEF2F2;
   --danger-border: #FECACA;
   --danger-solid: #DC2626;
 
-  /* Info: Academic notices, circulars, announcements */
   --info: #0369A1;
   --info-bg: #F0F9FF;
   --info-border: #BAE6FD;
   --info-solid: #0284C7;
 
   /* ==========================================================================
-     RADII (Strict 2-Value Discipline)
+     RADII (Strict 3-Tier Considered Scale: 6px / 10px / 14px)
      ========================================================================== */
-  --radius-control: 8px;   /* Buttons, inputs, selects, badges, chips */
-  --radius-container: 12px; /* Cards, modals, tables, dialogs, drawers */
+  --radius-control: 6px;    /* Buttons, inputs, selects, badges, tabs */
+  --radius-container: 10px; /* Cards, panels, tables, containers */
+  --radius-modal: 14px;     /* Modals, dialogs, drawers */
 
   /* ==========================================================================
-     ELEVATION & SHADOWS (1px borders prioritized over diffuse shadows)
+     ELEVATION & SHADOWS (Hairline Borders Default; Shadow Only on Float)
      ========================================================================== */
   --shadow-card: none;
-  --shadow-popover: 0 4px 12px -2px rgba(11, 18, 32, 0.08), 0 2px 6px -1px rgba(11, 18, 32, 0.04);
-  --shadow-modal: 0 16px 32px -8px rgba(11, 18, 32, 0.16), 0 4px 8px -2px rgba(11, 18, 32, 0.06);
+  --shadow-popover: 0 4px 12px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -1px rgba(16, 24, 40, 0.04);
+  --shadow-modal: 0 18px 36px -8px rgba(16, 24, 40, 0.14), 0 4px 8px -2px rgba(16, 24, 40, 0.05);
 
   /* ==========================================================================
-     ACADEMIC & ATTENDANCE THRESHOLDS
-     Single source of truth used everywhere
+     SKELETON SHIMMER
      ========================================================================== */
-  --attendance-cutoff: 75; /* AICTE / VTU Mandatory Minimum Attendance % */
-  --attendance-healthy: 85; /* Healthy threshold % */
+  --shimmer-base: #ECEFF3;
+  --shimmer-highlight: #F7F8FA;
+
+  /* ==========================================================================
+     ACADEMIC THRESHOLDS
+     ========================================================================== */
+  --attendance-cutoff: 75;
+  --attendance-healthy: 85;
 
   /* ==========================================================================
      MOTION & ACCESSIBILITY
      ========================================================================== */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--brand-600);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-600);
 }
 
-/* Optional Dark Theme using the exact same tokens */
+/* Layered Dark Mode — Deep Charcoal Grays (never pure black) with AA contrast */
 .dark {
-  --neutral-50: #0B1220;  /* Dark Page Background */
-  --neutral-100: #111A2E; /* Dark Hover / Table Row */
-  --neutral-200: #1E293B; /* Dark Border */
-  --neutral-300: #334155; /* Dark Strong Border */
-  --neutral-400: #64748B;
-  --neutral-500: #94A3B8; /* Dark Secondary Text */
-  --neutral-600: #CBD5E1;
-  --neutral-700: #E2E8F0;
+  --neutral-50: #0B0F17;   /* Dark Canvas Background */
+  --neutral-100: #1A2333;  /* Dark Hover / Sunken Track */
+  --neutral-200: #222D3D;  /* Dark 1px Hairline Border */
+  --neutral-300: #334155;  /* Dark Input Border */
+  --neutral-400: #64748B;  /* Muted placeholder */
+  --neutral-500: #94A3B8;  /* Secondary text */
+  --neutral-600: #CBD5E1;  /* Body copy */
+  --neutral-700: #E2E8F0;  /* Labels */
   --neutral-800: #F1F5F9;
-  --neutral-900: #F8FAFC; /* Dark Primary Text */
+  --neutral-900: #F8FAFC;  /* Primary text */
 
   --bg-page: var(--neutral-50);
-  --surface: #0F172A;     /* Dark Surface */
+  --surface: #111827;
+  --surface-subtle: #151E2E;
 
-  --brand-50: #042F2E;
-  --brand-100: #115E59;
+  --brand-50: rgba(20, 184, 166, 0.14);
+  --brand-100: rgba(20, 184, 166, 0.22);
+  --brand-200: rgba(45, 212, 191, 0.28);
   --brand-600: #14B8A6;
   --brand-700: #2DD4BF;
+  --brand-800: #0D9488;
 
   --success: #4ADE80;
-  --success-bg: rgba(22, 163, 74, 0.15);
-  --success-border: rgba(74, 222, 128, 0.3);
+  --success-bg: rgba(22, 163, 74, 0.14);
+  --success-border: rgba(74, 222, 128, 0.28);
+  --success-solid: #22C55E;
 
   --warning: #FBBF24;
-  --warning-bg: rgba(217, 119, 6, 0.15);
-  --warning-border: rgba(251, 191, 36, 0.3);
+  --warning-bg: rgba(217, 119, 6, 0.14);
+  --warning-border: rgba(251, 191, 36, 0.28);
+  --warning-solid: #F59E0B;
 
   --danger: #F87171;
-  --danger-bg: rgba(220, 38, 38, 0.15);
-  --danger-border: rgba(248, 113, 113, 0.3);
+  --danger-bg: rgba(220, 38, 38, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.28);
+  --danger-solid: #EF4444;
 
   --info: #38BDF8;
-  --info-bg: rgba(2, 132, 199, 0.15);
-  --info-border: rgba(56, 189, 248, 0.3);
+  --info-bg: rgba(2, 132, 199, 0.14);
+  --info-border: rgba(56, 189, 248, 0.28);
+  --info-solid: #0EA5E9;
 
-  --shadow-popover: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
-  --shadow-modal: 0 20px 40px -8px rgba(0, 0, 0, 0.6);
-  --focus-ring: 0 0 0 2px #0F172A, 0 0 0 4px var(--brand-500);
+  --shimmer-base: #1A2333;
+  --shimmer-highlight: #222D3D;
+
+  --shadow-popover: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
+  --focus-ring: 0 0 0 2px #111827, 0 0 0 4px var(--brand-500);
 }

@@ -1,5 +1,5 @@
 /**
- * CSE Nexus Design Tokens & Institutional Constants
+ * CSE Nexus (NIT Portal) Design Tokens & Canonical Status Helpers
  * Single Source of Truth
  */
 
@@ -11,24 +11,25 @@ export const TOKENS = {
     300: "var(--brand-300)",
     400: "var(--brand-400)",
     500: "var(--brand-500)",
-    600: "var(--brand-600)", // #0F766E
-    700: "var(--brand-700)", // #115E59
+    600: "var(--brand-600)", // Deep Teal-Ink #0F766E
+    700: "var(--brand-700)", // Hover Accent #115E59
     800: "var(--brand-800)",
     900: "var(--brand-900)",
     950: "var(--brand-950)",
   },
   neutral: {
-    50: "var(--neutral-50)",   // #F7F8FA
-    100: "var(--neutral-100)", // #F1F3F5
-    200: "var(--neutral-200)", // #E5E7EB
-    300: "var(--neutral-300)", // #D1D5DB
-    400: "var(--neutral-400)", // #9CA3AF
-    500: "var(--neutral-500)", // #5B6472
-    600: "var(--neutral-600)", // #374151
-    700: "var(--neutral-700)", // #1F2937
-    800: "var(--neutral-800)", // #111827
-    900: "var(--neutral-900)", // #0B1220
-    surface: "var(--surface)", // #FFFFFF
+    50: "var(--neutral-50)",
+    100: "var(--neutral-100)",
+    200: "var(--neutral-200)",
+    300: "var(--neutral-300)",
+    400: "var(--neutral-400)",
+    500: "var(--neutral-500)",
+    600: "var(--neutral-600)",
+    700: "var(--neutral-700)",
+    800: "var(--neutral-800)",
+    900: "var(--neutral-900)",
+    surface: "var(--surface)",
+    surfaceSubtle: "var(--surface-subtle)",
   },
   semantic: {
     success: {
@@ -57,11 +58,12 @@ export const TOKENS = {
     },
   },
   radii: {
-    control: "var(--radius-control)",     // 8px
-    container: "var(--radius-container)", // 12px
+    control: "var(--radius-control)",     // 6px
+    container: "var(--radius-container)", // 10px
+    modal: "var(--radius-modal)",         // 14px
   },
   shadows: {
-    card: "var(--shadow-card)",           // none
+    card: "var(--shadow-card)",
     popover: "var(--shadow-popover)",
     modal: "var(--shadow-modal)",
   },
@@ -71,11 +73,85 @@ export const TOKENS = {
   },
   thresholds: {
     attendance: {
-      cutoff: 75.0, // AICTE / VTU Mandatory Minimum Cutoff %
-      healthy: 85.0, // Healthy threshold %
+      cutoff: 75.0,
+      healthy: 85.0,
     },
   },
 } as const;
+
+export type SemanticVariant = "neutral" | "success" | "warning" | "danger" | "info" | "brand";
+
+/**
+ * Canonical status -> badge variant mapping shared across all NIT Portal tables & cards
+ */
+export function getStatusVariant(status: string): SemanticVariant {
+  const normalized = status.trim().toLowerCase();
+  if (
+    [
+      "active",
+      "approved",
+      "disbursed",
+      "paid",
+      "cleared",
+      "admitted",
+      "present",
+      "healthy",
+      "on track",
+      "balanced",
+      "eligible",
+      "passed",
+      "graded",
+      "submitted",
+      "operational",
+      "completed",
+      "marked",
+      "verified",
+      "selected",
+    ].includes(normalized)
+  ) {
+    return "success";
+  }
+  if (
+    [
+      "pending",
+      "processing",
+      "partial",
+      "under review",
+      "watch",
+      "late",
+      "hold",
+      "underloaded",
+      "degraded",
+      "upcoming",
+      "medium",
+      "due",
+    ].includes(normalized)
+  ) {
+    return "warning";
+  }
+  if (
+    [
+      "at risk",
+      "rejected",
+      "absent",
+      "overdue",
+      "shortage",
+      "attendance shortage",
+      "overloaded",
+      "failed",
+      "high",
+      "debarred",
+      "on hold",
+      "closed",
+    ].includes(normalized)
+  ) {
+    return "danger";
+  }
+  if (["on duty", "applied", "info", "scheduled", "low", "open", "ongoing", "in progress"].includes(normalized)) {
+    return "info";
+  }
+  return "neutral";
+}
 
 export function getAttendanceStatus(percentage: number): {
   status: "At Risk" | "Watch" | "Healthy";
@@ -88,25 +164,25 @@ export function getAttendanceStatus(percentage: number): {
     return {
       status: "At Risk",
       variant: "danger",
-      colorClass: "text-[#B91C1C]",
-      bgClass: "bg-[#FEF2F2]",
-      borderClass: "border-[#FECACA]",
+      colorClass: "text-danger",
+      bgClass: "bg-danger-bg",
+      borderClass: "border-danger-border",
     };
   }
   if (percentage < TOKENS.thresholds.attendance.healthy) {
     return {
       status: "Watch",
       variant: "warning",
-      colorClass: "text-[#B45309]",
-      bgClass: "bg-[#FFFBEB]",
-      borderClass: "border-[#FDE68A]",
+      colorClass: "text-warning",
+      bgClass: "bg-warning-bg",
+      borderClass: "border-warning-border",
     };
   }
   return {
     status: "Healthy",
     variant: "success",
-    colorClass: "text-[#15803D]",
-    bgClass: "bg-[#F0FDF4]",
-    borderClass: "border-[#BBF7D0]",
+    colorClass: "text-success",
+    bgClass: "bg-success-bg",
+    borderClass: "border-success-border",
   };
 }

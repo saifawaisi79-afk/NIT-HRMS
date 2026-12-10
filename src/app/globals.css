@@ -9,29 +9,90 @@
     border-color: var(--neutral-200);
     box-sizing: border-box;
   }
-  html, body {
+  html,
+  body {
     background-color: var(--bg-page);
     color: var(--neutral-900);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: var(--neutral-900);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: light;
+  }
+  .dark input,
+  .dark select,
+  .dark textarea {
+    color-scheme: dark;
   }
 }
 
-/* Tabular numerals for financial ledgers, grades, attendance %, marks & roll numbers */
-.tabular-nums, .tnum, table td {
+/* Typographic Scale Utilities */
+.page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--leading-page-title);
+  letter-spacing: var(--tracking-page-title);
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+.section-title {
+  font-size: var(--text-section-title);
+  line-height: var(--leading-section-title);
+  letter-spacing: var(--tracking-section-title);
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+.card-title {
+  font-size: var(--text-card-title);
+  line-height: var(--leading-card-title);
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+.overline-label {
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  letter-spacing: var(--tracking-overline);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--neutral-500);
+}
+
+.stat-value {
+  font-size: var(--text-stat);
+  line-height: var(--leading-stat);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--neutral-900);
+}
+
+/* Tabular numerals for ledgers, grades, attendance %, marks, times & IDs */
+.tabular-nums,
+.tnum,
+table td {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Institutional Clean Scrollbars */
+/* Clean Scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -40,24 +101,50 @@
 
 ::-webkit-scrollbar-thumb {
   background: var(--neutral-300);
-  border-radius: var(--radius-control);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--neutral-400);
 }
 
-/* Functional transitions only (150ms ease) */
+/* Functional Motion (150ms ease-out only) */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* High-Density Institutional Component Styles */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s linear infinite;
+}
+
+/* Surface Hairline Card Primitive */
 .card-base {
   background-color: var(--surface);
   border: 1px solid var(--neutral-200);
@@ -70,18 +157,33 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Keyboard accessibility focus ring */
-.focus-ring {
-  outline: none;
-}
+/* Accessible Focus Ring */
 .focus-ring:focus-visible {
   outline: 2px solid var(--brand-600);
   outline-offset: 2px;
 }
 
+/* Print Discipline (Payslips, Receipts, Reports, Timetables) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  header,
+  aside,
+  nav[aria-label="Breadcrumb"] {
+    display: none !important;
+  }
+  main#main-content {
+    padding-left: 0 !important;
+  }
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

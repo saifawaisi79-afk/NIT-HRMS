@@ -13,7 +13,6 @@ const config: Config = {
         sans: [
           "var(--font-sans)",
           '"Geist Sans"',
-          '"Plus Jakarta Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
@@ -23,14 +22,14 @@ const config: Config = {
         mono: [
           "var(--font-mono)",
           '"Geist Mono"',
-          '"JetBrains Mono"',
           "ui-monospace",
+          "SFMono-Regular",
           "monospace",
         ],
       },
       colors: {
-        // Deep Teal-Ink Brand Tokens
         brand: {
+          DEFAULT: "var(--brand-600)",
           50: "var(--brand-50)",
           100: "var(--brand-100)",
           200: "var(--brand-200)",
@@ -43,7 +42,6 @@ const config: Config = {
           900: "var(--brand-900)",
           950: "var(--brand-950)",
         },
-        // Cool, Crisp Neutral Scale
         neutral: {
           50: "var(--neutral-50)",
           100: "var(--neutral-100)",
@@ -57,8 +55,8 @@ const config: Config = {
           900: "var(--neutral-900)",
         },
         surface: "var(--surface)",
+        "surface-subtle": "var(--surface-subtle)",
         page: "var(--bg-page)",
-        // Semantic Token Mapping
         success: {
           DEFAULT: "var(--success)",
           bg: "var(--success-bg)",
@@ -99,21 +97,22 @@ const config: Config = {
         },
       },
       borderRadius: {
-        control: "var(--radius-control)",     // 8px
-        container: "var(--radius-container)", // 12px
-        DEFAULT: "8px",
-        sm: "8px",
-        md: "8px",
-        lg: "12px",
-        xl: "12px",
-        "2xl": "12px",
-        "3xl": "12px",
+        control: "var(--radius-control)",     // 6px
+        container: "var(--radius-container)", // 10px
+        modal: "var(--radius-modal)",         // 14px
+        DEFAULT: "6px",
+        sm: "6px",
+        md: "6px",
+        lg: "10px",
+        xl: "10px",
+        "2xl": "14px",
+        "3xl": "14px",
       },
       boxShadow: {
         card: "var(--shadow-card)",
         popover: "var(--shadow-popover)",
         modal: "var(--shadow-modal)",
-        subtle: "0 1px 2px 0 rgba(11, 18, 32, 0.05)",
+        subtle: "none",
       },
     },
   },
