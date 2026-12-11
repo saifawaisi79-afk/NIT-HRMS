@@ -36,64 +36,88 @@
   --leading-stat: 32px;
 
   /* ==========================================================================
-     BRAND PALETTE (Deep Teal-Ink)
-     Restrained institutional brand used sparingly for CTAs & active nav
+     BRAND PALETTE (Deep Teal — Used Sparingly for Primary Actions & Focus)
      ========================================================================== */
-  --brand-50: #F0FDFA;
-  --brand-100: #CCFBF1;
-  --brand-200: #99F6E4;
-  --brand-300: #5EEAD4;
-  --brand-400: #2DD4BF;
-  --brand-500: #14B8A6;
-  --brand-600: #0F766E;
-  --brand-700: #115E59;
-  --brand-800: #134E4A;
-  --brand-900: #042F2E;
-  --brand-950: #021C1C;
-  --brand-cta: #0F766E;
-  --brand-cta-hover: #115E59;
-  --brand-cta-active: #134E4A;
+  --brand-50: #EAF4F2;
+  --brand-100: #D5EAE6;
+  --brand-200: #B2DAD3;
+  --brand-300: #66C2B5;
+  --brand-400: #2AB09E;
+  --brand-500: #1A8678;
+  --brand-600: #11695F;
+  --brand-700: #0B4F4A;
+  --brand-800: #083D39;
+  --brand-900: #062F2C;
+  --brand-950: #031B19;
+  --brand-cta: #0B4F4A;
+  --brand-cta-hover: #083D39;
+  --brand-cta-active: #062F2C;
 
   /* ==========================================================================
-     NEUTRAL SCALE (Cool, Warm-Free Grays — 10-Step Hierarchy)
+     ACCENT PALETTE (Brass / Gold — Sparingly, Max 5% of UI)
      ========================================================================== */
-  --neutral-50: #F3F5F8;   /* Page Background (cooler studio canvas so crisp white cards pop) */
-  --neutral-100: #ECEFF4;  /* Subtle row hover & sunken filter track */
-  --neutral-200: #E2E6ED;  /* Standard 1px hairline borders */
-  --neutral-300: #CDD4DF;  /* Form control borders & strong hairlines */
-  --neutral-400: #94A0B2;  /* Placeholders & muted icons */
-  --neutral-500: #5B6472;  /* Secondary text (passes WCAG AA 5.6:1 on white) */
-  --neutral-600: #475467;  /* Body / subheadings */
-  --neutral-700: #344054;  /* Strong labels & navigation links */
-  --neutral-800: #1D2939;  /* Subtitles & interactive states */
-  --neutral-900: #101828;  /* Primary headings & tabular metrics */
-
-  --bg-page: var(--neutral-50);
-  --surface: #FFFFFF;
-  --surface-subtle: #F9FAFC;
+  --accent-100: #F3E7CE;
+  --accent-200: #E2CCA2;
+  --accent-500: #BE8F3E;
+  --accent-600: #A97A2F;
+  --accent-700: #7D581B; /* WCAG AA 5.22:1 text on --accent-100, 6.40:1 on white */
 
   /* ==========================================================================
-     SEMANTIC COLORS (Desaturated, Accessible WCAG AA >= 4.5:1)
+     NEUTRAL SCALE (Warm Stone — Replacing Cold Grays)
      ========================================================================== */
-  --success: #15803D;
-  --success-bg: #F0FDF4;
-  --success-border: #BBF7D0;
-  --success-solid: #16A34A;
+  --bg-app: #F6F5F1;       /* Warm Stone Canvas */
+  --bg-page: var(--bg-app);
+  --surface: #FFFFFF;      /* Crisp Elevated Card Surface */
+  --surface-subtle: #FBFAF7;
 
-  --warning: #B45309;
-  --warning-bg: #FFFBEB;
-  --warning-border: #FDE68A;
-  --warning-solid: #D97706;
+  --neutral-50: #F6F5F1;
+  --neutral-100: #EFECE4;  /* Sunken Track & Subtle Hover */
+  --neutral-200: #E6E3DA;  /* Border Token */
+  --neutral-300: #D3CFC3;  /* Border Strong Token */
+  --neutral-400: #7B8782;  /* Muted UI Icons & Placeholders */
+  --neutral-500: #5E6B66;  /* Text Muted — WCAG AA 5.57:1 on white, 5.10:1 on bg-app */
+  --neutral-600: #46544F;  /* Text Secondary — WCAG AA 7.95:1 on white */
+  --neutral-700: #2C3B37;  /* Strong Labels & Links */
+  --neutral-800: #1D2B29;  /* Subtitles */
+  --neutral-900: #13201F;  /* Text Primary (Ink) — WCAG AA 16.75:1 on white */
 
-  --danger: #B91C1C;
-  --danger-bg: #FEF2F2;
-  --danger-border: #FECACA;
-  --danger-solid: #DC2626;
+  --row-hover: rgba(234, 244, 242, 0.55); /* brand-50 at low opacity */
+  --dot-grid: rgba(19, 32, 31, 0.05);
 
-  --info: #0369A1;
-  --info-bg: #F0F9FF;
-  --info-border: #BAE6FD;
-  --info-solid: #0284C7;
+  /* ==========================================================================
+     SIDEBAR (Deep Ink-Teal Navigation Rail)
+     ========================================================================== */
+  --sidebar-bg: #0A2523;
+  --sidebar-surface: #0F302D;
+  --sidebar-hover: #12332F;
+  --sidebar-active-bg: #14403B;
+  --sidebar-border: #173B37;
+  --sidebar-active-border: #1D524C;
+  --sidebar-text: #C9D8D4;
+  --sidebar-label: #7F9B96; /* 5.4:1 AA on #0A2523 */
+
+  /* ==========================================================================
+     SEMANTIC COLORS (Desaturated, WCAG AA >= 4.5:1 on Own Tint)
+     ========================================================================== */
+  --success: #276D4F;       /* 5.4:1 AA on #E6F3EC, 6.1:1 on white */
+  --success-bg: #E6F3EC;
+  --success-border: #BFDDCD;
+  --success-solid: #2F7D5B;
+
+  --warning: #84590E;       /* 5.48:1 AA on #FBF1DC, 6.0:1 on white */
+  --warning-bg: #FBF1DC;
+  --warning-border: #EBD3A0;
+  --warning-solid: #9A6A12;
+
+  --danger: #B3382C;        /* 5.12:1 AA on #FBEAE7, 5.97:1 on white */
+  --danger-bg: #FBEAE7;
+  --danger-border: #EDBFB8;
+  --danger-solid: #B3382C;
+
+  --info: #2C5F8A;          /* 5.81:1 AA on #E7EFF6 */
+  --info-bg: #E7EFF6;
+  --info-border: #BCD0E3;
+  --info-solid: #2C5F8A;
 
   /* ==========================================================================
      RADII (Strict 3-Tier Considered Scale: 6px / 10px / 14px)
@@ -103,17 +127,17 @@
   --radius-modal: 14px;     /* Modals, dialogs, drawers */
 
   /* ==========================================================================
-     ELEVATION & SHADOWS (Hairline Borders + Subtle Card Micro-Elevation)
+     ELEVATION & SHADOWS (Depth via Warm Canvas Contrast + Soft Shadow)
      ========================================================================== */
-  --shadow-card: 0 1px 2px 0 rgba(16, 24, 40, 0.04), 0 1px 3px 0 rgba(16, 24, 40, 0.03);
-  --shadow-popover: 0 6px 16px -4px rgba(16, 24, 40, 0.1), 0 2px 6px -1px rgba(16, 24, 40, 0.04);
-  --shadow-modal: 0 20px 44px -10px rgba(16, 24, 40, 0.16), 0 4px 10px -2px rgba(16, 24, 40, 0.05);
+  --shadow-card: 0 1px 2px rgba(19, 32, 31, 0.04);
+  --shadow-popover: 0 6px 16px -4px rgba(19, 32, 31, 0.10), 0 2px 6px -1px rgba(19, 32, 31, 0.04);
+  --shadow-modal: 0 20px 44px -10px rgba(19, 32, 31, 0.16), 0 4px 10px -2px rgba(19, 32, 31, 0.05);
 
   /* ==========================================================================
      SKELETON SHIMMER
      ========================================================================== */
-  --shimmer-base: #ECEFF3;
-  --shimmer-highlight: #F7F8FA;
+  --shimmer-base: #ECEAE2;
+  --shimmer-highlight: #F6F5F1;
 
   /* ==========================================================================
      ACADEMIC THRESHOLDS
@@ -125,61 +149,82 @@
      MOTION & ACCESSIBILITY
      ========================================================================== */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-600);
+  --focus-ring: 0 0 0 3px rgba(26, 134, 120, 0.40);
+  --focus-ring-danger: 0 0 0 3px rgba(179, 56, 44, 0.30);
 }
 
-/* Layered Dark Mode — Deep Charcoal Grays (never pure black) with AA contrast */
+/* Layered Dark Mode — Deep Teal-Black Grays (never pure black) with AA contrast */
 .dark {
-  --neutral-50: #090D14;   /* Dark Canvas Background */
-  --neutral-100: #172030;  /* Dark Hover / Sunken Track */
-  --neutral-200: #222D3D;  /* Dark 1px Hairline Border */
-  --neutral-300: #334155;  /* Dark Input Border */
-  --neutral-400: #64748B;  /* Muted placeholder */
-  --neutral-500: #94A3B8;  /* Secondary text */
-  --neutral-600: #CBD5E1;  /* Body copy */
-  --neutral-700: #E2E8F0;  /* Labels */
-  --neutral-800: #F1F5F9;
-  --neutral-900: #F8FAFC;  /* Primary text */
+  --bg-app: #0B1413;
+  --bg-page: #0B1413;
+  --neutral-50: #0B1413;   /* Dark Base Canvas */
+  --surface: #111C1B;      /* Dark Card Surface */
+  --surface-subtle: #172624; /* Dark Raised Surface */
+  --neutral-100: #172624;
+  --neutral-200: #223634;  /* Dark Border Token */
+  --neutral-300: #2F4845;  /* Dark Border Strong */
+  --neutral-400: #6E847E;  /* Muted Icons & Placeholders */
+  --neutral-500: #8FA59F;  /* Muted Text (6.4:1 AA on #111C1B) */
+  --neutral-600: #B4C6C1;  /* Secondary Text */
+  --neutral-700: #CEDCD8;  /* Labels */
+  --neutral-800: #DDE8E4;
+  --neutral-900: #E7EFEC;  /* Primary Text (14.89:1 AA on #111C1B) */
 
-  --bg-page: var(--neutral-50);
-  --surface: #101622;
-  --surface-subtle: #141C2B;
-  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+  --row-hover: rgba(26, 134, 120, 0.12);
+  --dot-grid: rgba(231, 239, 236, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(231, 239, 236, 0.04);
 
-  --brand-50: rgba(20, 184, 166, 0.14);
-  --brand-100: rgba(20, 184, 166, 0.22);
-  --brand-200: rgba(45, 212, 191, 0.28);
-  --brand-600: #0F766E;
-  --brand-700: #2DD4BF;
-  --brand-800: #115E59;
-  --brand-cta: #0F766E;
-  --brand-cta-hover: #0D9488;
-  --brand-cta-active: #115E59;
+  --brand-50: rgba(26, 134, 120, 0.16);
+  --brand-100: rgba(26, 134, 120, 0.24);
+  --brand-200: rgba(42, 176, 158, 0.32);
+  --brand-500: #1A8678;
+  --brand-600: #2AB09E;    /* 6.47:1 AA links & accents on #111C1B */
+  --brand-700: #2AB09E;    /* 6.47:1 AA active tab & heading text on #111C1B */
+  --brand-800: #CBECE5;    /* High contrast text on brand-100 avatar */
+  --brand-cta: #11695F;    /* 6.54:1 AA white on deep teal */
+  --brand-cta-hover: #0B4F4A;
+  --brand-cta-active: #083D39;
 
-  --success: #4ADE80;
-  --success-bg: rgba(22, 163, 74, 0.14);
-  --success-border: rgba(74, 222, 128, 0.28);
-  --success-solid: #22C55E;
+  --accent-100: rgba(190, 143, 62, 0.18);
+  --accent-200: rgba(190, 143, 62, 0.34);
+  --accent-500: #BE8F3E;
+  --accent-600: #D5A855;
+  --accent-700: #E6BF73;
 
-  --warning: #FBBF24;
-  --warning-bg: rgba(217, 119, 6, 0.14);
-  --warning-border: rgba(251, 191, 36, 0.28);
-  --warning-solid: #F59E0B;
+  --sidebar-bg: #081A18;
+  --sidebar-surface: #0C2321;
+  --sidebar-hover: #112D2A;
+  --sidebar-active-bg: #153935;
+  --sidebar-border: #173531;
+  --sidebar-active-border: #1E4944;
+  --sidebar-text: #C9D8D4;
+  --sidebar-label: #7F9B96;
 
-  --danger: #F87171;
-  --danger-bg: rgba(220, 38, 38, 0.14);
-  --danger-border: rgba(248, 113, 113, 0.28);
-  --danger-solid: #EF4444;
+  --success: #64C39A;
+  --success-bg: rgba(47, 125, 91, 0.18);
+  --success-border: rgba(100, 195, 154, 0.32);
+  --success-solid: #3F9B74;
 
-  --info: #38BDF8;
-  --info-bg: rgba(2, 132, 199, 0.14);
-  --info-border: rgba(56, 189, 248, 0.28);
-  --info-solid: #0EA5E9;
+  --warning: #E5B352;
+  --warning-bg: rgba(154, 106, 18, 0.18);
+  --warning-border: rgba(229, 179, 82, 0.32);
+  --warning-solid: #C68B20;
 
-  --shimmer-base: #1A2333;
-  --shimmer-highlight: #222D3D;
+  --danger: #E98378;
+  --danger-bg: rgba(179, 56, 44, 0.18);
+  --danger-border: rgba(233, 131, 120, 0.32);
+  --danger-solid: #C84639;
+
+  --info: #78AED9;
+  --info-bg: rgba(44, 95, 138, 0.18);
+  --info-border: rgba(120, 174, 217, 0.32);
+  --info-solid: #3C7CB0;
+
+  --shimmer-base: #152321;
+  --shimmer-highlight: #1E312E;
 
   --shadow-popover: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
   --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
-  --focus-ring: 0 0 0 2px #111827, 0 0 0 4px var(--brand-500);
+  --focus-ring: 0 0 0 3px rgba(42, 176, 158, 0.45);
+  --focus-ring-danger: 0 0 0 3px rgba(233, 131, 120, 0.35);
 }

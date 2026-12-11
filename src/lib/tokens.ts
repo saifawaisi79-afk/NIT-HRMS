@@ -11,12 +11,27 @@ export const TOKENS = {
     300: "var(--brand-300)",
     400: "var(--brand-400)",
     500: "var(--brand-500)",
-    600: "var(--brand-600)", // Deep Teal-Ink #0F766E
-    700: "var(--brand-700)", // Hover Accent #115E59
+    600: "var(--brand-600)", // Deep Teal #11695F
+    700: "var(--brand-700)", // Primary CTA & Headline Accent #0B4F4A
     800: "var(--brand-800)",
     900: "var(--brand-900)",
     950: "var(--brand-950)",
   },
+  accent: {
+    100: "var(--accent-100)",
+    200: "var(--accent-200)",
+    500: "var(--accent-500)",
+    600: "var(--accent-600)",
+    700: "var(--accent-700)",
+  },
+  charts: [
+    "var(--brand-700)",
+    "var(--brand-500)",
+    "var(--accent-500)",
+    "var(--info)",
+    "var(--neutral-500)",
+    "var(--neutral-400)",
+  ],
   neutral: {
     50: "var(--neutral-50)",
     100: "var(--neutral-100)",
@@ -79,7 +94,7 @@ export const TOKENS = {
   },
 } as const;
 
-export type SemanticVariant = "neutral" | "success" | "warning" | "danger" | "info" | "brand";
+export type SemanticVariant = "neutral" | "success" | "warning" | "danger" | "info" | "brand" | "accent";
 
 /**
  * Canonical status -> badge variant mapping shared across all NIT Portal tables & cards
@@ -117,6 +132,7 @@ export function getStatusVariant(status: string): SemanticVariant {
       "processing",
       "partial",
       "under review",
+      "provisional hold",
       "watch",
       "late",
       "hold",
@@ -133,6 +149,11 @@ export function getStatusVariant(status: string): SemanticVariant {
     [
       "at risk",
       "rejected",
+      "declined",
+      "cancelled",
+      "critical",
+      "error",
+      "suspended",
       "absent",
       "overdue",
       "shortage",
@@ -147,7 +168,7 @@ export function getStatusVariant(status: string): SemanticVariant {
   ) {
     return "danger";
   }
-  if (["on duty", "applied", "info", "scheduled", "low", "open", "ongoing", "in progress"].includes(normalized)) {
+  if (["on duty", "on-duty", "notice", "applied", "info", "scheduled", "low", "open", "ongoing", "in progress"].includes(normalized)) {
     return "info";
   }
   return "neutral";

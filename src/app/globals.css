@@ -170,9 +170,9 @@ input[type="number"] {
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* Architectural subtle dot backdrop for portal landing */
+/* Architectural subtle dot backdrop for portal landing (4–5% visual density) */
 .bg-dot-subtle {
-  background-image: radial-gradient(var(--neutral-300) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -184,8 +184,8 @@ input[type="number"] {
 
 /* Accessible Focus Ring */
 .focus-ring:focus-visible {
-  outline: 2px solid var(--brand-600);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* Print Discipline (Payslips, Receipts, Reports, Timetables) */
