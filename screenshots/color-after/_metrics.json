@@ -1,0 +1,354 @@
+[
+  {
+    "page": "01-portal-selector",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "02-login",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "03-dashboard-student",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "04-dashboard-faculty",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "05-dashboard-hod",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "06-dashboard-admin",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "07-dashboard-it",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "08-students",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "09-faculty",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "10-attendance",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "11-leaves",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "12-salary-payroll",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "13-fees",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "14-admissions",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "15-timetable",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "16-exams",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "17-results",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "18-reports",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "19-audit-logs",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "20-documents",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "21-messages",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "22-settings",
+    "viewport": "desktop",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "errors": []
+  },
+  {
+    "page": "01-portal-selector",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "02-login",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "03-dashboard-student",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "04-dashboard-faculty",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "05-dashboard-hod",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "06-dashboard-admin",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "07-dashboard-it",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "08-students",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "09-faculty",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "10-attendance",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "11-leaves",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "12-salary-payroll",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "13-fees",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "14-admissions",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "15-timetable",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "16-exams",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "17-results",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "18-reports",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "19-audit-logs",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "20-documents",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "21-messages",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  },
+  {
+    "page": "22-settings",
+    "viewport": "mobile",
+    "overflow": false,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "errors": []
+  }
+]

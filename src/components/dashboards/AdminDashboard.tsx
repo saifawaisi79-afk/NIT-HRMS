@@ -13,6 +13,7 @@ import {
 import { useDepartment } from "@/context/DepartmentContext";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { getStatusVariant } from "@/lib/tokens";
 
 export default function AdminDashboard() {
   const { department, fees, admissions, auditLogs } = useDepartment();
@@ -186,7 +187,7 @@ export default function AdminDashboard() {
                   </p>
                 </div>
                 <Badge
-                  variant={adm.status === "Admitted" ? "success" : adm.status === "Approved" ? "info" : "warning"}
+                  variant={getStatusVariant(adm.status)}
                   size="sm"
                 >
                   {adm.status}
