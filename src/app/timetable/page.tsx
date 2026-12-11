@@ -381,7 +381,7 @@ export default function TimetablePage() {
                 <span className="text-brand-700 text-[11px] font-mono">CSE SECTION A</span>
               </div>
               <table className="w-full text-left text-xs">
-                <tbody className="divide-y divide-neutral-200/70">
+                <tbody className="divide-y divide-neutral-200">
                   <tr className="hover:bg-neutral-50">
                     <td className="p-2.5 font-mono font-semibold text-neutral-900 w-1/2">18CS61 - SSW &amp; CD</td>
                     <td className="p-2.5 text-neutral-700">Prof. Shanthi</td>
@@ -416,7 +416,7 @@ export default function TimetablePage() {
                 <span className="text-success text-[11px] font-mono">FINAL YEAR BATCH</span>
               </div>
               <table className="w-full text-left text-xs">
-                <tbody className="divide-y divide-neutral-200/70">
+                <tbody className="divide-y divide-neutral-200">
                   <tr className="hover:bg-neutral-50">
                     <td className="p-2.5 font-mono font-semibold text-neutral-900 w-1/2">18CS81 - IOT</td>
                     <td className="p-2.5 text-neutral-700">Prof. Siva Kumar Reddy</td>
@@ -491,7 +491,7 @@ export default function TimetablePage() {
           <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+                <tr className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
                   <th className="py-2.5 px-3.5 w-28">Day</th>
                   {periods.map((p) => (
                     <th key={p.num} className="py-2.5 px-2 text-center min-w-[125px]">
@@ -501,16 +501,16 @@ export default function TimetablePage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/70">
+              <tbody className="divide-y divide-neutral-200">
                 {days.map((day) => (
-                  <tr key={day} className="hover:bg-neutral-50/50">
+                  <tr key={day} className="hover:bg-row-hover">
                     <td className="py-3 px-3.5 font-semibold text-neutral-900 bg-neutral-50 border-r border-neutral-200">
                       {day}
                     </td>
                     {periods.map((p) => {
                       const slot = getSlot(day, p.num);
                       return (
-                        <td key={p.num} className="p-1.5 border-r border-neutral-200/70 text-center">
+                        <td key={p.num} className="p-1.5 border-r border-neutral-200 text-center">
                           {slot ? (
                             <div className="p-2 rounded-[6px] bg-surface-subtle border border-neutral-200 text-left relative group">
                               <p className="font-mono font-semibold text-neutral-900 text-xs">{slot.subjectCode}</p>

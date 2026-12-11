@@ -136,7 +136,7 @@ export default function MessageInput({
         </div>
       ) : (
         <div className={`flex items-end gap-2 bg-surface-subtle rounded-[10px] border transition-colors duration-150 ${
-          disabled ? "border-neutral-100 opacity-60" : "border-neutral-200 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:bg-surface"
+          disabled ? "border-neutral-100 opacity-60" : "border-neutral-200 focus-within:border-brand-600 focus-within:shadow-[var(--focus-ring)] focus-within:bg-surface"
         }`}>
           {/* Textarea */}
           <textarea

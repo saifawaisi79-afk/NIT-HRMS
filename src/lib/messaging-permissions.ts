@@ -104,14 +104,8 @@ export function getRoleLabel(role: string): string {
  * Returns a role badge color class (Tailwind).
  */
 export function getRoleBadgeClass(role: string): string {
-  const classes: Record<string, string> = {
-    Student: "bg-info-bg text-info border-info-border",
-    Faculty: "bg-brand-50 text-brand-700 border-brand-200",
-    HOD: "bg-success-bg text-success border-success-border",
-    Administration: "bg-warning-bg text-warning border-warning-border",
-    IT: "bg-neutral-100 text-neutral-700 border-neutral-200",
-  };
-  return classes[role] || "bg-neutral-100 text-neutral-700 border-neutral-200";
+  if (!role) return "bg-surface-subtle text-neutral-600 border-neutral-200";
+  return "bg-brand-50 text-brand-700 border-brand-100";
 }
 
 /**

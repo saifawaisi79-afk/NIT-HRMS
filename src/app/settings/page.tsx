@@ -92,7 +92,7 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[6px] border whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  ? "bg-brand-50 text-brand-700 border-brand-100"
                   : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
               }`}
             >
@@ -131,7 +131,7 @@ export default function SettingsPage() {
                   type="text"
                   value={profileForm.name}
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] transition-colors"
                 />
               </div>
 
@@ -153,7 +153,7 @@ export default function SettingsPage() {
                   type="text"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface tabular-nums outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface tabular-nums outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] transition-colors"
                 />
               </div>
 
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                   type="text"
                   value={profileForm.officeRoom}
                   onChange={(e) => setProfileForm({ ...profileForm, officeRoom: e.target.value })}
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] transition-colors"
                 />
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function SettingsPage() {
                 rows={3}
                 value={profileForm.bio}
                 onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 leading-relaxed transition-colors"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] leading-relaxed transition-colors"
               />
             </div>
 

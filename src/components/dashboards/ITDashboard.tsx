@@ -61,7 +61,7 @@ export default function ITDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -203,9 +203,9 @@ export default function ITDashboard() {
                       {m.value}{m.unit}
                     </span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-neutral-200 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-brand-600 transition-all duration-300"
+                      className="h-full rounded-full bg-brand-700 transition-all duration-300"
                       style={{ width: `${m.label === "Network I/O" ? Math.min((m.value / 200) * 100, 100) : m.value}%` }}
                     />
                   </div>
@@ -229,9 +229,9 @@ export default function ITDashboard() {
             </Badge>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {openIncidents.map((inc) => (
-              <div key={inc.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+              <div key={inc.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-row-hover transition-colors">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-neutral-900">{inc.id}</span>
@@ -274,7 +274,7 @@ export default function ITDashboard() {
             <button
               onClick={() => setSelectedTab("deployments")}
               className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
-                selectedTab === "deployments" ? "bg-surface font-semibold text-neutral-900 border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
+                selectedTab === "deployments" ? "bg-brand-50 font-semibold text-brand-700 border border-brand-100" : "border border-transparent text-neutral-600 hover:text-neutral-900"
               }`}
             >
               Deployments
@@ -285,7 +285,7 @@ export default function ITDashboard() {
         {selectedTab === "services" && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Service Name</th>
                   <th className="py-2.5 px-3.5">Environment</th>
@@ -294,9 +294,9 @@ export default function ITDashboard() {
                   <th className="py-2.5 px-3.5 text-right">Health Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/80 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {services.map((s, idx) => (
-                  <tr key={idx} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                  <tr key={idx} className="h-11 hover:bg-row-hover transition-colors">
                     <td className="py-2.5 px-3.5 font-medium text-neutral-900 flex items-center gap-2">
                       <Server strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
                       {s.name}
@@ -325,7 +325,7 @@ export default function ITDashboard() {
         {selectedTab === "deployments" && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Service</th>
                   <th className="py-2.5 px-3.5">Version</th>
@@ -335,9 +335,9 @@ export default function ITDashboard() {
                   <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/80 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {recentDeployments.map((d) => (
-                  <tr key={d.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                  <tr key={d.id} className="h-11 hover:bg-row-hover transition-colors">
                     <td className="py-2.5 px-3.5 font-medium text-neutral-900 flex items-center gap-2">
                       <GitBranch strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
                       {d.service}

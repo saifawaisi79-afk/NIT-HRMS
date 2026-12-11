@@ -116,7 +116,7 @@ export default function NewConversationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px]"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="bg-surface rounded-[14px] shadow-modal w-full max-w-md mx-4 overflow-hidden animate-fade-in border border-neutral-200">
@@ -150,7 +150,7 @@ export default function NewConversationModal({
               placeholder="Search by name, email, ID, or role..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] focus:outline-none focus:shadow-[var(--focus-ring)] focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function NewConversationModal({
                     <p className={`text-sm font-medium truncate ${isSelected ? "text-brand-800" : "text-neutral-900"}`}>
                       {contact.displayName}
                     </p>
-                    <p className={`text-[11px] truncate ${isSelected ? "text-brand-700/80" : "text-neutral-500"}`}>
+                    <p className={`text-[11px] truncate ${isSelected ? "text-brand-700" : "text-neutral-500"}`}>
                       {contact.designation}
                     </p>
                   </div>
@@ -225,14 +225,14 @@ export default function NewConversationModal({
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-200/60 rounded-[6px] transition-colors"
+              className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-200 rounded-[6px] transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleStart}
               disabled={!selected || creating}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-brand-600 text-white rounded-[6px] hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-brand-cta text-white rounded-[6px] hover:bg-brand-cta-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               Start Chat

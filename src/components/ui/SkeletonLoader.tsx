@@ -21,7 +21,7 @@ export const TableSkeleton: React.FC<{ rows?: number; columns?: number; classNam
           <Skeleton key={i} className="h-3 flex-1 max-w-[120px]" />
         ))}
       </div>
-      <div className="divide-y divide-neutral-200/70">
+      <div className="divide-y divide-neutral-200">
         {Array.from({ length: rows }).map((_, r) => (
           <div key={r} className="h-11 px-4 flex items-center gap-4">
             {Array.from({ length: columns }).map((_, c) => (
@@ -64,7 +64,7 @@ export const ListSkeleton: React.FC<{ count?: number; className?: string }> = ({
   className = "",
 }) => {
   return (
-    <div className={`divide-y divide-neutral-200/70 border border-neutral-200 rounded-[10px] bg-surface overflow-hidden ${className}`}>
+    <div className={`divide-y divide-neutral-200 border border-neutral-200 rounded-[10px] bg-surface overflow-hidden ${className}`}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">

@@ -141,7 +141,7 @@ export default function ConversationList({
           <h2 className="font-semibold text-neutral-900 text-sm tracking-[-0.01em]">Messages</h2>
           <button
             onClick={onNewConversation}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-brand-600 text-white rounded-[6px] text-xs font-medium hover:bg-brand-700 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-brand-cta text-white rounded-[6px] text-xs font-medium hover:bg-brand-cta-hover transition-colors duration-150 focus-visible:outline-none focus-ring"
             title="New Conversation"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -157,7 +157,7 @@ export default function ConversationList({
             placeholder="Search conversations..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs bg-surface-subtle border border-neutral-200 rounded-[6px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 placeholder:text-neutral-400 transition-colors duration-150"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-surface-subtle border border-neutral-200 rounded-[6px] text-neutral-900 focus:outline-none focus:shadow-[var(--focus-ring)] focus:border-brand-600 placeholder:text-neutral-400 transition-colors duration-150"
           />
         </div>
 
@@ -169,7 +169,7 @@ export default function ConversationList({
               onClick={() => setFilter(f)}
               className={`flex-1 py-1 text-[11px] font-medium rounded-[6px] capitalize transition-colors duration-150 border ${
                 filter === f
-                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  ? "bg-brand-50 text-brand-700 border-brand-100"
                   : "border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700"
               }`}
             >
@@ -222,8 +222,8 @@ export default function ConversationList({
                   onClick={() => onSelect(conv.id)}
                   className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors duration-150 group border-l-2 ${
                     isSelected
-                      ? "bg-brand-50/70 border-l-brand-600 text-neutral-900"
-                      : "border-l-transparent hover:bg-neutral-50"
+                      ? "bg-brand-50 border-l-brand-600 text-neutral-900"
+                      : "border-l-transparent hover:bg-row-hover"
                   }`}
                 >
                   {/* Avatar */}
@@ -232,7 +232,7 @@ export default function ConversationList({
                       <div className={`w-10 h-10 rounded-[6px] flex items-center justify-center border ${
                         conv.isAnnouncement
                           ? "bg-warning-bg text-warning border-warning-border"
-                          : "bg-brand-50 text-brand-700 border-brand-200"
+                          : "bg-brand-50 text-brand-700 border-brand-100"
                       }`}>
                         {conv.isAnnouncement ? (
                           <Megaphone className="w-4 h-4" />
@@ -250,7 +250,7 @@ export default function ConversationList({
                       />
                     )}
                     {conv.unreadCount > 0 && !isSelected && (
-                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center bg-brand-600 text-white text-[10px] font-semibold tabular-nums rounded-full px-1">
+                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center bg-danger-solid text-white text-[10px] font-semibold tabular-nums rounded-full px-1">
                         {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
                       </span>
                     )}
@@ -269,7 +269,7 @@ export default function ConversationList({
 
                     {/* Role / Member count */}
                     {(convRole || isGroup) && (
-                      <p className={`text-[11px] mb-0.5 truncate ${isSelected ? "text-brand-700/80" : "text-neutral-500"}`}>
+                      <p className={`text-[11px] mb-0.5 truncate ${isSelected ? "text-brand-700" : "text-neutral-500"}`}>
                         {isGroup ? `${memberCount} members` : convRole}
                       </p>
                     )}

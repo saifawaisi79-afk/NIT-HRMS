@@ -109,7 +109,7 @@ export default function AssignmentsPage() {
                 <p className="text-xs text-neutral-500 mt-1 line-clamp-2 leading-relaxed">{asg.description}</p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-neutral-200/70 space-y-2 text-xs">
+              <div className="mt-4 pt-3 border-t border-neutral-200 space-y-2 text-xs">
                 <div className="flex items-center justify-between text-neutral-600">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-neutral-400" strokeWidth={1.5} />

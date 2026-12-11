@@ -108,7 +108,7 @@ export default function ProjectsPage() {
               onClick={() => setSelectedDomain(dom)}
               className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${
                 selectedDomain === dom
-                  ? "bg-brand-50 text-brand-700 border-brand-200"
+                  ? "bg-brand-50 text-brand-700 border-brand-100"
                   : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
               }`}
             >
@@ -124,7 +124,7 @@ export default function ProjectsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tech stack, title..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400 transition-colors"
+            className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400 transition-colors"
           />
         </div>
       </div>
@@ -229,7 +229,7 @@ export default function ProjectsPage() {
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Real-Time Autonomous Fleet Telemetry"
-                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
               />
             </div>
 
@@ -241,7 +241,7 @@ export default function ProjectsPage() {
                   value={formData.domain}
                   onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
                   placeholder="e.g. Autonomous AI"
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export default function ProjectsPage() {
                 <select
                   value={formData.guide}
                   onChange={(e) => setFormData({ ...formData, guide: e.target.value })}
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)]"
                 >
                   {facultyList.map((f) => (
                     <option key={f.id} value={`${f.name} (${f.designation})`}>
@@ -269,7 +269,7 @@ export default function ProjectsPage() {
                   value={formData.team}
                   onChange={(e) => setFormData({ ...formData, team: e.target.value })}
                   placeholder="Aarav Sharma, Rohan Verma"
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
                 />
               </div>
 
@@ -280,7 +280,7 @@ export default function ProjectsPage() {
                   value={formData.techStack}
                   onChange={(e) => setFormData({ ...formData, techStack: e.target.value })}
                   placeholder="e.g. PyTorch, Next.js, FastAPI"
-                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 placeholder:text-neutral-400"
+                  className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ export default function ProjectsPage() {
                 value={formData.abstract}
                 onChange={(e) => setFormData({ ...formData, abstract: e.target.value })}
                 placeholder="Brief summary of engineering challenge and solution..."
-                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 leading-relaxed placeholder:text-neutral-400"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-[6px] text-xs text-neutral-900 bg-surface outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] leading-relaxed placeholder:text-neutral-400"
               />
             </div>
 

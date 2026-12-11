@@ -115,7 +115,7 @@ export default function SalaryPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div className="border border-neutral-200 rounded-[6px] overflow-hidden flex flex-col justify-between bg-surface">
           <div>
-            <div className="bg-neutral-50 border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
+            <div className="bg-surface-subtle border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
               <span>Earnings</span>
               <span>Amount (₹)</span>
             </div>
@@ -150,7 +150,7 @@ export default function SalaryPage() {
 
         <div className="border border-neutral-200 rounded-[6px] overflow-hidden flex flex-col justify-between bg-surface">
           <div>
-            <div className="bg-neutral-50 border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
+            <div className="bg-surface-subtle border-b border-neutral-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 flex justify-between">
               <span>Deductions</span>
               <span>Amount (₹)</span>
             </div>
@@ -325,7 +325,7 @@ export default function SalaryPage() {
               <Badge variant="brand">Gross Components</Badge>
             </div>
 
-            <div className="divide-y divide-neutral-200/70 text-xs">
+            <div className="divide-y divide-neutral-200 text-xs">
               <div className="py-2 flex items-center justify-between">
                 <div>
                   <p className="font-medium text-neutral-800">Basic Pay</p>
@@ -391,7 +391,7 @@ export default function SalaryPage() {
                 <Badge variant="danger">Withholdings</Badge>
               </div>
 
-              <div className="divide-y divide-neutral-200/70 text-xs">
+              <div className="divide-y divide-neutral-200 text-xs">
                 <div className="py-2 flex items-center justify-between">
                   <div>
                     <p className="font-medium text-neutral-800">National Pension Scheme (NPS / PF)</p>
@@ -580,7 +580,7 @@ export default function SalaryPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
                 <th className="py-2.5 px-3.5">Employee Name</th>
                 <th className="py-2.5 px-3.5">Emp ID</th>
@@ -593,9 +593,9 @@ export default function SalaryPage() {
                 <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/70">
+            <tbody className="divide-y divide-neutral-200">
               {filteredSalaries.map((sal) => (
-                <tr key={sal.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr key={sal.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{sal.facultyName}</td>
                   <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{sal.empId}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{sal.designation}</td>
@@ -620,7 +620,7 @@ export default function SalaryPage() {
                         variant="ghost"
                         size="xs"
                         onClick={() => setActivePayslip(sal)}
-                        className="text-brand-700 hover:text-brand-800"
+                        className="text-brand-600 hover:text-brand-700 hover:underline"
                       >
                         Payslip
                       </Button>

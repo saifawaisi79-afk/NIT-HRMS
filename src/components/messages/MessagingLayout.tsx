@@ -217,8 +217,8 @@ export default function MessagingLayout() {
       }`}>
         {!selectedConvId ? (
           // Empty state
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-page/30">
-            <div className="w-12 h-12 rounded-[10px] bg-brand-50 border border-brand-200 flex items-center justify-center mb-4">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-page">
+            <div className="w-12 h-12 rounded-[10px] bg-brand-50 border border-brand-100 flex items-center justify-center mb-4">
               <MessageSquare className="w-6 h-6 text-brand-700" strokeWidth={1.5} />
             </div>
             <h3 className="text-base font-semibold text-neutral-900 mb-1.5">Select a conversation</h3>
@@ -227,7 +227,7 @@ export default function MessagingLayout() {
             </p>
             <button
               onClick={() => setShowNewModal(true)}
-              className="mt-5 flex items-center gap-2 px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-[6px] hover:bg-brand-700 transition-colors duration-150"
+              className="mt-5 flex items-center gap-2 px-4 py-2 bg-brand-cta text-white text-sm font-medium rounded-[6px] hover:bg-brand-cta-hover transition-colors duration-150"
             >
               <MessageSquare className="w-4 h-4" />
               Start New Conversation
@@ -250,7 +250,7 @@ export default function MessagingLayout() {
                 <div className={`w-9 h-9 rounded-[6px] border flex items-center justify-center shrink-0 ${
                   conversation?.isAnnouncement
                     ? "bg-warning-bg text-warning border-warning-border"
-                    : "bg-brand-50 text-brand-700 border-brand-200"
+                    : "bg-brand-50 text-brand-700 border-brand-100"
                 }`}>
                   {conversation?.isAnnouncement ? (
                     <Megaphone className="w-4 h-4" />

@@ -120,7 +120,7 @@ export default function FeesPage() {
         />
 
         {/* Student Fee Header */}
-        <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="page-title">
@@ -268,7 +268,7 @@ export default function FeesPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Item / Description</th>
                   <th className="py-2.5 px-3.5 text-right">Standard Tariff (₹)</th>
@@ -277,8 +277,8 @@ export default function FeesPage() {
                   <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/70 font-normal">
-                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+              <tbody className="divide-y divide-neutral-200 font-normal">
+                <tr className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900">Tuition Fee (Term 1)</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹75,000</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-success font-medium">₹75,000</td>
@@ -287,7 +287,7 @@ export default function FeesPage() {
                     <Badge variant="success" size="sm">Cleared</Badge>
                   </td>
                 </tr>
-                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900">Lab &amp; Computing Infrastructure</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹30,000</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-500">₹0</td>
@@ -298,7 +298,7 @@ export default function FeesPage() {
                     </Badge>
                   </td>
                 </tr>
-                <tr className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900">Library &amp; University Examination Fee</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-700">₹20,000</td>
                   <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-neutral-500">₹0</td>
@@ -374,7 +374,7 @@ export default function FeesPage() {
                       onClick={() => setSelectedMethod(method.id as any)}
                       className={`p-2.5 rounded-[6px] border text-left text-xs transition-colors flex items-center gap-2 ${isSel
                         ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
-                        : "border-neutral-200 text-neutral-700 hover:bg-neutral-100/70"
+                        : "border-neutral-200 text-neutral-700 hover:bg-row-hover"
                         }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -438,7 +438,7 @@ export default function FeesPage() {
                 </div>
               </div>
 
-              <div className="divide-y divide-neutral-200/70 text-xs">
+              <div className="divide-y divide-neutral-200 text-xs">
                 <div className="py-1.5 flex justify-between">
                   <span className="text-neutral-500">Student Name:</span>
                   <span className="font-medium text-neutral-900">{activeReceipt.studentName}</span>
@@ -493,7 +493,7 @@ export default function FeesPage() {
       />
 
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="page-title">
@@ -603,7 +603,7 @@ export default function FeesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Student Name</th>
                   <th className="py-2.5 px-3.5">Roll No / USN</th>
@@ -616,9 +616,9 @@ export default function FeesPage() {
                   <th className="py-2.5 px-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/70 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {filteredFees.map((fee) => (
-                  <tr key={fee.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                  <tr key={fee.id} className="h-11 hover:bg-row-hover transition-colors">
                     <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{fee.studentName}</td>
                     <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{fee.usn}</td>
                     <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">Sem {fee.semester}</td>

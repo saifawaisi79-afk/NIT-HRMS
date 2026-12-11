@@ -76,7 +76,7 @@ export default function MentoringPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
                 <th className="py-2.5 px-3.5">Student Mentee</th>
                 <th className="py-2.5 px-3.5">USN</th>
@@ -89,9 +89,9 @@ export default function MentoringPage() {
                 <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/70">
+            <tbody className="divide-y divide-neutral-200">
               {filteredMentees.map((m) => (
-                <tr key={m.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr key={m.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{m.studentName}</td>
                   <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{m.usn}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">Sem {m.semester} ({m.section})</td>

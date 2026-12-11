@@ -82,7 +82,7 @@ export default function ReportsPage() {
             key={rep.id}
             onClick={() => setSelectedReport(rep.id)}
             className={`p-3.5 rounded-[10px] border transition-colors cursor-pointer ${selectedReport === rep.id
-              ? "bg-brand-50/60 border-brand-600"
+              ? "bg-brand-50 border-brand-600"
               : "bg-surface border-neutral-200 hover:border-neutral-300"
               }`}
           >
@@ -105,7 +105,7 @@ export default function ReportsPage() {
           <select
             value={selectedSem}
             onChange={(e) => setSelectedSem(e.target.value)}
-            className="px-2.5 py-1.5 font-medium bg-surface-subtle border border-neutral-200 rounded-[6px] text-xs text-neutral-800 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
+            className="px-2.5 py-1.5 font-medium bg-surface-subtle border border-neutral-200 rounded-[6px] text-xs text-neutral-800 outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)]"
           >
             <option value="All">All Semesters</option>
             <option value="3">3rd Semester B.Tech</option>

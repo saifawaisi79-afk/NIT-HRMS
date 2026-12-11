@@ -151,7 +151,7 @@ export default function ExamsPage() {
               onClick={() => setActiveExamTab(tab.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${
                 activeExamTab === tab.id
-                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-200"
+                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-100"
                   : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
               }`}
             >
@@ -180,7 +180,7 @@ export default function ExamsPage() {
       <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
+            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
               <tr>
                 <th className="py-2.5 px-3.5">Student</th>
                 <th className="py-2.5 px-3.5">USN</th>
@@ -191,9 +191,9 @@ export default function ExamsPage() {
                 <th className="py-2.5 px-3.5 text-right">Result Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/70">
+            <tbody className="divide-y divide-neutral-200">
               {results.map((r) => (
-                <tr key={r.student.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr key={r.student.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5">
                     <div className="flex items-center gap-2.5">
                       <Avatar src={r.student.avatar} name={r.student.name} size="sm" shape="control" />

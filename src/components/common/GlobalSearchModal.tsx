@@ -93,10 +93,10 @@ export default function GlobalSearchModal() {
         </div>
 
         {/* Results Body */}
-        <div className="max-h-[60vh] overflow-y-auto p-3 divide-y divide-neutral-200/80">
+        <div className="max-h-[60vh] overflow-y-auto p-3 divide-y divide-neutral-200">
           {!query.trim() ? (
             <div className="p-8 text-center">
-              <div className="w-10 h-10 mx-auto rounded-[6px] bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 mb-3">
+              <div className="w-10 h-10 mx-auto rounded-[6px] bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-700 mb-3">
                 <Search strokeWidth={1.5} className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-neutral-900">Institutional Quick Search</p>
@@ -122,7 +122,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={f.id}
                         onClick={() => navigateTo(`/faculty`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-row-hover transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
                           <Avatar src={f.avatar} name={f.name} size="md" shape="control" />
@@ -149,7 +149,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/students`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-row-hover transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3">
                           <Avatar src={s.avatar} name={s.name} size="md" shape="control" />
@@ -178,7 +178,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={s.id}
                         onClick={() => navigateTo(`/subjects`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-row-hover transition-colors text-left group"
                       >
                         <div>
                           <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">
@@ -204,7 +204,7 @@ export default function GlobalSearchModal() {
                       <button
                         key={n.id}
                         onClick={() => navigateTo(`/notices`)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-neutral-100/70 transition-colors text-left group"
+                        className="w-full flex items-center justify-between p-2.5 rounded-[6px] hover:bg-row-hover transition-colors text-left group"
                       >
                         <div>
                           <p className="text-xs font-semibold text-neutral-900 group-hover:text-brand-700">{n.title}</p>

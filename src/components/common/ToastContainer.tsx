@@ -65,7 +65,7 @@ export default function ToastContainer() {
                     toast.undo?.onUndo();
                     dismissToast(toast.id);
                   }}
-                  className="mt-1.5 text-xs font-semibold underline text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded transition-colors"
+                  className="mt-1.5 text-xs font-semibold underline text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-ring rounded transition-colors"
                 >
                   {toast.undo.label || "Undo"}
                 </button>

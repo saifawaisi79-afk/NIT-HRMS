@@ -41,7 +41,7 @@ export default function HODDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Executive Department Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -182,7 +182,7 @@ export default function HODDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">Weekly hours &amp; AICTE 16h teaching norm status</p>
             </div>
-            <Link href="/workload" className="text-xs font-medium text-brand-700 hover:text-brand-800 flex items-center gap-1">
+            <Link href="/workload" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline flex items-center gap-1">
               <span>Workload Matrix</span>
               <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5" />
             </Link>
@@ -190,7 +190,7 @@ export default function HODDashboard() {
 
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Faculty</th>
                   <th className="py-2.5 px-3.5">Designation</th>
@@ -199,9 +199,9 @@ export default function HODDashboard() {
                   <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/80 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {workload.slice(0, 5).map((w) => (
-                  <tr key={w.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                  <tr key={w.id} className="h-11 hover:bg-row-hover transition-colors">
                     <td className="py-2.5 px-3.5 font-medium text-neutral-900">{w.facultyName}</td>
                     <td className="py-2.5 px-3.5 text-neutral-600">{w.designation}</td>
                     <td className="py-2.5 px-3.5 text-neutral-600">{w.subjects.join(", ")}</td>
@@ -230,7 +230,7 @@ export default function HODDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">{pendingLeaves.length} pending HOD sanction</p>
             </div>
-            <Link href="/leaves" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+            <Link href="/leaves" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
               All Leaves
             </Link>
           </div>
@@ -294,21 +294,21 @@ export default function HODDashboard() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-              <tr>
-                <th className="py-2.5 px-3.5">Faculty</th>
-                <th className="py-2.5 px-3.5">Emp ID</th>
-                <th className="py-2.5 px-3.5">Designation</th>
-                <th className="py-2.5 px-3.5">Experience</th>
-                <th className="py-2.5 px-3.5">Assigned Courses</th>
-                <th className="py-2.5 px-3.5 text-right">Attendance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200/80 font-normal">
-              {filteredFaculty.slice(0, 6).map((f) => (
-                <tr key={f.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+                <tr>
+                  <th className="py-2.5 px-3.5">Faculty</th>
+                  <th className="py-2.5 px-3.5">Emp ID</th>
+                  <th className="py-2.5 px-3.5">Designation</th>
+                  <th className="py-2.5 px-3.5">Experience</th>
+                  <th className="py-2.5 px-3.5">Assigned Courses</th>
+                  <th className="py-2.5 px-3.5 text-right">Attendance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 font-normal">
+                {filteredFaculty.slice(0, 6).map((f) => (
+                  <tr key={f.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5">
                     <div className="flex items-center gap-2.5">
                       <Avatar src={f.avatar} name={f.name} size="xs" shape="control" />
@@ -342,14 +342,14 @@ export default function HODDashboard() {
               <p className="text-[11px] text-neutral-500 mt-0.5">Students flagged for attendance &lt;75% or active backlogs</p>
             </div>
           </div>
-          <Link href="/mentoring" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+          <Link href="/mentoring" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
             Open Mentoring Console
           </Link>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+            <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
               <tr>
                 <th className="py-2.5 px-3.5">Student</th>
                 <th className="py-2.5 px-3.5">USN</th>
@@ -360,9 +360,9 @@ export default function HODDashboard() {
                 <th className="py-2.5 px-3.5 text-right">Academic Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/80 font-normal">
+            <tbody className="divide-y divide-neutral-200 font-normal">
               {studentsAtRisk.slice(0, 4).map((s) => (
-                <tr key={s.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                <tr key={s.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900">{s.name}</td>
                   <td className="py-2.5 px-3.5 font-mono text-neutral-600 text-[11px]">{s.usn}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600">Sem {s.semester} ({s.section})</td>

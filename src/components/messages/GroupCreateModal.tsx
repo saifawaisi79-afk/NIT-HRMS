@@ -129,7 +129,7 @@ export default function GroupCreateModal({
 
   if (!canCreate) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-[2px]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
         <div className="bg-surface border border-neutral-200 rounded-[14px] shadow-modal w-full max-w-sm mx-4 p-6 text-center">
           <div className="w-11 h-11 rounded-[10px] bg-danger-bg border border-danger-border flex items-center justify-center mx-auto mb-3">
             <X className="w-5 h-5 text-danger" />
@@ -153,7 +153,7 @@ export default function GroupCreateModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px]"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="bg-surface border border-neutral-200 rounded-[14px] shadow-modal w-full max-w-md mx-4 overflow-hidden animate-fade-in">
@@ -161,7 +161,7 @@ export default function GroupCreateModal({
         <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className={`w-8 h-8 rounded-[6px] border flex items-center justify-center ${
-              isAnnouncement ? "bg-warning-bg text-warning border-warning-border" : "bg-brand-50 text-brand-700 border-brand-200"
+              isAnnouncement ? "bg-warning-bg text-warning border-warning-border" : "bg-brand-50 text-brand-700 border-brand-100"
             }`}>
               {isAnnouncement ? (
                 <Megaphone className="w-4 h-4" />
@@ -198,7 +198,7 @@ export default function GroupCreateModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={isAnnouncement ? "e.g. HOD → CSE Faculty" : "e.g. CSE 3rd Year — Section A"}
-            className="w-full px-3 py-2 text-sm text-neutral-900 border border-neutral-200 rounded-[6px] bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
+            className="w-full px-3 py-2 text-sm text-neutral-900 border border-neutral-200 rounded-[6px] bg-surface-subtle focus:outline-none focus:shadow-[var(--focus-ring)] focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
           />
         </div>
 
@@ -209,7 +209,7 @@ export default function GroupCreateModal({
               <button
                 key={c.userId}
                 onClick={() => toggleContact(c)}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium rounded-full hover:bg-brand-100 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-brand-50 text-brand-700 border border-brand-100 text-xs font-medium rounded-full hover:bg-brand-100 transition-colors"
               >
                 {getInitials(c.displayName)}
                 <X className="w-3 h-3 opacity-70" />
@@ -227,7 +227,7 @@ export default function GroupCreateModal({
               placeholder="Search contacts to add..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] focus:outline-none focus:shadow-[var(--focus-ring)] focus:border-brand-600 focus:bg-surface placeholder:text-neutral-400 transition-colors"
             />
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function GroupCreateModal({
                   key={contact.userId}
                   onClick={() => toggleContact(contact)}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-[6px] text-left transition-colors mb-0.5 border ${
-                    isChosen ? "bg-brand-50 text-brand-700 border-brand-200" : "border-transparent hover:bg-neutral-50"
+                    isChosen ? "bg-brand-50 text-brand-700 border-brand-100" : "border-transparent hover:bg-row-hover"
                   }`}
                 >
                   <Avatar
@@ -264,7 +264,7 @@ export default function GroupCreateModal({
                     <p className={`text-sm font-medium truncate ${isChosen ? "text-brand-800" : "text-neutral-900"}`}>
                       {contact.displayName}
                     </p>
-                    <p className={`text-[11px] truncate ${isChosen ? "text-brand-700/80" : "text-neutral-500"}`}>
+                    <p className={`text-[11px] truncate ${isChosen ? "text-brand-700" : "text-neutral-500"}`}>
                       {contact.designation}
                     </p>
                   </div>
@@ -287,7 +287,7 @@ export default function GroupCreateModal({
         <div className="px-4 py-3 border-t border-neutral-200 bg-surface-subtle flex items-center justify-between">
           <p className="text-[11px] text-neutral-500 tabular-nums">{selected.length} selected</p>
           <div className="flex gap-2">
-            <button onClick={onClose} className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-200/60 rounded-[6px] transition-colors">
+            <button onClick={onClose} className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-200 rounded-[6px] transition-colors">
               Cancel
             </button>
             <button

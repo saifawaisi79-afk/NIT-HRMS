@@ -112,7 +112,7 @@ export default function SubjectsPage() {
               onClick={() => setSelectedSem(item.val as any)}
               className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${
                 selectedSem === item.val
-                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-200"
+                  ? "bg-brand-50 text-brand-700 font-semibold border border-brand-100"
                   : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
               }`}
             >
@@ -157,7 +157,7 @@ export default function SubjectsPage() {
               <p className="text-xs text-neutral-500 line-clamp-2 mt-1 leading-relaxed">{sub.description}</p>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-neutral-200/70 space-y-2">
+            <div className="mt-4 pt-3 border-t border-neutral-200 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-neutral-700 truncate max-w-[160px]">{sub.facultyName}</span>
                 <span className="text-[11px] text-neutral-500">Sem {sub.semester}</span>

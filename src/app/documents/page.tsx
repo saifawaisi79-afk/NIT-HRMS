@@ -66,7 +66,7 @@ export default function DocumentsPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search documents by title..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:bg-surface placeholder:text-neutral-400 transition-colors"
+              className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] focus:bg-surface placeholder:text-neutral-400 transition-colors"
             />
           </div>
 
@@ -77,7 +77,7 @@ export default function DocumentsPage() {
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-2.5 py-1 font-medium rounded-[6px] border transition-colors ${
                   categoryFilter === cat
-                    ? "bg-brand-50 text-brand-700 border-brand-200"
+                    ? "bg-brand-50 text-brand-700 border-brand-100"
                     : "bg-surface text-neutral-600 border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900"
                 }`}
               >

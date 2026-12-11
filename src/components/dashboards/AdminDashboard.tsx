@@ -25,7 +25,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Admin Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
@@ -123,7 +123,7 @@ export default function AdminDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">Semester tuition clearance &amp; pending dues</p>
             </div>
-            <Link href="/fees" className="text-xs font-medium text-brand-700 hover:text-brand-800 flex items-center gap-1">
+            <Link href="/fees" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline flex items-center gap-1">
               <span>Fee Register</span>
               <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5" />
             </Link>
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
 
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5">Student</th>
                   <th className="py-2.5 px-3.5">USN</th>
@@ -140,9 +140,9 @@ export default function AdminDashboard() {
                   <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/80 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {fees.map((f) => (
-                  <tr key={f.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                  <tr key={f.id} className="h-11 hover:bg-row-hover transition-colors">
                     <td className="py-2.5 px-3.5 font-medium text-neutral-900">{f.studentName}</td>
                     <td className="py-2.5 px-3.5 font-mono text-neutral-500 text-[11px]">{f.usn}</td>
                     <td className="py-2.5 px-3.5 text-right tabular-nums font-mono text-neutral-700">₹{f.totalFee.toLocaleString("en-IN")}</td>
@@ -171,14 +171,14 @@ export default function AdminDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">B.Tech 2026–27 entrance scrutiny</p>
             </div>
-            <Link href="/admissions" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+            <Link href="/admissions" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
               View All ({admissions.length})
             </Link>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {admissions.map((adm) => (
-              <div key={adm.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+              <div key={adm.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-row-hover transition-colors">
                 <div>
                   <h3 className="text-xs font-semibold text-neutral-900">{adm.fullName}</h3>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -214,14 +214,14 @@ export default function AdminDashboard() {
             </h2>
             <p className="text-[11px] text-neutral-500 mt-0.5">Immutable record of changes, marks submissions &amp; approvals</p>
           </div>
-          <Link href="/audit-logs" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+          <Link href="/audit-logs" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
             Full Audit Log
           </Link>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+            <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
               <tr>
                 <th className="py-2.5 px-3.5">Timestamp</th>
                 <th className="py-2.5 px-3.5">User</th>
@@ -231,9 +231,9 @@ export default function AdminDashboard() {
                 <th className="py-2.5 px-3.5 text-right">IP Address</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/80 font-normal">
+            <tbody className="divide-y divide-neutral-200 font-normal">
               {auditLogs.slice(0, 5).map((log) => (
-                <tr key={log.id} className="h-11 hover:bg-neutral-100/50 transition-colors">
+                <tr key={log.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-mono text-[11px] text-neutral-500 whitespace-nowrap">{log.timestamp}</td>
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{log.user}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{log.role}</td>

@@ -110,7 +110,7 @@ export default function WorkloadPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
                 <th className="py-2.5 px-3.5">Faculty Member</th>
                 <th className="py-2.5 px-3.5">Emp ID</th>
@@ -122,9 +122,9 @@ export default function WorkloadPage() {
                 <th className="py-2.5 px-3.5 text-right">Adjust Hours</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200/70">
+            <tbody className="divide-y divide-neutral-200">
               {filteredWorkload.map((w) => (
-                <tr key={w.id} className="h-11 hover:bg-neutral-100/60 transition-colors">
+                <tr key={w.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{w.facultyName}</td>
                   <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{w.empId}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{w.designation}</td>

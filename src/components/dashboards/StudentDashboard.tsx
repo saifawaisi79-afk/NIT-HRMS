@@ -63,7 +63,7 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Institutional Student Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <Avatar
             src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
@@ -190,13 +190,13 @@ export default function StudentDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">{currentDayName} Timetable • Semester V Section A</p>
             </div>
-            <Link href="/timetable" className="text-xs font-medium text-brand-700 hover:text-brand-800 flex items-center gap-1">
+            <Link href="/timetable" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline flex items-center gap-1">
               <span>Full Matrix</span>
               <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1 p-1">
+          <div className="divide-y divide-neutral-200 flex-1 p-1">
             {todayClasses.length === 0 ? (
               <div className="p-4">
                 <EmptyState
@@ -215,8 +215,8 @@ export default function StudentDashboard() {
                   key={cls.period}
                   className={`p-3 flex items-start justify-between gap-3 rounded-[6px] transition-colors duration-150 ${
                     cls.isCurrent
-                      ? "bg-brand-50 border border-brand-200"
-                      : "hover:bg-neutral-100"
+                      ? "bg-brand-50 border border-brand-100"
+                      : "hover:bg-row-hover"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -285,14 +285,14 @@ export default function StudentDashboard() {
                   </div>
 
                   {/* Progress bar with tick marker at 75% cutoff */}
-                  <div className="relative w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
+                  <div className="relative w-full h-2 rounded-full bg-neutral-200 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${sub.percentage}%` }}
                     />
                     {/* Tick marker at exactly 75% */}
                     <div
-                      className="absolute top-0 bottom-0 w-[1.5px] bg-neutral-400 z-10"
+                      className="absolute top-0 bottom-0 w-[1.5px] bg-neutral-500 z-10"
                       style={{ left: "75%" }}
                       title="75% Mandatory AICTE Cutoff"
                     />
@@ -330,12 +330,12 @@ export default function StudentDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">Submissions due this academic fortnight</p>
             </div>
-            <Link href="/assignments" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+            <Link href="/assignments" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
               View All ({assignments.length})
             </Link>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {assignments.length === 0 ? (
               <div className="p-4">
                 <EmptyState
@@ -350,7 +350,7 @@ export default function StudentDashboard() {
               </div>
             ) : (
               assignments.slice(0, 3).map((a) => (
-                <div key={a.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+                <div key={a.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-row-hover transition-colors">
                   <div>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="neutral" size="sm" className="font-mono text-[11px]">
@@ -381,12 +381,12 @@ export default function StudentDashboard() {
               </h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">Circulars from Dean Office and Head of Department</p>
             </div>
-            <Link href="/notices" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+            <Link href="/notices" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
               Notice Board
             </Link>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {notices.length === 0 ? (
               <div className="p-4">
                 <EmptyState
@@ -401,7 +401,7 @@ export default function StudentDashboard() {
               </div>
             ) : (
               notices.slice(0, 3).map((n) => (
-                <div key={n.id} className="p-3.5 hover:bg-neutral-100/50 transition-colors space-y-1">
+                <div key={n.id} className="p-3.5 hover:bg-row-hover transition-colors space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="neutral" size="sm">
                       {n.category}

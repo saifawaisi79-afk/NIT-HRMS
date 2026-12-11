@@ -80,7 +80,7 @@ export default function FacultyDashboard() {
   return (
     <div className="space-y-5 animate-fade-in font-sans">
       {/* Faculty Profile Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-600 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <Avatar
             src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
@@ -221,9 +221,9 @@ export default function FacultyDashboard() {
             </Badge>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {todayClasses.map((cls) => (
-              <div key={cls.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+              <div key={cls.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-row-hover transition-colors">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-xs font-semibold text-neutral-900">{cls.subject}</h3>
@@ -268,9 +268,9 @@ export default function FacultyDashboard() {
             </Badge>
           </div>
 
-          <div className="divide-y divide-neutral-200/80 flex-1">
+          <div className="divide-y divide-neutral-200 flex-1">
             {studentsAtRisk.map((stu) => (
-              <div key={stu.usn} className="p-3.5 flex items-start justify-between gap-3 hover:bg-neutral-100/50 transition-colors">
+              <div key={stu.usn} className="p-3.5 flex items-start justify-between gap-3 hover:bg-row-hover transition-colors">
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-semibold text-neutral-900">{stu.name}</span>

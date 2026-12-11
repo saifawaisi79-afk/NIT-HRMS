@@ -340,11 +340,11 @@ export default function AttendancePage() {
       </div>
 
       {/* Fast Keyboard Hint Banner */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-brand-50 border border-brand-200 rounded-[6px] text-xs text-neutral-800">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-brand-50 border border-brand-100 rounded-[6px] text-xs text-neutral-800">
         <div className="flex items-center gap-2">
           <Keyboard className="w-3.5 h-3.5 text-brand-700 shrink-0" />
           <span>
-            <strong className="font-semibold text-brand-800">Keyboard Fast Path:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">P</kbd> for Present, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">A</kbd> for Absent, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">L</kbd> for Late, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">O</kbd> for On-Duty, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">↓</kbd> / <kbd className="px-1.5 py-0.5 bg-surface border border-brand-200 rounded-[4px] font-mono font-semibold text-[10px]">↑</kbd> to navigate rows.
+            <strong className="font-semibold text-brand-800">Keyboard Fast Path:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">P</kbd> for Present, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">A</kbd> for Absent, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">L</kbd> for Late, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">O</kbd> for On-Duty, <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">↓</kbd> / <kbd className="px-1.5 py-0.5 bg-surface border border-brand-100 rounded-[4px] font-mono font-semibold text-[10px]">↑</kbd> to navigate rows.
           </span>
         </div>
         <span className="text-neutral-500 font-mono text-[11px] hidden sm:inline tabular-nums">Active Row: #{focusedIndex + 1}</span>
@@ -380,7 +380,7 @@ export default function AttendancePage() {
         <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
           <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
                   <th className="py-2.5 px-3.5 w-12 text-center">#</th>
                   <th className="py-2.5 px-3.5">Student Name</th>
@@ -389,7 +389,7 @@ export default function AttendancePage() {
                   <th className="py-2.5 px-3.5 text-center">Session Attendance Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/70 font-normal">
+              <tbody className="divide-y divide-neutral-200 font-normal">
                 {displayedStudents.map((s, idx) => {
                   const currentStatus = attendanceRecords[s.id] || "Present";
                   const isUnderCutoff = s.attendanceRate < 75.0;
@@ -401,8 +401,8 @@ export default function AttendancePage() {
                       onClick={() => setFocusedIndex(idx)}
                       className={`h-11 transition-colors cursor-pointer ${
                         isFocused
-                          ? "bg-brand-50/70 ring-1 ring-inset ring-brand-500"
-                          : "hover:bg-neutral-100/60"
+                          ? "bg-brand-50 ring-1 ring-inset ring-brand-500"
+                          : "hover:bg-row-hover"
                       }`}
                     >
                       <td className="py-2.5 px-3.5 font-mono text-neutral-400 text-center tabular-nums">
