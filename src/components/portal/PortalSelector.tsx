@@ -266,7 +266,7 @@ export default function PortalSelector() {
                             {portal.badge}
                           </Badge>
                         </div>
-                        <p className="text-xs text-neutral-500 mt-0.5 truncate">
+                        <p className="text-xs text-neutral-500 mt-0.5 leading-snug">
                           {portal.description}
                         </p>
                       </div>

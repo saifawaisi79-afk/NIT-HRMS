@@ -49,6 +49,7 @@ export default function WorkloadPage() {
         <Button
           variant="secondary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => showToast("Workload Exported", "Faculty workload audit matrix downloaded.")}
           leftIcon={<Download className="w-3.5 h-3.5" />}
         >
@@ -58,28 +59,28 @@ export default function WorkloadPage() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Total Teaching Hours</span>
-          <p className="stat-value mt-1">{totalTeachingHours} hrs</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Across department cadre</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Total Teaching Hours</span>
+          <p className="stat-value mt-1 whitespace-nowrap">{totalTeachingHours} hrs</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Across department cadre</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Avg Faculty Load</span>
-          <p className="stat-value text-success mt-1">{avgHours} hrs</p>
-          <span className="text-[11px] text-success font-medium block mt-1">Within AICTE 16h Guideline</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Avg Faculty Load</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">{avgHours} hrs</p>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Within AICTE 16h Guideline</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Overloaded Faculty</span>
-          <p className="stat-value text-danger mt-1">1</p>
-          <span className="text-[11px] text-danger font-medium block mt-1">Prof. Amit Deshmukh (20h)</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Overloaded Faculty</span>
+          <p className="stat-value text-danger mt-1 whitespace-nowrap">1</p>
+          <span className="text-[11px] text-danger font-medium block mt-auto pt-1">Prof. Amit Deshmukh (20h)</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Balanced Load Ratio</span>
-          <p className="stat-value text-brand-700 mt-1">80%</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Optimal distribution</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Balanced Load Ratio</span>
+          <p className="stat-value text-brand-700 mt-1 whitespace-nowrap">80%</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Optimal distribution</span>
         </div>
       </div>
 
@@ -112,14 +113,14 @@ export default function WorkloadPage() {
           <table className="w-full text-xs text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
-                <th className="py-2.5 px-3.5">Faculty Member</th>
-                <th className="py-2.5 px-3.5">Emp ID</th>
-                <th className="py-2.5 px-3.5">Designation</th>
-                <th className="py-2.5 px-3.5">Assigned Subjects</th>
-                <th className="py-2.5 px-3.5">Sections</th>
-                <th className="py-2.5 px-3.5 text-center">Weekly Hours</th>
-                <th className="py-2.5 px-3.5 text-center">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Adjust Hours</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Faculty Member</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Emp ID</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Designation</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Assigned Subjects</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Sections</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Weekly Hours</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Status</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Adjust Hours</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">
@@ -128,7 +129,7 @@ export default function WorkloadPage() {
                   <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">{w.facultyName}</td>
                   <td className="py-2.5 px-3.5 font-mono text-neutral-600 whitespace-nowrap">{w.empId}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{w.designation}</td>
-                  <td className="py-2.5 px-3.5 text-neutral-700">{w.subjects.join(", ")}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-700 min-w-[200px]">{w.subjects.join(", ")}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{w.sections.join(", ")}</td>
                   <td className="py-2.5 px-3.5 text-center font-mono font-semibold text-neutral-900 tabular-nums whitespace-nowrap">
                     {w.weeklyHours} hrs

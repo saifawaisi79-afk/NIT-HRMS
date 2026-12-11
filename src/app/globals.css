@@ -94,6 +94,13 @@
   color: var(--neutral-900);
 }
 
+@media (max-width: 639px) {
+  .stat-value {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}
+
 /* Tabular numerals for ledgers, grades, attendance %, marks, times & dates */
 .tabular-nums,
 .tnum,

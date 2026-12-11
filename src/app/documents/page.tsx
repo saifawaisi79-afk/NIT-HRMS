@@ -49,6 +49,7 @@ export default function DocumentsPage() {
         <Button
           variant="primary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => showToast("Upload Prompt", "Select PDF file from device to upload to department vault.")}
           leftIcon={<Upload className="w-3.5 h-3.5" />}
         >
@@ -88,33 +89,35 @@ export default function DocumentsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-                <th className="py-2.5 px-3">Document Title</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Format</th>
-                <th className="py-2.5 px-3">File Size</th>
-                <th className="py-2.5 px-3">Uploaded By</th>
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+              <tr>
+                <th className="py-2.5 px-3 whitespace-nowrap">Document Title</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Category</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Format</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">File Size</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Uploaded By</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Date</th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {filteredDocs.map((doc) => (
-                <tr key={doc.id} className="hover:bg-neutral-50 transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-neutral-900 flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-brand-700 shrink-0" strokeWidth={1.5} />
-                    <span>{doc.title}</span>
+                <tr key={doc.id} className="h-11 hover:bg-row-hover transition-colors">
+                  <td className="py-2.5 px-3 font-medium text-neutral-900">
+                    <div className="flex items-center gap-2 min-w-[220px]">
+                      <FileText className="w-4 h-4 text-brand-700 shrink-0" strokeWidth={1.5} />
+                      <span>{doc.title}</span>
+                    </div>
                   </td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-3 whitespace-nowrap">
                     <Badge variant="neutral">{doc.category}</Badge>
                   </td>
-                  <td className="py-2.5 px-3 font-mono font-medium text-neutral-600">{doc.format}</td>
-                  <td className="py-2.5 px-3 text-neutral-500 tabular-nums">{doc.size}</td>
-                  <td className="py-2.5 px-3 text-neutral-700">{doc.uploadedBy}</td>
+                  <td className="py-2.5 px-3 font-mono font-medium text-neutral-600 whitespace-nowrap">{doc.format}</td>
+                  <td className="py-2.5 px-3 text-neutral-500 tabular-nums whitespace-nowrap">{doc.size}</td>
+                  <td className="py-2.5 px-3 text-neutral-700 whitespace-nowrap">{doc.uploadedBy}</td>
                   <td className="py-2.5 px-3 text-neutral-500 text-[11px] tabular-nums whitespace-nowrap">{doc.date}</td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
                     <Button
                       variant="secondary"
                       size="sm"

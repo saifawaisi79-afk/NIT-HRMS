@@ -95,7 +95,7 @@ export default function ITDashboard() {
 
       {/* Service Health Strip */}
       <div className="p-3.5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
             Cluster Health:
           </span>
@@ -113,63 +113,63 @@ export default function ITDashboard() {
             </Badge>
           )}
         </div>
-        <span className="text-[11px] font-mono text-neutral-500">
+        <span className="text-[11px] font-mono text-neutral-500 tabular-nums">
           Uptime 99.8% • Avg Latency 46ms
         </span>
       </div>
 
       {/* 4 Core Infrastructure KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Monitored Services
             </span>
             <Server className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {services.length} Services
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">{operationalCount} Online</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">{operationalCount} Online</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Open Incidents
             </span>
             <AlertTriangle className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {openIncidents.length}
           </p>
-          <span className="text-[11px] text-warning font-medium block mt-1">1 High Severity</span>
+          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">1 High Severity</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Recent Deployments
             </span>
             <GitBranch className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {recentDeployments.length}
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">4 Succeeded, 1 Failed</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">4 Succeeded, 1 Failed</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               System Audit Events
             </span>
             <Activity className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {auditLogs.length} Events
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Immutable Trail Active</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Immutable Trail Active</span>
         </div>
       </div>
 
@@ -255,14 +255,14 @@ export default function ITDashboard() {
 
       {/* Services & Deployments Table Tabs */}
       <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 flex items-center justify-between gap-3">
+        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">
               Microservices &amp; CI/CD pipeline
             </h2>
             <p className="text-[11px] text-neutral-500 mt-0.5">Service health endpoints and deployment history</p>
           </div>
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 self-start sm:self-auto">
             <button
               onClick={() => setSelectedTab("services")}
               className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
@@ -285,28 +285,30 @@ export default function ITDashboard() {
         {selectedTab === "services" && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3.5">Service Name</th>
-                  <th className="py-2.5 px-3.5">Environment</th>
-                  <th className="py-2.5 px-3.5 text-center">Uptime</th>
-                  <th className="py-2.5 px-3.5 text-center">Latency</th>
-                  <th className="py-2.5 px-3.5 text-right">Health Status</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Service Name</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Environment</th>
+                  <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Uptime</th>
+                  <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Latency</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Health Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 font-normal">
                 {services.map((s, idx) => (
                   <tr key={idx} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 flex items-center gap-2">
-                      <Server strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
-                      {s.name}
+                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <Server strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
+                        <span>{s.name}</span>
+                      </div>
                     </td>
-                    <td className="py-2.5 px-3.5">
+                    <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <Badge variant="neutral" size="sm">{s.env}</Badge>
                     </td>
-                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-800 tabular-nums">{s.uptime}</td>
-                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-600 tabular-nums">{s.latency}</td>
-                    <td className="py-2.5 px-3.5 text-right">
+                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-800 tabular-nums whitespace-nowrap">{s.uptime}</td>
+                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-600 tabular-nums whitespace-nowrap">{s.latency}</td>
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       <Badge
                         variant={s.status === "Operational" ? "success" : s.status === "Degraded" ? "warning" : "neutral"}
                         size="sm"
@@ -325,30 +327,32 @@ export default function ITDashboard() {
         {selectedTab === "deployments" && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3.5">Service</th>
-                  <th className="py-2.5 px-3.5">Version</th>
-                  <th className="py-2.5 px-3.5">Engineer</th>
-                  <th className="py-2.5 px-3.5">Timestamp</th>
-                  <th className="py-2.5 px-3.5">Env</th>
-                  <th className="py-2.5 px-3.5 text-right">Status</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Service</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Version</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Engineer</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Timestamp</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Env</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 font-normal">
                 {recentDeployments.map((d) => (
                   <tr key={d.id} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 flex items-center gap-2">
-                      <GitBranch strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
-                      {d.service}
+                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <GitBranch strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
+                        <span>{d.service}</span>
+                      </div>
                     </td>
-                    <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-800 text-[11px]">{d.version}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-700">{d.by}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-500 font-mono text-[11px]">{d.time}</td>
-                    <td className="py-2.5 px-3.5">
+                    <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-800 text-[11px] whitespace-nowrap">{d.version}</td>
+                    <td className="py-2.5 px-3.5 text-neutral-700 whitespace-nowrap">{d.by}</td>
+                    <td className="py-2.5 px-3.5 text-neutral-500 font-mono text-[11px] whitespace-nowrap">{d.time}</td>
+                    <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <Badge variant="neutral" size="sm">{d.env}</Badge>
                     </td>
-                    <td className="py-2.5 px-3.5 text-right">
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       <Badge variant={d.status === "Success" ? "success" : "danger"} size="sm">
                         {d.status}
                       </Badge>

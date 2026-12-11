@@ -127,8 +127,8 @@ export default function StudentsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
+        <div className="flex items-center gap-2 flex-wrap max-w-full">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
             <button
               onClick={() => setViewMode("directory")}
               className={`px-3 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
@@ -164,7 +164,8 @@ export default function StudentsPage() {
       </div>
 
       {/* Official T&P Batch-1 Callout Banner (Fixed high-contrast token hierarchy) */}
-      <div className="rounded-[10px] bg-surface p-4 text-neutral-900 border border-neutral-200 border-l-[3px] border-l-brand-600">
+      <div className="relative overflow-hidden rounded-[10px] bg-surface p-4 pl-5 text-neutral-900 border border-neutral-200">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-brand-600" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <span className="overline-label text-brand-700 block mb-1">
@@ -191,41 +192,41 @@ export default function StudentsPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Total Enrolled</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Total Enrolled</span>
           <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{totalCount}</p>
-          <span className="text-[11px] text-neutral-500">Batch-1 (2021-22)</span>
+          <span className="text-[11px] text-neutral-500 mt-auto pt-1">Batch-1 (2021-22)</span>
         </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Boys</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Boys</span>
           <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{boysCount}</p>
-          <span className="text-[11px] text-neutral-500 tabular-nums">
+          <span className="text-[11px] text-neutral-500 tabular-nums mt-auto pt-1">
             {totalCount ? Math.round((boysCount / totalCount) * 100) : 0}% of class
           </span>
         </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Girls</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Girls</span>
           <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{girlsCount}</p>
-          <span className="text-[11px] text-neutral-500 tabular-nums">
+          <span className="text-[11px] text-neutral-500 tabular-nums mt-auto pt-1">
             {totalCount ? Math.round((girlsCount / totalCount) * 100) : 0}% of class
           </span>
         </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Active Students</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Active Students</span>
           <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{activeCount}</p>
-          <span className="text-[11px] text-success font-medium tabular-nums">
+          <span className="text-[11px] text-success font-medium tabular-nums mt-auto pt-1">
             {totalCount ? ((activeCount / totalCount) * 100).toFixed(1) : 0}% Regular
           </span>
         </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Avg Attendance</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Avg Attendance</span>
           <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{avgAttendance}%</p>
-          <span className="text-[11px] text-neutral-500">Recorded sessions</span>
+          <span className="text-[11px] text-neutral-500 mt-auto pt-1">Recorded sessions</span>
         </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Students At Risk</span>
+        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Students At Risk</span>
           <p className="text-xl font-semibold text-danger mt-1 tabular-nums">{atRiskCount}</p>
-          <span className="text-[11px] text-danger font-medium">&lt;75% Att. or backlogs</span>
+          <span className="text-[11px] text-danger font-medium mt-auto pt-1">&lt;75% Att. or backlogs</span>
         </div>
       </div>
 

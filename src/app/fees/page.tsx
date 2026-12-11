@@ -178,43 +178,43 @@ export default function FeesPage() {
         </div>
 
         {/* 4 Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-            <span className="overline-label block">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+            <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
               Semester Tariff
             </span>
-            <p className="stat-value mt-1">
+            <p className="stat-value mt-1 whitespace-nowrap">
               ₹{studentFeeRecord.totalFee.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-neutral-500 font-medium block mt-1">Standard Tuition &amp; Exam Fee</span>
+            <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Standard Tuition &amp; Exam Fee</span>
           </div>
 
-          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-            <span className="overline-label block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+            <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
               Amount Paid
             </span>
-            <p className="stat-value text-success mt-1">
+            <p className="stat-value text-success mt-1 whitespace-nowrap">
               ₹{studentFeeRecord.paidAmount.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-success font-medium block mt-1">
+            <span className="text-[11px] text-success font-medium block mt-auto pt-1">
               {((studentFeeRecord.paidAmount / studentFeeRecord.totalFee) * 100).toFixed(0)}% Received &amp; Verified
             </span>
           </div>
 
-          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-            <span className="overline-label block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+            <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
               Balance Pending
             </span>
-            <p className={`stat-value mt-1 ${isCleared ? "text-success" : "text-danger"}`}>
+            <p className={`stat-value mt-1 whitespace-nowrap ${isCleared ? "text-success" : "text-danger"}`}>
               ₹{studentFeeRecord.pendingAmount.toLocaleString("en-IN")}
             </p>
-            <span className={`text-[11px] font-medium block mt-1 ${isCleared ? "text-success" : "text-danger"}`}>
+            <span className={`text-[11px] font-medium block mt-auto pt-1 ${isCleared ? "text-success" : "text-danger"}`}>
               {isCleared ? "Zero balance" : `Due by ${studentFeeRecord.dueDate}`}
             </span>
           </div>
 
-          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-            <span className="overline-label block">
+          <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+            <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
               Exam Clearance
             </span>
             <div className="flex items-center gap-1.5 mt-1.5">
@@ -512,6 +512,7 @@ export default function FeesPage() {
           variant="outline"
           size="sm"
           icon={Download}
+          className="self-start md:self-auto shrink-0"
           onClick={() => showToast("Exporting Ledger", "Fee audit report CSV generated.")}
         >
           Export Fee Ledger
@@ -519,45 +520,45 @@ export default function FeesPage() {
       </div>
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
+      <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
             Total Receivable
           </span>
-          <p className="stat-value mt-1">
+          <p className="stat-value mt-1 whitespace-nowrap">
             ₹{totalReceivable.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">{fees.length} Enrolled Students</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">{fees.length} Enrolled Students</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
             Total Collected
           </span>
-          <p className="stat-value text-success mt-1">
+          <p className="stat-value text-success mt-1 whitespace-nowrap">
             ₹{totalCollected.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">Reconciled via Bank Gateway</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Reconciled via Bank Gateway</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
             Outstanding Dues
           </span>
-          <p className="stat-value text-danger mt-1">
+          <p className="stat-value text-danger mt-1 whitespace-nowrap">
             ₹{totalPending.toLocaleString("en-IN")}
           </p>
-          <span className="text-[11px] text-danger font-medium block mt-1">Pending Clearance</span>
+          <span className="text-[11px] text-danger font-medium block mt-auto pt-1">Pending Clearance</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px]">
-          <span className="overline-label block">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] flex flex-col">
+          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">
             Clearance Rate
           </span>
-          <p className="stat-value mt-1">
+          <p className="stat-value mt-1 whitespace-nowrap">
             {clearanceRate}%
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Target &gt;80% Achieved</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Target &gt;80% Achieved</span>
         </div>
       </div>
 
@@ -575,7 +576,7 @@ export default function FeesPage() {
             />
           </div>
 
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs max-w-full overflow-x-auto self-start sm:self-auto">
             {["All", "Paid", "Partial", "Pending"].map((st) => (
               <button
                 key={st}
@@ -605,15 +606,15 @@ export default function FeesPage() {
             <table className="w-full text-xs text-left border-collapse">
               <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3.5">Student Name</th>
-                  <th className="py-2.5 px-3.5">Roll No / USN</th>
-                  <th className="py-2.5 px-3.5">Semester</th>
-                  <th className="py-2.5 px-3.5 text-right">Total Tariff (₹)</th>
-                  <th className="py-2.5 px-3.5 text-right">Paid (₹)</th>
-                  <th className="py-2.5 px-3.5 text-right">Balance Due (₹)</th>
-                  <th className="py-2.5 px-3.5">Due Date</th>
-                  <th className="py-2.5 px-3.5 text-right">Clearance Status</th>
-                  <th className="py-2.5 px-3.5 text-right">Action</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Student Name</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Roll No / USN</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Semester</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Total Tariff (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Paid (₹)</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Balance Due (₹)</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Due Date</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Clearance Status</th>
+                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 font-normal">

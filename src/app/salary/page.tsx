@@ -259,36 +259,36 @@ export default function SalaryPage() {
 
         {/* KPI Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
             <span className="overline-label block">Gross Salary</span>
-            <p className="stat-value mt-1">
+            <p className="stat-value mt-1 whitespace-nowrap">
               ₹{currentFacultySalary.grossSalary.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-neutral-500 block mt-1">Basic + DA (50%) + HRA</span>
+            <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Basic + DA (50%) + HRA</span>
           </div>
 
-          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
             <span className="overline-label block">Total Deductions</span>
-            <p className="stat-value text-danger mt-1">
+            <p className="stat-value text-danger mt-1 whitespace-nowrap">
               ₹{currentFacultySalary.totalDeductions.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-danger block mt-1">NPS + TDS + Professional Tax</span>
+            <span className="text-[11px] text-danger block mt-auto pt-1">NPS + TDS + Professional Tax</span>
           </div>
 
-          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
             <span className="overline-label block">Net Disbursed Pay</span>
-            <p className="stat-value text-success mt-1">
+            <p className="stat-value text-success mt-1 whitespace-nowrap">
               ₹{currentFacultySalary.netSalary.toLocaleString("en-IN")}
             </p>
-            <span className="text-[11px] text-success block mt-1">
+            <span className="text-[11px] text-success block mt-auto pt-1">
               {isDisbursed ? `Credited on ${currentFacultySalary.disbursementDate}` : "Processing Transfer"}
             </span>
           </div>
 
-          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
+          <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
             <span className="overline-label block">Annual CTC Sanctioned</span>
-            <p className="stat-value mt-1">₹23.12 Lakhs</p>
-            <span className="text-[11px] text-neutral-500 block mt-1">AY 2026–27 Schedule</span>
+            <p className="stat-value mt-1 whitespace-nowrap">₹23.12 Lakhs</p>
+            <span className="text-[11px] text-neutral-500 block mt-auto pt-1">AY 2026–27 Schedule</span>
           </div>
         </div>
 
@@ -522,28 +522,28 @@ export default function SalaryPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Total Payroll Allocation</span>
-          <p className="stat-value mt-1">₹1.24 Cr</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">142 Teaching &amp; Staff Members</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Total Payroll Allocation</span>
+          <p className="stat-value mt-1 whitespace-nowrap">₹1.24 Cr</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">142 Teaching &amp; Staff Members</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Disbursed to Date</span>
-          <p className="stat-value text-success mt-1">₹1.18 Cr</p>
-          <span className="text-[11px] text-success block mt-1">95.2% via SBI NEFT Batch</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Disbursed to Date</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">₹1.18 Cr</p>
+          <span className="text-[11px] text-success block mt-auto pt-1">95.2% via SBI NEFT Batch</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Pending Processing</span>
-          <p className="stat-value text-warning mt-1">₹6.5 Lakhs</p>
-          <span className="text-[11px] text-warning block mt-1">Visiting &amp; Ad-hoc Cadre</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Pending Processing</span>
+          <p className="stat-value text-warning mt-1 whitespace-nowrap">₹6.5 Lakhs</p>
+          <span className="text-[11px] text-warning block mt-auto pt-1">Visiting &amp; Ad-hoc Cadre</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Statutory Withholdings</span>
-          <p className="stat-value mt-1">₹31.8 Lakhs</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Remitted to ITD &amp; EPFO</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Statutory Withholdings</span>
+          <p className="stat-value mt-1 whitespace-nowrap">₹31.8 Lakhs</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Remitted to ITD &amp; EPFO</span>
         </div>
       </div>
 
@@ -561,16 +561,15 @@ export default function SalaryPage() {
             />
           </div>
 
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs max-w-full overflow-x-auto self-start sm:self-auto">
             {["All", "Disbursed", "Processing", "On Hold"].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                  statusFilter === st
-                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
-                    : "text-neutral-600 hover:text-neutral-900"
-                }`}
+                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${statusFilter === st
+                  ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                  : "text-neutral-600 hover:text-neutral-900"
+                  }`}
               >
                 {st}
               </button>
@@ -582,15 +581,15 @@ export default function SalaryPage() {
           <table className="w-full text-xs text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
-                <th className="py-2.5 px-3.5">Employee Name</th>
-                <th className="py-2.5 px-3.5">Emp ID</th>
-                <th className="py-2.5 px-3.5">Designation</th>
-                <th className="py-2.5 px-3.5">Bank A/C</th>
-                <th className="py-2.5 px-3.5 text-right">Gross Pay</th>
-                <th className="py-2.5 px-3.5 text-right">Deductions</th>
-                <th className="py-2.5 px-3.5 text-right">Net Disbursed</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Action</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Employee Name</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Emp ID</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Designation</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Bank A/C</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Gross Pay</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Deductions</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Net Disbursed</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Status</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">

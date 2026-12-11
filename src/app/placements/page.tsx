@@ -64,25 +64,25 @@ export default function PlacementsPage() {
 
       {/* Analytics KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-neutral-500">Total Placed</span>
-          <p className="stat-value text-neutral-900 mt-1 tabular-nums">219 / 236</p>
-          <span className="text-[11px] text-success font-medium mt-0.5 inline-block">92.6% Placement Rate</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-neutral-500 flex items-center min-h-[30px] sm:min-h-0">Total Placed</span>
+          <p className="stat-value text-neutral-900 mt-1 tabular-nums whitespace-nowrap">219 / 236</p>
+          <span className="text-[11px] text-success font-medium mt-auto pt-1 inline-block">92.6% Placement Rate</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-neutral-500">Highest Package</span>
-          <p className="stat-value text-neutral-900 mt-1 tabular-nums">₹44.0 LPA</p>
-          <span className="text-[11px] text-neutral-500 mt-0.5 inline-block">Microsoft Azure Core</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-neutral-500 flex items-center min-h-[30px] sm:min-h-0">Highest Package</span>
+          <p className="stat-value text-neutral-900 mt-1 tabular-nums whitespace-nowrap">₹44.0 LPA</p>
+          <span className="text-[11px] text-neutral-500 mt-auto pt-1 inline-block">Microsoft Azure Core</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-neutral-500">Average CTC</span>
-          <p className="stat-value text-neutral-900 mt-1 tabular-nums">₹14.2 LPA</p>
-          <span className="text-[11px] text-brand-700 font-medium mt-0.5 inline-block">+18.5% YoY Growth</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-neutral-500 flex items-center min-h-[30px] sm:min-h-0">Average CTC</span>
+          <p className="stat-value text-neutral-900 mt-1 tabular-nums whitespace-nowrap">₹14.2 LPA</p>
+          <span className="text-[11px] text-brand-700 font-medium mt-auto pt-1 inline-block">+18.5% YoY Growth</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-neutral-500">Visiting Companies</span>
-          <p className="stat-value text-neutral-900 mt-1 tabular-nums">38 Tier-1/2</p>
-          <span className="text-[11px] text-neutral-500 mt-0.5 inline-block">FAANG, Cisco, Oracle</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-neutral-500 flex items-center min-h-[30px] sm:min-h-0">Visiting Companies</span>
+          <p className="stat-value text-neutral-900 mt-1 tabular-nums whitespace-nowrap">38 Tier-1/2</p>
+          <span className="text-[11px] text-neutral-500 mt-auto pt-1 inline-block">FAANG, Cisco, Oracle</span>
         </div>
       </div>
 

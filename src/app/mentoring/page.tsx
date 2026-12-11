@@ -78,15 +78,15 @@ export default function MentoringPage() {
           <table className="w-full text-xs text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
-                <th className="py-2.5 px-3.5">Student Mentee</th>
-                <th className="py-2.5 px-3.5">USN</th>
-                <th className="py-2.5 px-3.5">Sem / Sec</th>
-                <th className="py-2.5 px-3.5 text-right">Attendance</th>
-                <th className="py-2.5 px-3.5 text-right">CGPA</th>
-                <th className="py-2.5 px-3.5 text-center">Backlogs</th>
-                <th className="py-2.5 px-3.5">Risk Level</th>
-                <th className="py-2.5 px-3.5">Counseling Notes</th>
-                <th className="py-2.5 px-3.5 text-right">Action</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Student Mentee</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">USN</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Sem / Sec</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Attendance</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">CGPA</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Backlogs</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Risk Level</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Counseling Notes</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">
@@ -115,7 +115,7 @@ export default function MentoringPage() {
                       {m.riskLevel} Risk
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-3.5 text-neutral-600 max-w-xs truncate" title={m.notes}>
+                  <td className="py-2.5 px-3.5 text-neutral-600 min-w-[200px] max-w-xs truncate" title={m.notes}>
                     {m.notes}
                   </td>
                   <td className="py-2.5 px-3.5 text-right whitespace-nowrap">

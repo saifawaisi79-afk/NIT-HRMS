@@ -75,95 +75,95 @@ export default function HODDashboard() {
 
       {/* 4 Core Department Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Department Students
             </span>
             <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {department.totalStudents} Enrolled
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Faculty Ratio 1:22</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Faculty Ratio 1:22</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Faculty Strength
             </span>
             <UserCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {department.totalFaculty} Faculty
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">32 of 34 Present Today</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">32 of 34 Present Today</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Student Attendance Avg
             </span>
             <BarChart3 className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {department.avgAttendance}%
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">Target &gt;80% Achieved</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Target &gt;80% Achieved</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Pending Sanctions
             </span>
             <ClipboardList className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {pendingLeaves.length} Requests
           </p>
-          <span className="text-[11px] text-warning font-medium block mt-1">Requires HOD Approval</span>
+          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">Requires HOD Approval</span>
         </div>
       </div>
 
       {/* Financial Overview: Faculty Payroll & Student Fee Clearance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
               <CreditCard strokeWidth={1.5} className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-neutral-900">Faculty Payroll &amp; Compensation</span>
                 <Badge variant="neutral" size="sm">₹58.4L / mo</Badge>
               </div>
               <p className="text-[11px] text-neutral-500 mt-0.5">34 CSE Faculty Members • 32 Disbursed</p>
             </div>
           </div>
-          <Link href="/salary" className="shrink-0">
+          <Link href="/salary" className="shrink-0 self-start sm:self-auto">
             <Button variant="secondary" size="xs">
               View Payroll
             </Button>
           </Link>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
               <Receipt strokeWidth={1.5} className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-neutral-900">Student Fee Clearance</span>
                 <Badge variant="success" size="sm">84.4% Cleared</Badge>
               </div>
               <p className="text-[11px] text-neutral-500 mt-0.5">631 of 748 Students Cleared for CIE-1</p>
             </div>
           </div>
-          <Link href="/fees" className="shrink-0">
+          <Link href="/fees" className="shrink-0 self-start sm:self-auto">
             <Button variant="secondary" size="xs">
               Manage Dues
             </Button>
@@ -282,11 +282,10 @@ export default function HODDashboard() {
               <button
                 key={desig}
                 onClick={() => setFacultyFilter(desig)}
-                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors duration-150 whitespace-nowrap ${
-                  facultyFilter === desig
-                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
-                    : "text-neutral-600 hover:text-neutral-900"
-                }`}
+                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors duration-150 whitespace-nowrap ${facultyFilter === desig
+                  ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
+                  : "text-neutral-600 hover:text-neutral-900"
+                  }`}
               >
                 {desig}
               </button>
@@ -294,21 +293,21 @@ export default function HODDashboard() {
           </div>
         </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-                <tr>
-                  <th className="py-2.5 px-3.5">Faculty</th>
-                  <th className="py-2.5 px-3.5">Emp ID</th>
-                  <th className="py-2.5 px-3.5">Designation</th>
-                  <th className="py-2.5 px-3.5">Experience</th>
-                  <th className="py-2.5 px-3.5">Assigned Courses</th>
-                  <th className="py-2.5 px-3.5 text-right">Attendance</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 font-normal">
-                {filteredFaculty.slice(0, 6).map((f) => (
-                  <tr key={f.id} className="h-11 hover:bg-row-hover transition-colors">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
+              <tr>
+                <th className="py-2.5 px-3.5">Faculty</th>
+                <th className="py-2.5 px-3.5">Emp ID</th>
+                <th className="py-2.5 px-3.5">Designation</th>
+                <th className="py-2.5 px-3.5">Experience</th>
+                <th className="py-2.5 px-3.5">Assigned Courses</th>
+                <th className="py-2.5 px-3.5 text-right">Attendance</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-200 font-normal">
+              {filteredFaculty.slice(0, 6).map((f) => (
+                <tr key={f.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3.5">
                     <div className="flex items-center gap-2.5">
                       <Avatar src={f.avatar} name={f.name} size="xs" shape="control" />

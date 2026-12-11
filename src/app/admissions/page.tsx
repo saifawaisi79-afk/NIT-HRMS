@@ -64,6 +64,7 @@ export default function AdmissionsPage() {
         <Button
           variant="secondary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => showToast("Admissions Exported", "Candidate rank list CSV downloaded.")}
           leftIcon={<Download className="w-3.5 h-3.5" />}
         >
@@ -85,7 +86,7 @@ export default function AdmissionsPage() {
             />
           </div>
 
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs overflow-x-auto">
+          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs max-w-full overflow-x-auto self-start sm:self-auto">
             {["All", "Applied", "Under Review", "Approved", "Admitted"].map((st) => (
               <button
                 key={st}
@@ -106,14 +107,14 @@ export default function AdmissionsPage() {
           <table className="w-full text-xs text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
-                <th className="py-2.5 px-3.5">App Number</th>
-                <th className="py-2.5 px-3.5">Applicant Name</th>
-                <th className="py-2.5 px-3.5">Program Applied</th>
-                <th className="py-2.5 px-3.5">Entrance Exam</th>
-                <th className="py-2.5 px-3.5 text-right">Rank</th>
-                <th className="py-2.5 px-3.5">Category</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Action</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">App Number</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Applicant Name</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Program Applied</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Entrance Exam</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Rank</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Category</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Status</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">
@@ -124,7 +125,7 @@ export default function AdmissionsPage() {
                     <p className="font-medium text-neutral-900 whitespace-nowrap">{adm.fullName}</p>
                     <p className="text-[11px] text-neutral-500 whitespace-nowrap">{adm.email} • {adm.phone}</p>
                   </td>
-                  <td className="py-2.5 px-3.5 text-neutral-700">{adm.program}</td>
+                  <td className="py-2.5 px-3.5 text-neutral-700 min-w-[200px]">{adm.program}</td>
                   <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">{adm.entranceExam}</td>
                   <td className="py-2.5 px-3.5 text-right font-mono font-medium text-neutral-900 tabular-nums whitespace-nowrap">
                     #{adm.rank}

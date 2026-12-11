@@ -50,6 +50,7 @@ export default function AuditLogsPage() {
         <Button
           variant="secondary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => showToast("Audit Logs Exported", "Compliance audit log CSV downloaded.")}
           leftIcon={<Download className="w-3.5 h-3.5" />}
         >
@@ -89,23 +90,23 @@ export default function AuditLogsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-                <th className="py-2.5 px-3">Timestamp</th>
-                <th className="py-2.5 px-3">Acting User</th>
-                <th className="py-2.5 px-3">Role</th>
-                <th className="py-2.5 px-3">Action Performed</th>
-                <th className="py-2.5 px-3">System Module</th>
-                <th className="py-2.5 px-3 text-right">IP Address</th>
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
+              <tr>
+                <th className="py-2.5 px-3 whitespace-nowrap">Timestamp</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Acting User</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Role</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Action Performed</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">System Module</th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">IP Address</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-neutral-50 transition-colors">
+                <tr key={log.id} className="h-11 hover:bg-row-hover transition-colors">
                   <td className="py-2.5 px-3 text-neutral-500 font-mono text-[11px] tabular-nums whitespace-nowrap">{log.timestamp}</td>
-                  <td className="py-2.5 px-3 font-medium text-neutral-900">{log.user}</td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-3 font-medium text-neutral-900 whitespace-nowrap">{log.user}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap">
                     <Badge
                       variant={
                         log.role === "Super Admin"
@@ -118,9 +119,9 @@ export default function AuditLogsPage() {
                       {log.role}
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-3 text-neutral-700">{log.action}</td>
-                  <td className="py-2.5 px-3 font-medium text-brand-700">{log.module}</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-neutral-500 text-[11px] tabular-nums">
+                  <td className="py-2.5 px-3 text-neutral-700 min-w-[220px]">{log.action}</td>
+                  <td className="py-2.5 px-3 font-medium text-brand-700 whitespace-nowrap">{log.module}</td>
+                  <td className="py-2.5 px-3 text-right font-mono text-neutral-500 text-[11px] tabular-nums whitespace-nowrap">
                     {log.ipAddress}
                   </td>
                 </tr>

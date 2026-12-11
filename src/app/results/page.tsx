@@ -49,6 +49,7 @@ export default function ResultsPage() {
         <Button
           variant="secondary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => showToast("Marksheet Downloaded", "Official grade sheet PDF generated.")}
           leftIcon={<Download className="w-3.5 h-3.5" />}
         >
@@ -58,28 +59,28 @@ export default function ResultsPage() {
 
       {/* SGPA / CGPA Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Semester SGPA</span>
-          <p className="stat-value mt-1">{sgpa}</p>
-          <span className="text-[11px] text-success font-medium block mt-1">First Class with Distinction</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Semester SGPA</span>
+          <p className="stat-value mt-1 whitespace-nowrap">{sgpa}</p>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">First Class with Distinction</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Cumulative CGPA</span>
-          <p className="stat-value mt-1">8.92</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Semesters 1 through 4</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Cumulative CGPA</span>
+          <p className="stat-value mt-1 whitespace-nowrap">8.92</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Semesters 1 through 4</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Credits Earned</span>
-          <p className="stat-value mt-1">{totalCredits}</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">100% Cleared</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Credits Earned</span>
+          <p className="stat-value mt-1 whitespace-nowrap">{totalCredits}</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">100% Cleared</span>
         </div>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Active Backlogs</span>
-          <p className="stat-value text-success mt-1">0</p>
-          <span className="text-[11px] text-success font-medium block mt-1">All Courses Cleared</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Active Backlogs</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">0</p>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">All Courses Cleared</span>
         </div>
       </div>
 
@@ -116,14 +117,14 @@ export default function ResultsPage() {
           <table className="w-full text-xs text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
               <tr>
-                <th className="py-2.5 px-3.5">Course Code</th>
-                <th className="py-2.5 px-3.5">Course Title</th>
-                <th className="py-2.5 px-3.5 text-center">Credits</th>
-                <th className="py-2.5 px-3.5 text-center">CIE (50)</th>
-                <th className="py-2.5 px-3.5 text-center">SEE (50)</th>
-                <th className="py-2.5 px-3.5 text-right">Total (100)</th>
-                <th className="py-2.5 px-3.5 text-center">Grade</th>
-                <th className="py-2.5 px-3.5 text-right">Grade Points</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Course Code</th>
+                <th className="py-2.5 px-3.5 whitespace-nowrap">Course Title</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Credits</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">CIE (50)</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">SEE (50)</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Total (100)</th>
+                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Grade</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Grade Points</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">

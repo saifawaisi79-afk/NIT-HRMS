@@ -98,8 +98,8 @@ export default function FacultyDashboard() {
                 Active Faculty
               </Badge>
             </div>
-            <p className="text-xs text-neutral-600 mt-0.5 truncate">
-              {facultyInfo.designation} • Emp ID: <span className="font-mono text-[11px] font-semibold text-neutral-900">{facultyInfo.empId}</span>
+            <p className="text-xs text-neutral-600 mt-0.5 leading-snug">
+              {facultyInfo.designation} • Emp ID: <span className="font-mono text-[11px] font-semibold text-neutral-900 whitespace-nowrap">{facultyInfo.empId}</span>
             </p>
             <p className="text-[11px] text-neutral-500 mt-0.5">
               Department of {facultyInfo.department} • Room CS-310
@@ -123,56 +123,56 @@ export default function FacultyDashboard() {
 
       {/* 4 Core Operational Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Classes Today
             </span>
             <BookOpen className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {facultyInfo.classesToday} Sessions
           </p>
-          <span className="text-[11px] text-warning font-medium block mt-1">1 Session Pending Mark</span>
+          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">1 Session Pending Mark</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Assigned Students
             </span>
             <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {facultyInfo.assignedStudents} Students
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Semester V (Sec A &amp; B)</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Semester V (Sec A &amp; B)</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Avg Attendance Rate
             </span>
             <CalendarCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {facultyInfo.avgAttendance}%
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">Above 85% Institute Benchmark</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Above 85% Institute Benchmark</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Weekly Workload
             </span>
             <Clock className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {facultyInfo.teachingHours} Hours
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">AICTE Guideline: 16 hrs</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">AICTE Guideline: 16 hrs</span>
         </div>
       </div>
 

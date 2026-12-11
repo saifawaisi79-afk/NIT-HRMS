@@ -97,6 +97,7 @@ export default function LeavesPage() {
         <Button
           variant="primary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => setIsApplyModalOpen(true)}
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
@@ -106,25 +107,25 @@ export default function LeavesPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Total Applications</span>
-          <p className="stat-value mt-1">{leaves.length}</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Current Semester</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Total Applications</span>
+          <p className="stat-value mt-1 whitespace-nowrap">{leaves.length}</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Current Semester</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-warning block">Pending Review</span>
-          <p className="stat-value text-warning mt-1">{pendingCount}</p>
-          <span className="text-[11px] text-warning font-medium block mt-1">Action required</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-warning flex items-center min-h-[30px] sm:min-h-0">Pending Review</span>
+          <p className="stat-value text-warning mt-1 whitespace-nowrap">{pendingCount}</p>
+          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">Action required</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label text-success block">Sanctioned</span>
-          <p className="stat-value text-success mt-1">{approvedCount}</p>
-          <span className="text-[11px] text-success font-medium block mt-1">Processed</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label text-success flex items-center min-h-[30px] sm:min-h-0">Sanctioned</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">{approvedCount}</p>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Processed</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Average Turnaround</span>
-          <p className="stat-value mt-1">4.2 Hrs</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Fast track processing</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Average Turnaround</span>
+          <p className="stat-value mt-1 whitespace-nowrap">4.2 Hrs</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Fast track processing</span>
         </div>
       </div>
 

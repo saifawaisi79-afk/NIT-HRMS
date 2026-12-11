@@ -130,14 +130,13 @@ export default function TimetablePage() {
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="inline-flex rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
+      <div className="inline-flex max-w-full overflow-x-auto rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
         <button
           onClick={() => setActiveViewMode("official")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-            activeViewMode === "official"
-              ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-              : "text-neutral-600 hover:text-neutral-900"
-          }`}
+          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${activeViewMode === "official"
+            ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+            : "text-neutral-600 hover:text-neutral-900"
+            }`}
         >
           <Building className="w-3.5 h-3.5 text-brand-700" strokeWidth={1.5} />
           <span>NIT Official Master Document (Sem 6 &amp; 8)</span>
@@ -145,11 +144,10 @@ export default function TimetablePage() {
 
         <button
           onClick={() => setActiveViewMode("interactive")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-            activeViewMode === "interactive"
-              ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-              : "text-neutral-600 hover:text-neutral-900"
-          }`}
+          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${activeViewMode === "interactive"
+            ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+            : "text-neutral-600 hover:text-neutral-900"
+            }`}
         >
           <Layers className="w-3.5 h-3.5 text-brand-700" strokeWidth={1.5} />
           <span>Interactive Class Scheduler</span>
@@ -465,11 +463,10 @@ export default function TimetablePage() {
                     <button
                       key={sec}
                       onClick={() => setSelectedSection(sec)}
-                      className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors ${
-                        selectedSection === sec
-                          ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-                          : "text-neutral-600 hover:text-neutral-900"
-                      }`}
+                      className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors ${selectedSection === sec
+                        ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+                        : "text-neutral-600 hover:text-neutral-900"
+                        }`}
                     >
                       {sec}
                     </button>

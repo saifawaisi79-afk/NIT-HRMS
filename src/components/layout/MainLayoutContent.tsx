@@ -42,7 +42,7 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
 
       {/* Main content — offset right of sidebar on lg+, padded top for topbar */}
       <main id="main-content" tabIndex={-1} className="lg:pl-64 min-h-screen focus:outline-none">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto overflow-x-hidden">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto overflow-x-clip">
           {children}
         </div>
       </main>

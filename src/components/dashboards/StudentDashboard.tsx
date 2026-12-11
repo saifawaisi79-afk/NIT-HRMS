@@ -81,11 +81,12 @@ export default function StudentDashboard() {
                 Enrolled Active
               </Badge>
             </div>
-            <p className="text-xs text-neutral-600 mt-0.5 truncate">
-              Roll No / USN: <span className="font-mono text-[11px] font-semibold text-neutral-900">{studentInfo.usn}</span> • {studentInfo.program}
+            <p className="text-xs text-neutral-600 mt-0.5 leading-snug">
+              Roll No / USN: <span className="font-mono text-[11px] font-semibold text-neutral-900 whitespace-nowrap">{studentInfo.usn}</span> • {studentInfo.program}
             </p>
-            <p className="text-[11px] text-neutral-500 mt-0.5">
-              {studentInfo.semester} ({studentInfo.section}) • Academic Session: {studentInfo.academicYear}
+            <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">
+              {studentInfo.semester} ({studentInfo.section}) • Academic Session:{" "}
+              <span className="whitespace-nowrap">{studentInfo.academicYear}</span>
             </p>
           </div>
         </div>
@@ -124,56 +125,56 @@ export default function StudentDashboard() {
 
       {/* 4 Information-Dense Academic Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Overall Attendance
             </span>
             <CalendarCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {studentInfo.overallAttendance}%
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">Eligible for CIE-1</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Eligible for CIE-1</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Cumulative CGPA
             </span>
             <Award className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {studentInfo.cgpa}
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">Rank 4 in Section A</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Rank 4 in Section A</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Course Credits
             </span>
             <BookOpen className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             24 Credits
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">6 Registered Courses</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">6 Registered Courses</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Semester Fee Dues
             </span>
             <IndianRupee className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {isFeeCleared ? "₹0" : `₹${studentFee.pendingAmount.toLocaleString("en-IN")}`}
           </p>
-          <span className={`text-[11px] font-medium block mt-1 ${isFeeCleared ? "text-success" : isOverdue ? "text-danger" : "text-warning"}`}>
+          <span className={`text-[11px] font-medium block mt-auto pt-1 ${isFeeCleared ? "text-success" : isOverdue ? "text-danger" : "text-warning"}`}>
             {isFeeCleared ? "Clearance Approved" : isOverdue ? `Overdue by ${overdueDays} days` : `Due ${studentFee.dueDate}`}
           </span>
         </div>

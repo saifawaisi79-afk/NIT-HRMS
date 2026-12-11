@@ -351,8 +351,8 @@ export default function AttendancePage() {
       </div>
 
       {/* Quick Search */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="relative w-full max-w-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative w-full sm:max-w-xs">
           <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -362,7 +362,7 @@ export default function AttendancePage() {
             className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 placeholder:text-neutral-400"
           />
         </div>
-        <p className="text-[11px] text-neutral-500 font-mono tabular-nums">
+        <p className="text-[11px] text-neutral-500 font-mono tabular-nums whitespace-nowrap">
           Showing {displayedStudents.length} of {totalInClass} enrolled
         </p>
       </div>
@@ -382,11 +382,11 @@ export default function AttendancePage() {
             <table className="w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em]">
                 <tr>
-                  <th className="py-2.5 px-3.5 w-12 text-center">#</th>
-                  <th className="py-2.5 px-3.5">Student Name</th>
-                  <th className="py-2.5 px-3.5">Roll No / USN</th>
-                  <th className="py-2.5 px-3.5">Cumulative Rate</th>
-                  <th className="py-2.5 px-3.5 text-center">Session Attendance Status</th>
+                  <th className="py-2.5 px-3.5 w-12 text-center whitespace-nowrap">#</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Student Name</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Roll No / USN</th>
+                  <th className="py-2.5 px-3.5 whitespace-nowrap">Cumulative Rate</th>
+                  <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Session Attendance Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 font-normal">

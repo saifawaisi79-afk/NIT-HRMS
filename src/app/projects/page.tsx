@@ -92,6 +92,7 @@ export default function ProjectsPage() {
         <Button
           variant="primary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => setIsAddModalOpen(true)}
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
@@ -106,11 +107,10 @@ export default function ProjectsPage() {
             <button
               key={dom}
               onClick={() => setSelectedDomain(dom)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${
-                selectedDomain === dom
-                  ? "bg-brand-50 text-brand-700 border-brand-100"
-                  : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
-              }`}
+              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap ${selectedDomain === dom
+                ? "bg-brand-50 text-brand-700 border-brand-100"
+                : "border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
+                }`}
             >
               {dom === "All" ? "All Domains" : dom}
             </button>

@@ -60,56 +60,56 @@ export default function AdminDashboard() {
 
       {/* 4 Summary Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Enrolled Students
             </span>
             <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {department.totalStudents}
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">B.Tech Semesters 1–8</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">B.Tech Semesters 1–8</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Faculty Strength
             </span>
             <UserCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {department.totalFaculty}
           </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-1">100% Ph.D / M.Tech Scale</span>
+          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">100% Ph.D / M.Tech Scale</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Fee Collection Ratio
             </span>
             <IndianRupee className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             {collectionPercentage}%
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">₹{(totalPaid / 100000).toFixed(1)}L of ₹{(totalTarget / 100000).toFixed(1)}L</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">₹{(totalPaid / 100000).toFixed(1)}L of ₹{(totalTarget / 100000).toFixed(1)}L</span>
         </div>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
+          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
             <span className="overline-label">
               Payroll Ledger
             </span>
             <CreditCard className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
           </div>
-          <p className="stat-value mt-1.5">
+          <p className="stat-value mt-1.5 whitespace-nowrap">
             ₹1.24 Cr
           </p>
-          <span className="text-[11px] text-success font-medium block mt-1">August Cycle Disbursed</span>
+          <span className="text-[11px] text-success font-medium block mt-auto pt-1">August Cycle Disbursed</span>
         </div>
       </div>
 

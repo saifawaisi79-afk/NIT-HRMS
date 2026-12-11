@@ -91,6 +91,7 @@ export default function SubjectsPage() {
         <Button
           variant="primary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={() => setIsAddModalOpen(true)}
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >

@@ -106,6 +106,7 @@ export default function ExamsPage() {
         <Button
           variant="primary"
           size="sm"
+          className="self-start sm:self-auto shrink-0"
           onClick={handleSaveMarks}
           leftIcon={<FileCheck className="w-3.5 h-3.5" />}
         >
@@ -115,25 +116,25 @@ export default function ExamsPage() {
 
       {/* Analytics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Class Pass Rate</span>
-          <p className="stat-value text-success mt-1">{passPercent}%</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">0 academic failures</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Class Pass Rate</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">{passPercent}%</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">0 academic failures</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Average Score</span>
-          <p className="stat-value mt-1">{avgScore} / 100</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Grade A Average</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Average Score</span>
+          <p className="stat-value mt-1 whitespace-nowrap">{avgScore} / 100</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Grade A Average</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Highest Score</span>
-          <p className="stat-value text-brand-700 mt-1">98 / 100</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Ananya Patel (1NT23CS002)</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Highest Score</span>
+          <p className="stat-value text-brand-700 mt-1 whitespace-nowrap">98 / 100</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Ananya Patel (1NT23CS002)</span>
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200">
-          <span className="overline-label block">Moderation Status</span>
-          <p className="stat-value text-success mt-1">Verified</p>
-          <span className="text-[11px] text-neutral-500 block mt-1">Faculty moderation complete</span>
+        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
+          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Moderation Status</span>
+          <p className="stat-value text-success mt-1 whitespace-nowrap">Verified</p>
+          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Faculty moderation complete</span>
         </div>
       </div>
 

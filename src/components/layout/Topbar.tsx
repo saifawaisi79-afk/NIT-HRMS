@@ -534,7 +534,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
         });
         const data = await res.json();
         if (data.success) setUnreadMsgCount(data.data.total);
-      } catch {}
+      } catch { }
     };
     fetchUnread();
     const interval = setInterval(fetchUnread, 5000);
@@ -592,9 +592,9 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
 
   const initials =
     currentRole === "HOD" ? "RK"
-    : currentRole === "Faculty" ? "PS"
-    : currentRole === "Student" ? "SA"
-    : "AD";
+      : currentRole === "Faculty" ? "PS"
+        : currentRole === "Student" ? "SA"
+          : "AD";
 
   const [showLogoMenu, setShowLogoMenu] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -606,13 +606,13 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
   return (
     <>
       <header className="sticky top-0 z-50 bg-surface border-b border-neutral-200 shadow-card px-3 sm:px-4 lg:px-6 h-12 flex items-center transition-all duration-150">
-        <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+        <div className="w-full flex items-center justify-between gap-3">
 
           {/* ── LEFT: Brand Logo & Wordmark ── */}
           <div className="flex items-center gap-2.5 shrink-0 relative">
             <button
               onClick={() => setShowLogoMenu(!showLogoMenu)}
-              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[6px] p-0.5"
+              className="flex items-center gap-2 min-h-[40px] lg:min-h-0 px-1 -ml-1 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[6px] py-0.5"
               title="CSE Nexus — NIT"
             >
               <div className="w-7 h-7 rounded-[6px] bg-brand-700 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
@@ -669,13 +669,12 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   <button
                     type="button"
                     onClick={() => setActiveDropdown(isOpen ? null : group.key)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-ring border ${
-                      isActive
-                        ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
-                        : isOpen
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-ring border ${isActive
+                      ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
+                      : isOpen
                         ? "bg-surface-subtle text-neutral-900 border-neutral-200"
                         : "border-transparent text-neutral-600 hover:text-brand-700 hover:bg-brand-50"
-                    }`}
+                      }`}
                   >
                     <span>{group.label}</span>
                     <ChevronDown
@@ -699,17 +698,15 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                               key={item.label}
                               href={item.href}
                               onClick={() => setActiveDropdown(null)}
-                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors border ${
-                                active
-                                  ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
-                                  : "border-transparent text-neutral-700 hover:text-neutral-900 hover:bg-surface-subtle font-normal"
-                              }`}
+                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors border ${active
+                                ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
+                                : "border-transparent text-neutral-700 hover:text-neutral-900 hover:bg-surface-subtle font-normal"
+                                }`}
                             >
                               <Icon
                                 strokeWidth={1.5}
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  active ? "text-brand-700" : "text-neutral-400"
-                                }`}
+                                className={`w-3.5 h-3.5 shrink-0 ${active ? "text-brand-700" : "text-neutral-400"
+                                  }`}
                               />
                               <span>{item.label}</span>
                               {active && (
@@ -779,7 +776,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               {showNotifications && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
-                  <div className="absolute right-0 mt-1.5 w-72 p-2 bg-surface rounded-[10px] shadow-popover border border-neutral-200 z-50 animate-fade-in text-xs">
+                  <div className="fixed left-4 right-4 top-14 sm:left-auto sm:right-0 sm:top-auto sm:absolute mt-1.5 sm:w-72 p-2 bg-surface rounded-[10px] shadow-popover border border-neutral-200 z-50 animate-fade-in text-xs">
                     <div className="flex items-center justify-between pb-1.5 border-b border-neutral-200 mb-1.5 px-1">
                       <span className="font-semibold text-neutral-800">Notifications</span>
                       <button
