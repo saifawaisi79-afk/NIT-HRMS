@@ -29,7 +29,7 @@ export const TableHeader: React.FC<React.HTMLAttributes<HTMLTableSectionElement>
 }) => {
   return (
     <thead
-      className={`sticky top-0 z-10 bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em] select-none ${className}`}
+      className={`sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase text-[11px] tracking-[0.06em] select-none ${className}`}
       {...props}
     >
       {children}
@@ -44,7 +44,7 @@ export const TableBody: React.FC<React.HTMLAttributes<HTMLTableSectionElement>> 
 }) => {
   return (
     <tbody
-      className={`divide-y divide-neutral-200/80 bg-surface font-normal text-neutral-800 ${className}`}
+      className={`divide-y divide-neutral-200 bg-surface font-normal text-neutral-900 ${className}`}
       {...props}
     >
       {children}
@@ -59,7 +59,7 @@ export const TableRow: React.FC<React.HTMLAttributes<HTMLTableRowElement>> = ({
 }) => {
   return (
     <tr
-      className={`h-11 hover:bg-neutral-100/60 transition-colors duration-150 ${className}`}
+      className={`h-11 hover:bg-row-hover transition-colors duration-150 ${className}`}
       {...props}
     >
       {children}

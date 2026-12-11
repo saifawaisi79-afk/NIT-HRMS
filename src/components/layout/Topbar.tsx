@@ -615,12 +615,12 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
               className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 rounded-[6px] p-0.5"
               title="CSE Nexus — NIT"
             >
-              <div className="w-7 h-7 rounded-[6px] bg-brand-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
+              <div className="w-7 h-7 rounded-[6px] bg-brand-700 text-white flex items-center justify-center font-semibold text-xs shrink-0 tracking-tight">
                 NIT
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold text-neutral-900 tracking-tight font-sans">CSE Nexus</span>
-                <span className="text-[11px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[6px] bg-brand-50 border border-brand-200 hidden sm:inline">
+                <span className="text-[11px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[6px] bg-brand-50 border border-brand-100 hidden sm:inline">
                   {portal}
                 </span>
               </div>
@@ -669,12 +669,12 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                   <button
                     type="button"
                     onClick={() => setActiveDropdown(isOpen ? null : group.key)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-ring border ${
                       isActive
-                        ? "bg-brand-50 text-brand-700 font-semibold"
+                        ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
                         : isOpen
-                        ? "bg-neutral-100 text-neutral-900"
-                        : "text-neutral-600 hover:text-brand-700 hover:bg-brand-50"
+                        ? "bg-surface-subtle text-neutral-900 border-neutral-200"
+                        : "border-transparent text-neutral-600 hover:text-brand-700 hover:bg-brand-50"
                     }`}
                   >
                     <span>{group.label}</span>
@@ -699,10 +699,10 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                               key={item.label}
                               href={item.href}
                               onClick={() => setActiveDropdown(null)}
-                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors ${
+                              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors border ${
                                 active
-                                  ? "bg-brand-50 text-brand-700 font-semibold"
-                                  : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 font-normal"
+                                  ? "bg-brand-50 text-brand-700 border-brand-100 font-semibold"
+                                  : "border-transparent text-neutral-700 hover:text-neutral-900 hover:bg-surface-subtle font-normal"
                               }`}
                             >
                               <Icon
@@ -751,7 +751,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
             >
               <MessageSquare strokeWidth={1.5} className="w-3.5 h-3.5" />
               {unreadMsgCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-brand-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
+                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] bg-danger-solid text-white rounded-full text-[9px] font-bold flex items-center justify-center ring-2 ring-surface px-0.5 tabular-nums">
                   {unreadMsgCount > 9 ? "9+" : unreadMsgCount}
                 </span>
               )}
@@ -819,7 +819,7 @@ export default function Topbar({ onOpenMobileMenu }: { onOpenMobileMenu?: () => 
                 title={profileLabel}
                 aria-label={profileLabel}
               >
-                <span className="w-5 h-5 rounded-[6px] bg-brand-50 text-brand-700 border border-brand-200 font-semibold text-[10px] flex items-center justify-center">
+                <span className="w-5 h-5 rounded-[6px] bg-brand-100 text-brand-800 border border-brand-200 font-semibold text-[10px] flex items-center justify-center">
                   {initials}
                 </span>
                 <span className="hidden xl:inline text-xs font-medium text-neutral-700 max-w-[90px] truncate">

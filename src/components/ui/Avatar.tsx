@@ -55,8 +55,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const toneMap = {
-    neutral: "bg-neutral-100 text-neutral-700 border-neutral-200",
-    brand: "bg-brand-50 text-brand-700 border-brand-200",
+    neutral: "bg-brand-100 text-brand-800 border-brand-200",
+    brand: "bg-brand-100 text-brand-800 border-brand-200",
   };
 
   const hasValidSrc = Boolean(src && src.trim().length > 0 && !imgFailed);

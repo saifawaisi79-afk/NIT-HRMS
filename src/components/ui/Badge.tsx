@@ -1,7 +1,7 @@
 import React from "react";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "neutral" | "success" | "warning" | "danger" | "info" | "brand";
+  variant?: "neutral" | "success" | "warning" | "danger" | "info" | "brand" | "accent";
   size?: "sm" | "md";
   dot?: boolean;
 }
@@ -23,12 +23,13 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variantStyles = {
-    neutral: "bg-neutral-100 text-neutral-700 border-neutral-200",
+    neutral: "bg-surface-subtle text-neutral-600 border-neutral-200",
     success: "bg-success-bg text-success border-success-border",
     warning: "bg-warning-bg text-warning border-warning-border",
     danger: "bg-danger-bg text-danger border-danger-border",
     info: "bg-info-bg text-info border-info-border",
-    brand: "bg-brand-50 text-brand-700 border-brand-200",
+    brand: "bg-brand-50 text-brand-700 border-brand-100",
+    accent: "bg-accent-100 text-accent-700 border-accent-200",
   };
 
   const dotColors = {
@@ -37,7 +38,8 @@ export const Badge: React.FC<BadgeProps> = ({
     warning: "bg-warning-solid",
     danger: "bg-danger-solid",
     info: "bg-info-solid",
-    brand: "bg-brand-600",
+    brand: "bg-brand-500",
+    accent: "bg-accent-500",
   };
 
   return (

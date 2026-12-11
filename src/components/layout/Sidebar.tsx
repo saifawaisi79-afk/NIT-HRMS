@@ -237,23 +237,23 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
       )}
 
       <aside
-        className={`fixed top-12 bottom-0 left-0 z-40 flex flex-col w-64 bg-surface-subtle border-r border-neutral-200 transition-transform duration-150 ease-out lg:translate-x-0 ${
+        className={`fixed top-12 bottom-0 left-0 z-40 flex flex-col w-64 bg-sidebar-bg border-r border-sidebar-border transition-transform duration-150 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-modal" : "-translate-x-full"
         }`}
       >
         {/* Department Badge Strip */}
-        <div className="px-3.5 py-2.5 border-b border-neutral-200 bg-surface flex items-center justify-between">
+        <div className="px-3.5 py-2.5 border-b border-sidebar-border bg-sidebar-surface flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-success-solid shrink-0" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-neutral-900 truncate">Odd Sem 2026-27</p>
-              <p className="text-[11px] text-neutral-500 truncate">Computer Science &amp; Engg.</p>
+              <p className="text-xs font-semibold text-white truncate">Odd Sem 2026-27</p>
+              <p className="text-[11px] text-sidebar-label truncate">Computer Science &amp; Engg.</p>
             </div>
           </div>
           {activePortal && (
             <button
               onClick={exitPortal}
-              className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 px-2.5 py-2 lg:px-2 lg:py-0.5 min-h-[36px] lg:min-h-0 rounded-[6px] border border-neutral-200 bg-surface hover:bg-neutral-100 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="text-[11px] font-medium text-sidebar-text hover:text-white px-2.5 py-2 lg:px-2 lg:py-0.5 min-h-[36px] lg:min-h-0 rounded-[6px] border border-sidebar-border bg-sidebar-hover hover:bg-sidebar-active-bg transition duration-150 focus-visible:outline-none focus-ring"
               title="Switch Workspace Portal"
             >
               Switch
@@ -265,7 +265,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
         <div className="flex-1 px-2.5 py-3 overflow-y-auto space-y-4">
           {navigationSections.map((section) => (
             <div key={section.title} className="space-y-0.5">
-              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-neutral-500 uppercase">
+              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-sidebar-label uppercase">
                 {section.title}
               </p>
               <nav className="space-y-0.5">
@@ -277,23 +277,23 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileOpen && setMobileOpen(false)}
-                      className={`flex items-center justify-between px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs rounded-[6px] transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                      className={`flex items-center justify-between px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs rounded-[6px] transition-all duration-150 group focus-visible:outline-none focus-ring ${
                         isActive
-                          ? "bg-surface text-brand-700 border border-brand-200 border-l-[3px] border-l-brand-600 font-semibold shadow-card pl-2"
-                          : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent border-l-[3px] border-l-transparent pl-2 font-normal"
+                          ? "bg-sidebar-active-bg text-white border border-sidebar-active-border border-l-[3px] border-l-brand-500 font-semibold pl-2"
+                          : "text-sidebar-text hover:text-white hover:bg-sidebar-hover border border-transparent border-l-[3px] border-l-transparent pl-2 font-normal"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 truncate">
                         <Icon
                           strokeWidth={1.5}
-                          className={`w-[17px] h-[17px] shrink-0 ${
-                            isActive ? "text-brand-700" : "text-neutral-500 group-hover:text-neutral-800"
+                          className={`w-[17px] h-[17px] shrink-0 transition-opacity ${
+                            isActive ? "text-white opacity-100" : "text-sidebar-text opacity-80 group-hover:opacity-100"
                           }`}
                         />
                         <span className="truncate">{item.name}</span>
                       </div>
                       {item.badge && (
-                        <span className="text-[11px] px-1.5 py-0.5 rounded-[6px] font-mono tabular-nums bg-neutral-100 text-neutral-600 border border-neutral-200 leading-none">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-[6px] font-mono tabular-nums bg-sidebar-hover text-sidebar-text border border-sidebar-border leading-none">
                           {item.badge}
                         </span>
                       )}
@@ -306,22 +306,22 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen }: SidebarPr
         </div>
 
         {/* User Card & Sign Out */}
-        <div className="p-2.5 border-t border-neutral-200 bg-surface-subtle">
-          <div className="flex items-center gap-2.5 p-2 rounded-[8px] bg-surface border border-neutral-200 shadow-card mb-2">
+        <div className="p-2.5 border-t border-sidebar-border bg-sidebar-surface">
+          <div className="flex items-center gap-2.5 p-2 rounded-[8px] bg-sidebar-bg border border-sidebar-border mb-2">
             <Avatar src={currentUser.avatar} name={currentUser.name} size="md" tone="brand" shape="control" />
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-neutral-900 truncate">{currentUser.name}</p>
-              <p className="text-[11px] text-neutral-500 truncate">{currentUser.designation}</p>
+              <p className="text-xs font-semibold text-white truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-sidebar-label truncate">{currentUser.designation}</p>
             </div>
-            <span className="text-[10px] font-medium text-brand-700 px-1.5 py-0.5 rounded-[6px] bg-brand-50 border border-brand-200 shrink-0 whitespace-nowrap">
+            <span className="text-[10px] font-medium text-sidebar-text px-1.5 py-0.5 rounded-[6px] bg-sidebar-active-bg border border-sidebar-active-border shrink-0 whitespace-nowrap">
               {activePortal || currentRole}
             </span>
           </div>
           <Link
             href="/login"
-            className="flex items-center gap-2 px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs text-neutral-600 rounded-[6px] hover:bg-neutral-100 hover:text-neutral-900 transition-colors duration-150 w-full font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            className="flex items-center gap-2 px-2.5 py-2.5 lg:py-1.5 min-h-[42px] lg:min-h-0 text-xs text-sidebar-text rounded-[6px] hover:bg-sidebar-hover hover:text-white transition-colors duration-150 w-full font-medium focus-visible:outline-none focus-ring"
           >
-            <LogOut strokeWidth={1.5} className="w-4 h-4 text-neutral-500" />
+            <LogOut strokeWidth={1.5} className="w-4 h-4 text-sidebar-text opacity-80" />
             <span>Sign Out / Switch</span>
           </Link>
         </div>

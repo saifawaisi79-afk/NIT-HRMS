@@ -26,9 +26,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             id={id}
             ref={ref}
-            className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 focus:ring-offset-1 focus:ring-offset-surface disabled:bg-neutral-100 disabled:text-neutral-400 ${
+            className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 placeholder:text-neutral-400 focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] disabled:bg-surface-subtle disabled:text-neutral-500 ${
               Icon ? "pl-8 pr-3" : "px-3"
-            } ${error ? "border-danger focus:ring-danger focus:border-danger" : "border-neutral-300 hover:border-neutral-400"} ${className}`}
+            } ${error ? "border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)]" : "border-neutral-300 hover:border-neutral-400"} ${className}`}
             {...props}
           />
         </div>
@@ -62,8 +62,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           id={id}
           ref={ref}
-          className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 focus:ring-offset-1 focus:ring-offset-surface px-3 disabled:bg-neutral-100 disabled:text-neutral-400 ${
-            error ? "border-danger focus:ring-danger focus:border-danger" : "border-neutral-300 hover:border-neutral-400"
+          className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] px-3 disabled:bg-surface-subtle disabled:text-neutral-500 ${
+            error ? "border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)]" : "border-neutral-300 hover:border-neutral-400"
           } ${className}`}
           {...props}
         >
@@ -101,9 +101,9 @@ export const Switch: React.FC<SwitchProps> = ({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 ${
+      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:opacity-50 ${
         checked
-          ? "bg-brand-600 border-brand-700"
+          ? "bg-brand-700 border-brand-800"
           : "bg-neutral-200 border-neutral-300"
       }`}
     >
