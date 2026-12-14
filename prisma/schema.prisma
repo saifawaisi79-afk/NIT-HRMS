@@ -5,12 +5,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id           String        @id @default(uuid())
+  id           String        @id @default(uuid()) @map("_id")
   email        String        @unique
   passwordHash String
   name         String
@@ -20,13 +20,13 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
-  faculty      Faculty?
-  student      Student?
+  faculty      Faculty[]
+  student      Student[]
   notifications Notification[]
 }
 
 model Department {
-  id          String    @id @default("dept-cse")
+  id          String    @id @default("dept-cse") @map("_id")
   code        String    @unique @default("CSE")
   name        String    @default("Computer Science & Engineering")
   hodName     String    @default("Dr. Ramesh Kumar")
@@ -39,8 +39,8 @@ model Department {
 }
 
 model Faculty {
-  id              String         @id @default(uuid())
-  userId          String?        @unique
+  id              String         @id @default(uuid()) @map("_id")
+  userId          String?
   user            User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   employeeId      String         @unique // e.g. "CSE-FAC-014"
   name            String
@@ -67,11 +67,13 @@ model Faculty {
   guidedProjects  Project[]
   studyMaterials  StudyMaterial[]
   assignments     Assignment[]
+
+  @@index([userId])
 }
 
 model Student {
-  id              String         @id @default(uuid())
-  userId          String?        @unique
+  id              String         @id @default(uuid()) @map("_id")
+  userId          String?
   user            User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   usn             String         @unique // e.g. "1NT23CS001"
   name            String
@@ -98,10 +100,12 @@ model Student {
   examResults       ExamResult[]
   submissions       AssignmentSubmission[]
   placementApps     PlacementApplication[]
+
+  @@index([userId])
 }
 
 model Subject {
-  id          String          @id @default(uuid())
+  id          String          @id @default(uuid()) @map("_id")
   code        String          @unique // e.g. "CS501"
   name        String          // e.g. "Database Management Systems"
   credits     Int             @default(4)
@@ -121,7 +125,7 @@ model Subject {
 }
 
 model Attendance {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   studentId   String
   student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   subjectId   String
@@ -133,7 +137,7 @@ model Attendance {
 }
 
 model TimetableSlot {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   dayOfWeek   String   // "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
   periodIndex Int      // 1, 2, 3, 4, 5, 6, 7
   startTime   String   // "09:00 AM"
@@ -148,7 +152,7 @@ model TimetableSlot {
 }
 
 model LeaveRequest {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   applicantType String // "FACULTY" or "STUDENT"
   applicantName String
   applicantId   String // FacultyId or StudentId
@@ -164,7 +168,7 @@ model LeaveRequest {
 }
 
 model Exam {
-  id          String       @id @default(uuid())
+  id          String       @id @default(uuid()) @map("_id")
   name        String       // "Internal Assessment 1 (CIE-1)", "Mid-Term", "Semester End Exam"
   type        String       // "Internal", "External", "Practical", "Viva"
   semester    Int
@@ -176,7 +180,7 @@ model Exam {
 }
 
 model ExamResult {
-  id            String  @id @default(uuid())
+  id            String  @id @default(uuid()) @map("_id")
   examId        String
   exam          Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
   studentId     String
@@ -189,7 +193,7 @@ model ExamResult {
 }
 
 model Assignment {
-  id          String                 @id @default(uuid())
+  id          String                 @id @default(uuid()) @map("_id")
   title       String
   description String
   subjectId   String
@@ -203,7 +207,7 @@ model Assignment {
 }
 
 model AssignmentSubmission {
-  id           String     @id @default(uuid())
+  id           String     @id @default(uuid()) @map("_id")
   assignmentId String
   assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   studentId    String
@@ -216,7 +220,7 @@ model AssignmentSubmission {
 }
 
 model StudyMaterial {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   title       String
   subjectId   String
   subject     Subject  @relation(fields: [subjectId], references: [id])
@@ -231,7 +235,7 @@ model StudyMaterial {
 }
 
 model Notice {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   title       String
   category    String   // "Academic", "Examination", "Placement", "Event", "Holiday", "Urgent"
   content     String
@@ -245,7 +249,7 @@ model Notice {
 }
 
 model Event {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   title       String
   type        String   // "Hackathon", "Workshop", "Seminar", "FDP", "Contest", "Industrial Visit"
   bannerUrl   String?
@@ -261,7 +265,7 @@ model Event {
 }
 
 model Project {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   title       String
   teamMembers String   // Comma separated USNs or names
   guideId     String
@@ -277,7 +281,7 @@ model Project {
 }
 
 model PlacementCompany {
-  id           String                 @id @default(uuid())
+  id           String                 @id @default(uuid()) @map("_id")
   name         String                 // e.g. "Google", "Microsoft", "Cisco"
   logoUrl      String?
   role         String                 // "Software Development Engineer"
@@ -292,7 +296,7 @@ model PlacementCompany {
 }
 
 model PlacementApplication {
-  id        String           @id @default(uuid())
+  id        String           @id @default(uuid()) @map("_id")
   companyId String
   company   PlacementCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
   studentId String
@@ -302,7 +306,7 @@ model PlacementApplication {
 }
 
 model Notification {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
@@ -316,7 +320,7 @@ model Notification {
 // ─── MESSAGING SYSTEM ────────────────────────────────────────────────────────
 
 model Conversation {
-  id             String               @id @default(uuid())
+  id             String               @id @default(uuid()) @map("_id")
   type           String               // "direct" | "group" | "announcement"
   title          String?              // For group/announcement conversations
   createdBy      String               // userId/roleId of creator
@@ -332,7 +336,7 @@ model Conversation {
 }
 
 model ConversationMember {
-  id             String       @id @default(uuid())
+  id             String       @id @default(uuid()) @map("_id")
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   userId         String       // e.g. "student-1NT23CS042" or "faculty-CSE-FAC-001"
@@ -349,7 +353,7 @@ model ConversationMember {
 }
 
 model Message {
-  id             String       @id @default(uuid())
+  id             String       @id @default(uuid()) @map("_id")
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   senderId       String       // Matches ConversationMember.userId
@@ -373,7 +377,7 @@ model Message {
 }
 
 model MessageRead {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   messageId String
   message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
   userId    String
