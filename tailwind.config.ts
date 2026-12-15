@@ -10,6 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        serif: ["var(--font-serif)"],
         sans: ["var(--font-sans)"],
         mono: ["var(--font-mono)"],
       },
@@ -51,10 +52,13 @@ const config: Config = {
           900: "var(--neutral-900)",
         },
         surface: "var(--surface)",
+        "surface-raised": "var(--surface-raised)",
         "surface-subtle": "var(--surface-subtle)",
-        page: "var(--bg-app)",
-        "bg-app": "var(--bg-app)",
+        "surface-sunken": "var(--surface-sunken)",
+        page: "var(--bg-canvas)",
+        "bg-app": "var(--bg-canvas)",
         ink: "var(--neutral-900)",
+        "border-subtle": "var(--border-subtle)",
         "row-hover": "var(--row-hover)",
         sidebar: {
           bg: "var(--sidebar-bg)",
@@ -94,7 +98,7 @@ const config: Config = {
         "border-strong": "var(--neutral-300)",
         input: "var(--neutral-300)",
         ring: "var(--brand-500)",
-        background: "var(--bg-app)",
+        background: "var(--bg-canvas)",
         foreground: "var(--neutral-900)",
         primary: {
           DEFAULT: "var(--brand-700)",
@@ -107,19 +111,23 @@ const config: Config = {
         },
       },
       borderRadius: {
-        control: "var(--radius-control)",     // 6px
-        container: "var(--radius-container)", // 10px
-        modal: "var(--radius-modal)",         // 14px
+        micro: "var(--radius-micro)",
+        control: "var(--radius-control)",
+        panel: "var(--radius-panel)",
+        container: "var(--radius-container)",
+        modal: "var(--radius-modal)",
         DEFAULT: "6px",
         sm: "6px",
-        md: "6px",
+        md: "8px",
         lg: "10px",
-        xl: "10px",
-        "2xl": "14px",
-        "3xl": "14px",
+        xl: "14px",
+        "2xl": "16px",
+        "3xl": "18px",
       },
       boxShadow: {
         card: "var(--shadow-card)",
+        elevated: "var(--shadow-elevated)",
+        bento: "var(--shadow-bento)",
         popover: "var(--shadow-popover)",
         modal: "var(--shadow-modal)",
         subtle: "none",
