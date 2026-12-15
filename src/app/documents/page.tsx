@@ -1,146 +1,147 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  FolderDown,
-  Download,
-  FileText,
-  Search,
-  CheckCircle2,
-  Shield,
-  Plus,
-  Upload,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { FolderDown, Download, FileText, Search, Upload } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 
 export default function DocumentsPage() {
   const { documents, showToast } = useDepartment();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
 
-  const filteredDocs = documents.filter((d) => {
-    const matchesSearch = d.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === "All" || d.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  type DocRow = (typeof documents)[number];
+
+  const filteredDocs = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return documents.filter((d) => {
+      const matchesSearch = !q || d.title.toLowerCase().includes(q);
+      const matchesCategory = categoryFilter === "All" || d.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+  }, [documents, searchTerm, categoryFilter]);
+
+  const columns: DataTableColumn<DocRow>[] = [
+    {
+      key: "title",
+      header: "Document Title",
+      sortable: true,
+      sortValue: (d) => d.title,
+      cell: (doc) => (
+        <div className="flex items-center gap-2 font-medium text-neutral-900">
+          <FileText className="w-4 h-4 text-brand-700 shrink-0" strokeWidth={1.6} />
+          <span>{doc.title}</span>
+        </div>
+      ),
+    },
+    {
+      key: "category",
+      header: "Category",
+      cell: (doc) => <Badge variant="neutral">{doc.category}</Badge>,
+    },
+    {
+      key: "format",
+      header: "Format",
+      cell: (doc) => <span className="font-mono font-medium text-neutral-600">{doc.format}</span>,
+    },
+    {
+      key: "size",
+      header: "File Size",
+      align: "right",
+      cell: (doc) => <span className="text-neutral-500 font-mono tabular-nums">{doc.size}</span>,
+    },
+    {
+      key: "uploadedBy",
+      header: "Uploaded By",
+      cell: (doc) => <span className="text-neutral-700">{doc.uploadedBy}</span>,
+    },
+    {
+      key: "date",
+      header: "Published",
+      cell: (doc) => (
+        <span className="text-neutral-500 text-[11px] font-mono tabular-nums">{doc.date}</span>
+      ),
+    },
+    {
+      key: "action",
+      header: "Action",
+      align: "right",
+      cell: (doc) => (
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => showToast("Downloading Document", `${doc.title} initiated.`)}
+          icon={Download}
+        >
+          Download
+        </Button>
+      ),
+    },
+  ];
 
   return (
-    <div className="space-y-5 animate-fade-in text-neutral-800">
-      <Breadcrumbs items={[{ label: "Administration" }, { label: "Central Document Repository", href: "/documents" }]} />
+    <StaggerGroup className="space-y-6 font-sans text-neutral-800">
+      <StaggerItem>
+        <PageHeader
+          breadcrumbs={[{ label: "Administration" }, { label: "Central Document Repository" }]}
+          title="Central Digital Document Repository"
+          subtitle="Downloadable official certificates, curriculum schemes, accreditation templates, and forms."
+          meta={<Badge variant="brand">Department Archives</Badge>}
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() =>
+                showToast(
+                  "Upload Prompt",
+                  "Select PDF file from device to upload to department vault."
+                )
+              }
+              icon={Upload}
+            >
+              Upload Document
+            </Button>
+          }
+        />
+      </StaggerItem>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="page-title text-neutral-900">
-              Central Digital Document Repository
-            </h1>
-            <Badge variant="brand">Department Archives</Badge>
-          </div>
-          <p className="text-xs text-neutral-500 mt-1">
-            Downloadable official certificates, curriculum schemes, institutional compliance reports, and forms
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          size="sm"
-          className="self-start sm:self-auto shrink-0"
-          onClick={() => showToast("Upload Prompt", "Select PDF file from device to upload to department vault.")}
-          leftIcon={<Upload className="w-3.5 h-3.5" />}
-        >
-          Upload Document
-        </Button>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="bg-surface rounded-[10px] border border-neutral-200 p-4 space-y-4">
+      <StaggerItem className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-sm">
+          <Tabs
+            items={["All", "Student Services", "Curriculum", "Accreditation"].map((cat) => ({
+              id: cat,
+              label: cat,
+            }))}
+            activeId={categoryFilter}
+            onChange={setCategoryFilter}
+            layoutId="documents-cat-tabs"
+          />
+
+          <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search documents by title..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] focus:bg-surface placeholder:text-neutral-400 transition-colors"
+              className="w-full h-9 pl-8 pr-3 text-xs text-neutral-900 bg-surface border border-neutral-300 rounded-[8px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
             />
           </div>
-
-          <div className="flex items-center gap-1.5 text-xs flex-wrap">
-            {["All", "Student Services", "Curriculum", "Accreditation"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-2.5 py-1 font-medium rounded-[6px] border transition-colors ${
-                  categoryFilter === cat
-                    ? "bg-brand-50 text-brand-700 border-brand-100"
-                    : "bg-surface text-neutral-600 border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-              <tr>
-                <th className="py-2.5 px-3 whitespace-nowrap">Document Title</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Category</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Format</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">File Size</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Uploaded By</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Date</th>
-                <th className="py-2.5 px-3 text-right whitespace-nowrap">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {filteredDocs.map((doc) => (
-                <tr key={doc.id} className="h-11 hover:bg-row-hover transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-neutral-900">
-                    <div className="flex items-center gap-2 min-w-[220px]">
-                      <FileText className="w-4 h-4 text-brand-700 shrink-0" strokeWidth={1.5} />
-                      <span>{doc.title}</span>
-                    </div>
-                  </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">
-                    <Badge variant="neutral">{doc.category}</Badge>
-                  </td>
-                  <td className="py-2.5 px-3 font-mono font-medium text-neutral-600 whitespace-nowrap">{doc.format}</td>
-                  <td className="py-2.5 px-3 text-neutral-500 tabular-nums whitespace-nowrap">{doc.size}</td>
-                  <td className="py-2.5 px-3 text-neutral-700 whitespace-nowrap">{doc.uploadedBy}</td>
-                  <td className="py-2.5 px-3 text-neutral-500 text-[11px] tabular-nums whitespace-nowrap">{doc.date}</td>
-                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => showToast("Downloading Document", `${doc.title} initiated.`)}
-                      leftIcon={<Download className="w-3.5 h-3.5" />}
-                    >
-                      Download
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {filteredDocs.length === 0 && (
-          <EmptyState
-            icon={FolderDown}
-            title="No documents found"
-            description="Adjust your search term or category filter."
-          />
-        )}
-      </div>
-    </div>
+        <DataTable
+          data={filteredDocs}
+          columns={columns}
+          keyExtractor={(d) => d.id}
+          emptyTitle="No documents found"
+          emptyDescription="Adjust your search term or category filter."
+        />
+      </StaggerItem>
+    </StaggerGroup>
   );
 }

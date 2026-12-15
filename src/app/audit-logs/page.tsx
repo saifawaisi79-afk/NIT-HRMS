@@ -1,143 +1,146 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  ScrollText,
-  Search,
-  ShieldCheck,
-  Download,
-  Clock,
-  Filter,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ScrollText, Search, Download } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 
 export default function AuditLogsPage() {
   const { auditLogs, showToast } = useDepartment();
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("All");
 
-  const filteredLogs = auditLogs.filter((log) => {
-    const matchesSearch =
-      log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.module.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === "All" || log.role === roleFilter;
-    return matchesSearch && matchesRole;
-  });
+  type LogRow = (typeof auditLogs)[number];
+
+  const filteredLogs = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return auditLogs.filter((log) => {
+      const matchesSearch =
+        !q ||
+        log.action.toLowerCase().includes(q) ||
+        log.user.toLowerCase().includes(q) ||
+        log.module.toLowerCase().includes(q);
+      const matchesRole = roleFilter === "All" || log.role === roleFilter;
+      return matchesSearch && matchesRole;
+    });
+  }, [auditLogs, searchTerm, roleFilter]);
+
+  const columns: DataTableColumn<LogRow>[] = [
+    {
+      key: "timestamp",
+      header: "Timestamp",
+      sortable: true,
+      sortValue: (l) => l.timestamp,
+      cell: (log) => (
+        <span className="text-neutral-500 font-mono text-[11px] tabular-nums whitespace-nowrap">
+          {log.timestamp}
+        </span>
+      ),
+    },
+    {
+      key: "user",
+      header: "Acting User",
+      sortable: true,
+      sortValue: (l) => l.user,
+      cell: (log) => <span className="font-medium text-neutral-900">{log.user}</span>,
+    },
+    {
+      key: "role",
+      header: "Role",
+      cell: (log) => (
+        <Badge
+          variant={
+            log.role === "Super Admin"
+              ? "brand"
+              : log.role === "HOD"
+                ? "info"
+                : "neutral"
+          }
+        >
+          {log.role}
+        </Badge>
+      ),
+    },
+    {
+      key: "action",
+      header: "Action Performed",
+      cell: (log) => <span className="text-neutral-700">{log.action}</span>,
+    },
+    {
+      key: "module",
+      header: "System Module",
+      cell: (log) => <span className="font-medium text-brand-700">{log.module}</span>,
+    },
+    {
+      key: "ipAddress",
+      header: "IP Address",
+      align: "right",
+      hideOnMobile: true,
+      cell: (log) => (
+        <span className="font-mono text-neutral-500 text-[11px] tabular-nums">
+          {log.ipAddress}
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div className="space-y-5 animate-fade-in text-neutral-800">
-      <Breadcrumbs items={[{ label: "Administration" }, { label: "Institutional Audit Trail", href: "/audit-logs" }]} />
+    <StaggerGroup className="space-y-6 font-sans text-neutral-800">
+      <StaggerItem>
+        <PageHeader
+          breadcrumbs={[{ label: "Administration" }, { label: "Institutional Audit Trail" }]}
+          title="Institutional Audit Trail & Security Logs"
+          subtitle="Tamper-evident log of marks submissions, attendance updates, approvals, and administrative edits."
+          meta={<Badge variant="brand">Immutable Compliance Ledger</Badge>}
+          actions={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                showToast("Audit Logs Exported", "Compliance audit log CSV downloaded.")
+              }
+              icon={Download}
+            >
+              Export Security Audit
+            </Button>
+          }
+        />
+      </StaggerItem>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="page-title text-neutral-900">
-              Institutional Audit Trail &amp; Security Logs
-            </h1>
-            <Badge variant="brand">Immutable Compliance Ledger</Badge>
-          </div>
-          <p className="text-xs text-neutral-500 mt-1">
-            Tamper-evident record of administrative changes, attendance entries, marks submission, and approvals
-          </p>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start sm:self-auto shrink-0"
-          onClick={() => showToast("Audit Logs Exported", "Compliance audit log CSV downloaded.")}
-          leftIcon={<Download className="w-3.5 h-3.5" />}
-        >
-          Export Security Audit
-        </Button>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="bg-surface rounded-[10px] border border-neutral-200 p-4 space-y-4">
+      <StaggerItem className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-sm">
+          <Tabs
+            items={["All", "HOD", "Faculty", "Super Admin"].map((rf) => ({ id: rf, label: rf }))}
+            activeId={roleFilter}
+            onChange={setRoleFilter}
+            layoutId="audit-role-tabs"
+          />
+
+          <div className="relative w-full sm:w-72">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search audit trail by user, action or module..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs text-neutral-900 bg-surface-subtle border border-neutral-200 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] focus:bg-surface placeholder:text-neutral-400 transition-colors"
+              placeholder="Search user, action or module..."
+              className="w-full h-9 pl-8 pr-3 text-xs text-neutral-900 bg-surface border border-neutral-300 rounded-[8px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
             />
           </div>
-
-          <div className="flex items-center gap-1.5 text-xs flex-wrap">
-            {["All", "HOD", "Faculty", "Super Admin"].map((rf) => (
-              <button
-                key={rf}
-                onClick={() => setRoleFilter(rf)}
-                className={`px-2.5 py-1 font-medium rounded-[6px] border transition-colors ${
-                  roleFilter === rf
-                    ? "bg-brand-50 text-brand-700 border-brand-100"
-                    : "bg-surface text-neutral-600 border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900"
-                }`}
-              >
-                {rf}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-surface-subtle text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-              <tr>
-                <th className="py-2.5 px-3 whitespace-nowrap">Timestamp</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Acting User</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Role</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Action Performed</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">System Module</th>
-                <th className="py-2.5 px-3 text-right whitespace-nowrap">IP Address</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {filteredLogs.map((log) => (
-                <tr key={log.id} className="h-11 hover:bg-row-hover transition-colors">
-                  <td className="py-2.5 px-3 text-neutral-500 font-mono text-[11px] tabular-nums whitespace-nowrap">{log.timestamp}</td>
-                  <td className="py-2.5 px-3 font-medium text-neutral-900 whitespace-nowrap">{log.user}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">
-                    <Badge
-                      variant={
-                        log.role === "Super Admin"
-                          ? "brand"
-                          : log.role === "HOD"
-                          ? "info"
-                          : "neutral"
-                      }
-                    >
-                      {log.role}
-                    </Badge>
-                  </td>
-                  <td className="py-2.5 px-3 text-neutral-700 min-w-[220px]">{log.action}</td>
-                  <td className="py-2.5 px-3 font-medium text-brand-700 whitespace-nowrap">{log.module}</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-neutral-500 text-[11px] tabular-nums whitespace-nowrap">
-                    {log.ipAddress}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {filteredLogs.length === 0 && (
-          <EmptyState
-            icon={ScrollText}
-            title="No audit entries found"
-            description="Adjust your search criteria or switch role filter."
-          />
-        )}
-      </div>
-    </div>
+        <DataTable
+          data={filteredLogs}
+          columns={columns}
+          keyExtractor={(l) => l.id}
+          emptyTitle="No audit entries found"
+          emptyDescription="Adjust your search criteria or switch role filter."
+        />
+      </StaggerItem>
+    </StaggerGroup>
   );
 }

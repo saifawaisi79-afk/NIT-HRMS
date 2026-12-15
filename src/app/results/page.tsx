@@ -1,157 +1,227 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  Award,
-  Download,
-  CheckCircle2,
-  TrendingUp,
-  FileText,
-  Calendar,
-  Layers,
-  Search,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Download, Printer } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StatCard } from "@/components/ui/StatCard";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { CgpaSparkline } from "@/components/charts/CgpaSparkline";
 
 export default function ResultsPage() {
   const { results, showToast } = useDepartment();
-  const [selectedSemester, setSelectedSemester] = useState<number>(4);
+  const [selectedSemester, setSelectedSemester] = useState<string>("4");
 
-  // Filter results by selected semester
-  const filteredResults = results.filter((r) => r.semester === selectedSemester || !r.semester);
-  const displayResults = filteredResults.length > 0 ? filteredResults : results;
+  type ResultRow = (typeof results)[number];
+
+  const displayResults = useMemo(() => {
+    const filtered = results.filter(
+      (r) => String(r.semester) === selectedSemester || !r.semester
+    );
+    return filtered.length > 0 ? filtered : results;
+  }, [results, selectedSemester]);
 
   const totalCredits = displayResults.reduce((acc, r) => acc + r.credits, 0);
-  const totalGradePoints = displayResults.reduce((acc, r) => acc + r.gradePoints * r.credits, 0);
+  const totalGradePoints = displayResults.reduce(
+    (acc, r) => acc + r.gradePoints * r.credits,
+    0
+  );
   const sgpa = totalCredits > 0 ? (totalGradePoints / totalCredits).toFixed(2) : "0.00";
 
-  return (
-    <div className="space-y-5 animate-fade-in text-neutral-800">
-      <Breadcrumbs items={[{ label: "Academics" }, { label: "Results & Grade Sheets", href: "/results" }]} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="page-title">
-              Academic Results &amp; Marks Ledger
-            </h1>
-            <Badge variant="brand">Controller of Examinations</Badge>
-          </div>
-          <p className="text-xs text-neutral-500 mt-0.5">
-            Semester grade sheets, Continuous Internal Evaluation (CIE), and Semester End Examination (SEE)
-          </p>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start sm:self-auto shrink-0"
-          onClick={() => showToast("Marksheet Downloaded", "Official grade sheet PDF generated.")}
-          leftIcon={<Download className="w-3.5 h-3.5" />}
+  const columns: DataTableColumn<ResultRow>[] = [
+    {
+      key: "subjectCode",
+      header: "Course Code",
+      sortable: true,
+      sortValue: (r) => r.subjectCode,
+      cell: (r) => (
+        <Link
+          href={`/subjects/${r.subjectCode}`}
+          className="font-mono font-semibold text-brand-700 hover:underline"
         >
-          Download Official Marksheet
-        </Button>
-      </div>
+          {r.subjectCode}
+        </Link>
+      ),
+    },
+    {
+      key: "subjectName",
+      header: "Course Title",
+      sortable: true,
+      sortValue: (r) => r.subjectName,
+      cell: (r) => <span className="font-medium text-neutral-900">{r.subjectName}</span>,
+    },
+    {
+      key: "credits",
+      header: "Credits",
+      align: "right",
+      sortable: true,
+      sortValue: (r) => r.credits,
+      cell: (r) => <span className="font-mono text-neutral-700 tabular-nums">{r.credits}</span>,
+    },
+    {
+      key: "cieMarks",
+      header: "CIE (50)",
+      align: "right",
+      sortable: true,
+      sortValue: (r) => r.cieMarks,
+      cell: (r) => <span className="font-mono text-neutral-700 tabular-nums">{r.cieMarks}</span>,
+    },
+    {
+      key: "seeMarks",
+      header: "SEE (50)",
+      align: "right",
+      sortable: true,
+      sortValue: (r) => r.seeMarks,
+      cell: (r) => <span className="font-mono text-neutral-700 tabular-nums">{r.seeMarks}</span>,
+    },
+    {
+      key: "totalMarks",
+      header: "Total",
+      align: "right",
+      sortable: true,
+      sortValue: (r) => r.totalMarks,
+      cell: (r) => (
+        <span className="font-mono font-semibold text-neutral-900 tabular-nums">
+          {r.totalMarks}
+        </span>
+      ),
+    },
+    {
+      key: "grade",
+      header: "Grade",
+      align: "center",
+      sortable: true,
+      sortValue: (r) => r.grade,
+      cell: (r) => (
+        <Badge variant={r.gradePoints >= 9 ? "success" : "brand"}>
+          {r.grade}
+        </Badge>
+      ),
+    },
+    {
+      key: "gradePoints",
+      header: "Points",
+      align: "right",
+      sortable: true,
+      sortValue: (r) => r.gradePoints,
+      cell: (r) => (
+        <span className="font-mono font-medium text-neutral-900 tabular-nums">
+          {r.gradePoints} / 10
+        </span>
+      ),
+    },
+  ];
 
-      {/* SGPA / CGPA Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Semester SGPA</span>
-          <p className="stat-value mt-1 whitespace-nowrap">{sgpa}</p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">First Class with Distinction</span>
+  return (
+    <StaggerGroup className="space-y-6 font-sans text-neutral-800">
+      <StaggerItem>
+        <PageHeader
+          breadcrumbs={[{ label: "Examinations" }, { label: "Results & Grade Sheets" }]}
+          title="Academic Results & Marks Ledger"
+          subtitle="Semester grade sheets, Continuous Internal Evaluation (CIE), and Semester End Exam (SEE) performance."
+          meta={<Badge variant="brand">Controller of Examinations</Badge>}
+          actions={
+            <div className="flex items-center gap-2">
+              <Button variant="secondary" size="sm" icon={Printer} onClick={() => window.print()}>
+                Print Transcript
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Download}
+                onClick={() =>
+                  showToast("Marksheet Downloaded", "Official grade sheet PDF generated.")
+                }
+              >
+                Download Official Marksheet
+              </Button>
+            </div>
+          }
+        />
+      </StaggerItem>
+
+      {/* Bento Trajectory Row */}
+      <StaggerItem>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <StatCard
+            variant="sparkline"
+            label="Cumulative CGPA Trajectory"
+            value="8.92"
+            subtitle="Rank 4 in Section A · First Class with Distinction"
+            trend={{ label: "+0.11 vs Sem 3", tone: "success" }}
+            visual={<CgpaSparkline showAxes height={150} />}
+            className="lg:col-span-6"
+          />
+
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <StatCard
+              variant="compact"
+              label={`Semester ${selectedSemester} SGPA`}
+              value={sgpa}
+              trend={{ label: "Distinction standing", tone: "success" }}
+            />
+            <StatCard
+              variant="compact"
+              label="Credits Earned"
+              value={totalCredits}
+              trend={{ label: "100% cleared", tone: "brand" }}
+            />
+            <div className="sm:col-span-2 bento-card p-5 bg-surface flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="overline-label block">Academic Standing</span>
+                <p className="text-base font-serif font-medium text-neutral-900">
+                  Zero active arrears across Semesters 1–4
+                </p>
+                <p className="text-xs text-neutral-500">
+                  Eligible for honours track and Tier-1 placement drives.
+                </p>
+              </div>
+              <StatusDot variant="success" label="0 Backlogs" />
+            </div>
+          </div>
         </div>
+      </StaggerItem>
 
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Cumulative CGPA</span>
-          <p className="stat-value mt-1 whitespace-nowrap">8.92</p>
-          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Semesters 1 through 4</span>
-        </div>
-
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Credits Earned</span>
-          <p className="stat-value mt-1 whitespace-nowrap">{totalCredits}</p>
-          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">100% Cleared</span>
-        </div>
-
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Active Backlogs</span>
-          <p className="stat-value text-success mt-1 whitespace-nowrap">0</p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">All Courses Cleared</span>
-        </div>
-      </div>
-
-      {/* Results Table Container */}
-      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Results Table with Semester Tabs */}
+      <StaggerItem className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-neutral-900">
-              Semester {selectedSemester} Course Grade Ledger
-            </h2>
-            <p className="text-[11px] text-neutral-500 mt-0.5">
+            <h2 className="section-title">Semester {selectedSemester} course grade ledger</h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
               Continuous Internal Evaluation (50) + Semester End Exam (50)
             </p>
           </div>
-
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 text-xs self-start sm:self-auto">
-            {[1, 2, 3, 4].map((sem) => (
-              <button
-                key={sem}
-                onClick={() => setSelectedSemester(sem)}
-                className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                  selectedSemester === sem
-                    ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
-                    : "text-neutral-600 hover:text-neutral-900"
-                }`}
-              >
-                Sem {sem}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            items={[
+              { id: "1", label: "Sem 1" },
+              { id: "2", label: "Sem 2" },
+              { id: "3", label: "Sem 3" },
+              { id: "4", label: "Sem 4" },
+            ]}
+            activeId={selectedSemester}
+            onChange={setSelectedSemester}
+            layoutId="results-sem-tabs"
+          />
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-              <tr>
-                <th className="py-2.5 px-3.5 whitespace-nowrap">Course Code</th>
-                <th className="py-2.5 px-3.5 whitespace-nowrap">Course Title</th>
-                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Credits</th>
-                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">CIE (50)</th>
-                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">SEE (50)</th>
-                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Total (100)</th>
-                <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Grade</th>
-                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Grade Points</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {displayResults.map((res) => (
-                <tr key={res.id} className="h-11 hover:bg-row-hover transition-colors">
-                  <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-700 whitespace-nowrap">{res.subjectCode}</td>
-                  <td className="py-2.5 px-3.5 font-medium text-neutral-900">{res.subjectName}</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono text-neutral-700 tabular-nums">{res.credits}</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono text-neutral-700 tabular-nums">{res.cieMarks}</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono text-neutral-700 tabular-nums">{res.seeMarks}</td>
-                  <td className="py-2.5 px-3.5 text-right font-mono font-semibold text-neutral-900 tabular-nums">
-                    {res.totalMarks}
-                  </td>
-                  <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
-                    <Badge variant={res.grade === "S" ? "success" : "brand"}>
-                      Grade {res.grade}
-                    </Badge>
-                  </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono font-medium text-neutral-900 tabular-nums whitespace-nowrap">
-                    {res.gradePoints} / 10
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+        <DataTable
+          data={displayResults}
+          columns={columns}
+          keyExtractor={(r) => r.id}
+          enableDensityToggle
+          enableColumnToggle={false}
+          searchPlaceholder="Search course code or title..."
+          searchFilter={(r, q) =>
+            r.subjectCode.toLowerCase().includes(q) || r.subjectName.toLowerCase().includes(q)
+          }
+        />
+      </StaggerItem>
+    </StaggerGroup>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -12,11 +12,33 @@ import {
   Users,
   UserCheck,
   ClipboardList,
+  Check,
+  X,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip as RechartsTooltip,
+  CartesianGrid,
+  ReferenceLine,
+  Cell,
+} from "recharts";
 import { useDepartment } from "@/context/DepartmentContext";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { StatCard } from "@/components/ui/StatCard";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { BUSINESS_RULES } from "@/lib/constants";
+import { formatShortDate } from "@/lib/tokens";
+import { FacultyMember } from "@/lib/data/cse-demo-data";
 
 export default function HODDashboard() {
   const {
@@ -30,355 +52,547 @@ export default function HODDashboard() {
 
   const [facultyFilter, setFacultyFilter] = useState<string>("All");
 
-  const filteredFaculty = facultyList.filter((f) => {
-    if (facultyFilter === "All") return true;
-    return f.designation === facultyFilter;
-  });
+  const filteredFaculty = useMemo(() => {
+    if (facultyFilter === "All") return facultyList;
+    return facultyList.filter((f) => f.designation === facultyFilter);
+  }, [facultyList, facultyFilter]);
 
-  const pendingLeaves = leaves.filter((l) => l.status === "Pending");
-  const studentsAtRisk = studentList.filter((s) => s.status === "At Risk" || s.attendanceRate < 75);
+  const pendingLeaves = useMemo(
+    () => leaves.filter((l) => l.status === "Pending"),
+    [leaves]
+  );
+
+  const studentsAtRisk = useMemo(
+    () =>
+      studentList.filter(
+        (s) =>
+          s.status === "At Risk" ||
+          s.attendanceRate < BUSINESS_RULES.attendance.cutoff
+      ),
+    [studentList]
+  );
+
+  const cohortAttendance = useMemo(() => {
+    const map = new Map<number, { total: number; count: number }>();
+    studentList.forEach((s) => {
+      const prev = map.get(s.semester) || { total: 0, count: 0 };
+      map.set(s.semester, { total: prev.total + s.attendanceRate, count: prev.count + 1 });
+    });
+    const entries = Array.from(map.entries())
+      .sort(([a], [b]) => a - b)
+      .map(([sem, stats]) => ({
+        semester: `Sem ${sem}`,
+        avg: Number((stats.total / Math.max(stats.count, 1)).toFixed(1)),
+      }));
+    if (entries.length > 0) return entries;
+    return [
+      { semester: "Sem 3", avg: 86.2 },
+      { semester: "Sem 5", avg: 82.8 },
+      { semester: "Sem 7", avg: 78.4 },
+    ];
+  }, [studentList]);
+
+  const facultyColumns: DataTableColumn<FacultyMember>[] = [
+    {
+      key: "name",
+      header: "Faculty Member",
+      sortable: true,
+      sortValue: (f) => f.name,
+      cell: (f) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar src={f.avatar} name={f.name} size="xs" shape="control" />
+          <div className="min-w-0">
+            <p className="font-medium text-neutral-900 truncate">{f.name}</p>
+            <p className="text-[11px] text-neutral-500 truncate">{f.email}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "empId",
+      header: "Emp ID",
+      sortable: true,
+      sortValue: (f) => f.empId,
+      cell: (f) => (
+        <span className="font-mono text-[11px] text-neutral-600">{f.empId}</span>
+      ),
+    },
+    {
+      key: "designation",
+      header: "Designation",
+      sortable: true,
+      sortValue: (f) => f.designation,
+      cell: (f) => <span className="text-neutral-700">{f.designation}</span>,
+    },
+    {
+      key: "experience",
+      header: "Experience",
+      align: "right",
+      sortable: true,
+      sortValue: (f) => f.experienceYears,
+      cell: (f) => (
+        <span className="tabular-nums text-neutral-600 whitespace-nowrap">
+          {f.experienceYears} yrs
+        </span>
+      ),
+    },
+    {
+      key: "subjects",
+      header: "Assigned Courses",
+      hideOnMobile: true,
+      cell: (f) => (
+        <span className="text-neutral-600 line-clamp-1">{f.subjects.join(", ")}</span>
+      ),
+    },
+    {
+      key: "attendance",
+      header: "Presence",
+      align: "right",
+      sortable: true,
+      sortValue: (f) => f.attendanceRate,
+      cell: (f) => (
+        <StatusDot
+          variant={f.attendanceRate >= 90 ? "success" : "brand"}
+          label={`${f.attendanceRate}%`}
+        />
+      ),
+    },
+  ];
+
+  const filterTabs = [
+    "All",
+    "Professor",
+    "Associate Professor",
+    "Assistant Professor",
+    "Guest Faculty",
+  ].map((d) => ({
+    id: d,
+    label: d,
+    count:
+      d === "All"
+        ? facultyList.length
+        : facultyList.filter((f) => f.designation === d).length,
+  }));
 
   return (
-    <div className="space-y-5 animate-fade-in font-sans">
-      {/* Executive Department Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
-              Department Executive Console
-            </h1>
-            <Badge variant="brand" size="sm">
-              Head of Department
-            </Badge>
-          </div>
-          <p className="text-xs text-neutral-600 mt-0.5">
-            Dr. Ramesh Kumar • Professor &amp; Head, Computer Science &amp; Engineering
-          </p>
-          <p className="text-[11px] text-neutral-500 mt-0.5">
-            Department Code: {department.code} • Academic Session: {department.academicYear} (Odd Sem)
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link href="/timetable">
-            <Button variant="secondary" size="sm" icon={CalendarDays}>
-              Timetable Matrix
-            </Button>
-          </Link>
-          <Link href="/reports">
-            <Button variant="primary" size="sm" icon={BarChart3}>
-              NBA / NAAC Audit Reports
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* 4 Core Department Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Department Students
-            </span>
-            <Users className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {department.totalStudents} Enrolled
-          </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Faculty Ratio 1:22</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Faculty Strength
-            </span>
-            <UserCheck className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {department.totalFaculty} Faculty
-          </p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">32 of 34 Present Today</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Student Attendance Avg
-            </span>
-            <BarChart3 className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {department.avgAttendance}%
-          </p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Target &gt;80% Achieved</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Pending Sanctions
-            </span>
-            <ClipboardList className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {pendingLeaves.length} Requests
-          </p>
-          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">Requires HOD Approval</span>
-        </div>
-      </div>
-
-      {/* Financial Overview: Faculty Payroll & Student Fee Clearance */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
-              <CreditCard strokeWidth={1.5} className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-neutral-900">Faculty Payroll &amp; Compensation</span>
-                <Badge variant="neutral" size="sm">₹58.4L / mo</Badge>
+    <StaggerGroup className="space-y-6 font-sans">
+      {/* Executive Department Hero */}
+      <StaggerItem>
+        <section className="relative overflow-hidden rounded-[18px] bg-surface-raised hero-mesh shadow-elevated p-5 sm:p-7">
+          <div className="hero-grain" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <StatusDot variant="brand" pulse label="Head of Department" />
+                <span className="text-neutral-300">·</span>
+                <span className="font-mono text-[11px] text-neutral-500">
+                  {department.code} · {department.academicYear} (Odd Sem)
+                </span>
               </div>
-              <p className="text-[11px] text-neutral-500 mt-0.5">34 CSE Faculty Members • 32 Disbursed</p>
+              <h1 className="hero-title">Department Executive Console</h1>
+              <p className="text-sm text-neutral-600 leading-relaxed">
+                Dr. Ramesh Kumar · Professor &amp; Head of Computer Science &amp; Engineering.{" "}
+                <span className="font-medium text-neutral-800">
+                  {pendingLeaves.length} leave sanction{pendingLeaves.length === 1 ? "" : "s"}
+                </span>{" "}
+                awaiting review and{" "}
+                <span className="font-medium text-neutral-800">
+                  {studentsAtRisk.length} student{studentsAtRisk.length === 1 ? "" : "s"}
+                </span>{" "}
+                flagged below {BUSINESS_RULES.attendance.cutoff}% attendance.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link href="/timetable">
+                <Button variant="secondary" size="sm" icon={CalendarDays}>
+                  Timetable Matrix
+                </Button>
+              </Link>
+              <Link href="/reports">
+                <Button variant="primary" size="sm" icon={BarChart3}>
+                  NBA / NAAC Audit Reports
+                </Button>
+              </Link>
             </div>
           </div>
-          <Link href="/salary" className="shrink-0 self-start sm:self-auto">
-            <Button variant="secondary" size="xs">
-              View Payroll
-            </Button>
-          </Link>
-        </div>
+        </section>
+      </StaggerItem>
 
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
-              <Receipt strokeWidth={1.5} className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-neutral-900">Student Fee Clearance</span>
-                <Badge variant="success" size="sm">84.4% Cleared</Badge>
-              </div>
-              <p className="text-[11px] text-neutral-500 mt-0.5">631 of 748 Students Cleared for CIE-1</p>
-            </div>
-          </div>
-          <Link href="/fees" className="shrink-0 self-start sm:self-auto">
-            <Button variant="secondary" size="xs">
-              Manage Dues
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Main Grid: Faculty Workload Matrix & Leave Approvals */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Faculty Workload */}
-        <div className="lg:col-span-8 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col overflow-hidden">
-          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                Faculty teaching allocation
-              </h2>
-              <p className="text-[11px] text-neutral-500 mt-0.5">Weekly hours &amp; AICTE 16h teaching norm status</p>
-            </div>
-            <Link href="/workload" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline flex items-center gap-1">
-              <span>Workload Matrix</span>
-              <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-                <tr>
-                  <th className="py-2.5 px-3.5">Faculty</th>
-                  <th className="py-2.5 px-3.5">Designation</th>
-                  <th className="py-2.5 px-3.5">Assigned Courses</th>
-                  <th className="py-2.5 px-3.5 text-center">Hours/Wk</th>
-                  <th className="py-2.5 px-3.5 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 font-normal">
-                {workload.slice(0, 5).map((w) => (
-                  <tr key={w.id} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-900">{w.facultyName}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-600">{w.designation}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-600">{w.subjects.join(", ")}</td>
-                    <td className="py-2.5 px-3.5 text-center font-mono font-medium text-neutral-900 tabular-nums">{w.weeklyHours}h</td>
-                    <td className="py-2.5 px-3.5 text-right">
-                      <Badge
-                        variant={w.status === "Overloaded" ? "danger" : w.status === "Underloaded" ? "warning" : "success"}
-                        size="sm"
-                      >
-                        {w.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Right: Leave Approvals Queue */}
-        <div className="lg:col-span-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
-          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                Leave approvals
-              </h2>
-              <p className="text-[11px] text-neutral-500 mt-0.5">{pendingLeaves.length} pending HOD sanction</p>
-            </div>
-            <Link href="/leaves" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
-              All Leaves
-            </Link>
-          </div>
-
-          <div className="flex-1 p-3 space-y-2.5">
-            {pendingLeaves.slice(0, 3).map((l) => (
-              <div key={l.id} className="p-3 rounded-[6px] bg-surface-subtle border border-neutral-200 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-neutral-900">{l.applicantName}</span>
-                  <Badge variant="neutral" size="sm">{l.leaveType}</Badge>
+      {/* Asymmetric Executive Bento Row */}
+      <StaggerItem>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Cohort Attendance Hero Card + Bar Chart */}
+          <div className="lg:col-span-5 bento-card bg-surface p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="overline-label block">Student Attendance Avg</span>
+                <div className="stat-hero mt-1">
+                  <CountUpNumber value={department.avgAttendance} decimals={1} suffix="%" />
                 </div>
-                <p className="text-[11px] text-neutral-600 line-clamp-2">
-                  &ldquo;{l.reason}&rdquo; ({l.days} days: {l.startDate} to {l.endDate})
+                <p className="text-xs text-success font-medium mt-0.5">
+                  Target &gt;80% achieved across cohorts
                 </p>
-                <div className="flex items-center justify-end gap-1.5 pt-1">
-                  <Button
-                    size="xs"
-                    variant="secondary"
-                    onClick={() => updateLeaveStatus(l.id, "Rejected", "Declined due to lecture coverage")}
-                  >
-                    Reject
-                  </Button>
-                  <Button
-                    size="xs"
-                    variant="primary"
-                    onClick={() => updateLeaveStatus(l.id, "Approved", "Sanctioned by HOD")}
-                  >
-                    Approve
-                  </Button>
-                </div>
               </div>
-            ))}
+              <StatusDot variant="success" label="AICTE 75% norm" />
+            </div>
+
+            <div className="h-[132px] w-full pt-1">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cohortAttendance} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--neutral-200)" />
+                  <XAxis
+                    dataKey="semester"
+                    tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    domain={[50, 100]}
+                    tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <ReferenceLine
+                    y={BUSINESS_RULES.attendance.cutoff}
+                    stroke="var(--danger)"
+                    strokeDasharray="3 3"
+                    strokeOpacity={0.7}
+                  />
+                  <RechartsTooltip
+                    cursor={{ fill: "var(--brand-50)", opacity: 0.4 }}
+                    contentStyle={{
+                      backgroundColor: "var(--surface-raised)",
+                      borderColor: "var(--border-subtle)",
+                      borderRadius: "10px",
+                      fontSize: "12px",
+                      boxShadow: "var(--shadow-floating)",
+                    }}
+                    formatter={(val: unknown) => [`${val}%`, "Cohort Mean"]}
+                  />
+                  <Bar dataKey="avg" radius={[5, 5, 0, 0]} maxBarSize={36}>
+                    {cohortAttendance.map((entry) => (
+                      <Cell
+                        key={entry.semester}
+                        fill={
+                          entry.avg >= 85
+                            ? "var(--brand-600)"
+                            : entry.avg >= 75
+                              ? "var(--warning)"
+                              : "var(--danger)"
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Right Governance Grid (2x2 varied cards) */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <StatCard
+              variant="compact"
+              label="Department Students"
+              value={`${department.totalStudents} Enrolled`}
+              trend={{ label: "Faculty ratio 1:22", tone: "neutral" }}
+              icon={<Users className="w-4 h-4" strokeWidth={1.6} />}
+            />
+            <StatCard
+              variant="compact"
+              label="Faculty Strength"
+              value={`${department.totalFaculty} Faculty`}
+              trend={{ label: "32 of 34 present today", tone: "success" }}
+              icon={<UserCheck className="w-4 h-4" strokeWidth={1.6} />}
+            />
+            <StatCard
+              variant="actionable"
+              label="Faculty Payroll"
+              value="₹58.4L / mo"
+              trend={{ label: "34 faculty · 32 disbursed", tone: "neutral" }}
+              icon={<CreditCard className="w-4 h-4" strokeWidth={1.6} />}
+              action={
+                <Link href="/salary">
+                  <Button variant="secondary" size="xs">
+                    View Payroll
+                  </Button>
+                </Link>
+              }
+            />
+            <StatCard
+              variant="actionable"
+              label="Student Fee Clearance"
+              value="84.4%"
+              trend={{ label: "631 / 748 cleared for CIE-1", tone: "success" }}
+              icon={<Receipt className="w-4 h-4" strokeWidth={1.6} />}
+              action={
+                <Link href="/fees">
+                  <Button variant="secondary" size="xs">
+                    Manage Dues
+                  </Button>
+                </Link>
+              }
+            />
           </div>
         </div>
-      </div>
+      </StaggerItem>
 
-      {/* Row 3: Faculty Registry with Designation Filter */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-neutral-900">
-              Department faculty registry
-            </h2>
-            <p className="text-[11px] text-neutral-500 mt-0.5">Faculty teaching staff &amp; specialization overview</p>
-          </div>
-
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 flex-wrap text-xs">
-            {["All", "Professor", "Associate Professor", "Assistant Professor", "Guest Faculty"].map((desig) => (
-              <button
-                key={desig}
-                onClick={() => setFacultyFilter(desig)}
-                className={`px-2.5 py-1 rounded-[5px] text-xs transition-colors duration-150 whitespace-nowrap ${facultyFilter === desig
-                  ? "bg-surface text-brand-700 font-semibold border border-neutral-200"
-                  : "text-neutral-600 hover:text-neutral-900"
-                  }`}
+      {/* Main Operations Split: Workload Matrix & Pending Leave Queue */}
+      <StaggerItem>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Faculty Teaching Allocation */}
+          <div className="lg:col-span-8 rounded-[14px] bg-surface shadow-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">
+                  Faculty teaching allocation
+                </h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Weekly contact load against AICTE 16h teaching norm
+                </p>
+              </div>
+              <Link
+                href="/workload"
+                className="text-xs font-medium text-brand-700 hover:underline inline-flex items-center gap-1"
               >
-                {desig}
-              </button>
-            ))}
-          </div>
-        </div>
+                <span>Workload Matrix</span>
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+              </Link>
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-              <tr>
-                <th className="py-2.5 px-3.5">Faculty</th>
-                <th className="py-2.5 px-3.5">Emp ID</th>
-                <th className="py-2.5 px-3.5">Designation</th>
-                <th className="py-2.5 px-3.5">Experience</th>
-                <th className="py-2.5 px-3.5">Assigned Courses</th>
-                <th className="py-2.5 px-3.5 text-right">Attendance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 font-normal">
-              {filteredFaculty.slice(0, 6).map((f) => (
-                <tr key={f.id} className="h-11 hover:bg-row-hover transition-colors">
-                  <td className="py-2.5 px-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <Avatar src={f.avatar} name={f.name} size="xs" shape="control" />
-                      <div>
-                        <p className="font-medium text-neutral-900">{f.name}</p>
-                        <p className="text-[10px] text-neutral-500">{f.email}</p>
+            <div className="divide-y divide-border-subtle">
+              {workload.slice(0, 5).map((w) => {
+                const loadPct = Math.min(100, Math.round((w.weeklyHours / 22) * 100));
+                const variant =
+                  w.status === "Overloaded"
+                    ? "danger"
+                    : w.status === "Underloaded"
+                      ? "warning"
+                      : "success";
+                const barColor =
+                  w.status === "Overloaded"
+                    ? "bg-danger-solid"
+                    : w.status === "Underloaded"
+                      ? "bg-warning-solid"
+                      : "bg-brand-600";
+
+                return (
+                  <div
+                    key={w.id}
+                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-row-hover transition-colors"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-neutral-900">
+                          {w.facultyName}
+                        </span>
+                        <span className="text-[11px] text-neutral-500">· {w.designation}</span>
+                      </div>
+                      <p className="text-[11px] text-neutral-500 truncate">
+                        {w.subjects.join(", ")}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-4 shrink-0">
+                      <div className="w-28 space-y-1">
+                        <div className="flex justify-between text-[11px] tabular-nums">
+                          <span className="text-neutral-500">Load</span>
+                          <span className="font-mono font-semibold text-neutral-900">
+                            {w.weeklyHours}h/wk
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-neutral-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${barColor}`}
+                            style={{ width: `${loadPct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="w-24 flex justify-end">
+                        <StatusDot variant={variant} label={w.status} />
                       </div>
                     </div>
-                  </td>
-                  <td className="py-2.5 px-3.5 font-mono text-neutral-600 text-[11px] whitespace-nowrap">{f.empId}</td>
-                  <td className="py-2.5 px-3.5 text-neutral-700">{f.designation}</td>
-                  <td className="py-2.5 px-3.5 text-neutral-600 tabular-nums whitespace-nowrap">{f.experienceYears} Years</td>
-                  <td className="py-2.5 px-3.5 text-neutral-600">{f.subjects.join(", ")}</td>
-                  <td className="py-2.5 px-3.5 text-right font-mono font-medium text-success tabular-nums">{f.attendanceRate}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Row 4: Students At Risk Monitor */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertTriangle strokeWidth={1.5} className="w-4 h-4 text-warning" />
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                Students requiring academic intervention
-              </h2>
-              <p className="text-[11px] text-neutral-500 mt-0.5">Students flagged for attendance &lt;75% or active backlogs</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <Link href="/mentoring" className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
-            Open Mentoring Console
-          </Link>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-              <tr>
-                <th className="py-2.5 px-3.5">Student</th>
-                <th className="py-2.5 px-3.5">USN</th>
-                <th className="py-2.5 px-3.5">Semester</th>
-                <th className="py-2.5 px-3.5 text-center">Attendance</th>
-                <th className="py-2.5 px-3.5 text-center">CGPA</th>
-                <th className="py-2.5 px-3.5 text-center">Backlogs</th>
-                <th className="py-2.5 px-3.5 text-right">Academic Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 font-normal">
-              {studentsAtRisk.slice(0, 4).map((s) => (
-                <tr key={s.id} className="h-11 hover:bg-row-hover transition-colors">
-                  <td className="py-2.5 px-3.5 font-medium text-neutral-900">{s.name}</td>
-                  <td className="py-2.5 px-3.5 font-mono text-neutral-600 text-[11px]">{s.usn}</td>
-                  <td className="py-2.5 px-3.5 text-neutral-600">Sem {s.semester} ({s.section})</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono font-medium text-danger tabular-nums">{s.attendanceRate}%</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono font-medium text-neutral-900 tabular-nums">{s.cgpa}</td>
-                  <td className="py-2.5 px-3.5 text-center font-mono tabular-nums text-neutral-700">{s.backlogs}</td>
-                  <td className="py-2.5 px-3.5 text-right">
-                    <Badge variant="danger" size="sm">
-                      Attendance Shortage
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {/* Pending Leave Sanctions Queue */}
+          <div className="lg:col-span-4 rounded-[14px] bg-surface shadow-card overflow-hidden flex flex-col">
+            <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900 flex items-center gap-2">
+                  <span>Leave sanctions</span>
+                  <Badge variant={pendingLeaves.length > 0 ? "warning" : "neutral"} size="sm">
+                    {pendingLeaves.length}
+                  </Badge>
+                </h2>
+                <p className="text-xs text-neutral-500 mt-0.5">Pending HOD approval queue</p>
+              </div>
+              <Link href="/leaves" className="text-xs font-medium text-brand-700 hover:underline">
+                All Leaves
+              </Link>
+            </div>
+
+            {pendingLeaves.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={ClipboardList}
+                  title="Queue cleared"
+                  description="All faculty and student leave requests have been adjudicated."
+                  compact
+                />
+              </div>
+            ) : (
+              <div className="divide-y divide-border-subtle">
+                {pendingLeaves.slice(0, 4).map((l) => (
+                  <div key={l.id} className="p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-neutral-900">{l.applicantName}</p>
+                        <p className="text-[11px] text-neutral-500 tabular-nums mt-0.5">
+                          {l.days} day{l.days === 1 ? "" : "s"} · {formatShortDate(l.startDate)} –{" "}
+                          {formatShortDate(l.endDate)}
+                        </p>
+                      </div>
+                      <Badge variant="neutral" size="sm">
+                        {l.leaveType}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
+                      &ldquo;{l.reason}&rdquo;
+                    </p>
+                    <div className="flex items-center justify-end gap-2 pt-0.5">
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        icon={X}
+                        onClick={() =>
+                          updateLeaveStatus(l.id, "Rejected", "Declined due to lecture coverage")
+                        }
+                      >
+                        Reject
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="primary"
+                        icon={Check}
+                        onClick={() => updateLeaveStatus(l.id, "Approved", "Sanctioned by HOD")}
+                      >
+                        Approve
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+      </StaggerItem>
+
+      {/* Department Faculty Registry */}
+      <StaggerItem>
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="section-title">Department faculty registry</h2>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Teaching cadre, specializations, and session presence
+              </p>
+            </div>
+            <Tabs
+              items={filterTabs}
+              activeId={facultyFilter}
+              onChange={setFacultyFilter}
+              layoutId="hod-faculty-filter"
+            />
+          </div>
+
+          <DataTable
+            data={filteredFaculty}
+            columns={facultyColumns}
+            keyExtractor={(f) => f.id}
+            defaultPageSize={6}
+            enableDensityToggle={false}
+            enableColumnToggle={false}
+            searchPlaceholder="Search faculty by name, ID, or course..."
+            searchFilter={(f, q) =>
+              f.name.toLowerCase().includes(q) ||
+              f.empId.toLowerCase().includes(q) ||
+              f.subjects.some((s) => s.toLowerCase().includes(q))
+            }
+          />
+        </div>
+      </StaggerItem>
+
+      {/* Academic Intervention Watchlist */}
+      <StaggerItem>
+        <section className="rounded-[14px] bg-surface shadow-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-warning shrink-0" strokeWidth={1.7} />
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">
+                  Students requiring academic intervention
+                </h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Students below {BUSINESS_RULES.attendance.cutoff}% attendance cutoff
+                  or carrying active backlogs
+                </p>
+              </div>
+            </div>
+            <Link href="/mentoring" className="text-xs font-medium text-brand-700 hover:underline">
+              Open Mentoring Console
+            </Link>
+          </div>
+
+          {studentsAtRisk.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                title="No students below cutoff"
+                description="All students currently meet department attendance criteria."
+                compact
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-border-subtle">
+              {studentsAtRisk.slice(0, 5).map((s) => (
+                <div
+                  key={s.id}
+                  className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-row-hover transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar src={s.avatar} name={s.name} size="xs" />
+                    <div className="min-w-0">
+                      <p className="font-medium text-neutral-900">{s.name}</p>
+                      <p className="font-mono text-[11px] text-neutral-500">
+                        {s.usn} · Sem {s.semester} ({s.section})
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-5 tabular-nums">
+                    <div className="text-right">
+                      <p className="text-[11px] text-neutral-400">Attendance</p>
+                      <p className="font-mono font-semibold text-danger">{s.attendanceRate}%</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[11px] text-neutral-400">CGPA</p>
+                      <p className="font-mono font-semibold text-neutral-900">{s.cgpa}</p>
+                    </div>
+                    <div className="text-right hidden sm:block">
+                      <p className="text-[11px] text-neutral-400">Backlogs</p>
+                      <p className="font-mono text-neutral-700">{s.backlogs}</p>
+                    </div>
+                    <StatusDot variant="danger" label="Shortage" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </StaggerItem>
+    </StaggerGroup>
   );
 }

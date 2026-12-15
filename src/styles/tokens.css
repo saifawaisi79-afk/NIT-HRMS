@@ -1,23 +1,27 @@
 /* ==========================================================================
    CSE NEXUS (NIT PORTAL) — DESIGN TOKENS (SINGLE SOURCE OF TRUTH)
-   Reference Feel: Linear, Stripe Dashboard, Rippling, Deel
+   Character: Quiet Academic Editorial × Linear / Stripe / Notion Precision
    Institution: Navodaya Institute of Technology (NIT) Raichur
    ========================================================================== */
 
 :root {
   /* ==========================================================================
-     TYPOGRAPHY (Self-hosted Geist via next/font/local in src/app/layout.tsx)
+     TYPOGRAPHY (Self-hosted Newsreader + Geist Sans + Geist Mono)
      ========================================================================== */
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-page-title: 22px;
-  --leading-page-title: 28px;
-  --tracking-page-title: -0.02em;
+  --text-hero: clamp(1.75rem, 2.5vw, 2.375rem);
+  --leading-hero: 1.15;
+
+  --text-page-title: 26px;
+  --leading-page-title: 32px;
+  --tracking-page-title: -0.025em;
 
   --text-section-title: 15px;
   --leading-section-title: 22px;
-  --tracking-section-title: -0.01em;
+  --tracking-section-title: -0.012em;
 
   --text-card-title: 14px;
   --leading-card-title: 20px;
@@ -30,201 +34,215 @@
 
   --text-overline: 11px;
   --leading-overline: 16px;
-  --tracking-overline: 0.04em;
+  --tracking-overline: 0.055em;
 
+  --text-stat-hero: 38px;
+  --leading-stat-hero: 42px;
   --text-stat: 26px;
   --leading-stat: 32px;
 
   /* ==========================================================================
-     BRAND PALETTE (Deep Teal — Used Sparingly for Primary Actions & Focus)
+     SIGNATURE BRAND & EDITORIAL ACCENTS
      ========================================================================== */
-  --brand-50: #EAF4F2;
-  --brand-100: #D5EAE6;
-  --brand-200: #B2DAD3;
-  --brand-300: #66C2B5;
-  --brand-400: #2AB09E;
-  --brand-500: #1A8678;
-  --brand-600: #11695F;
-  --brand-700: #0B4F4A;
-  --brand-800: #083D39;
-  --brand-900: #062F2C;
-  --brand-950: #031B19;
-  --brand-cta: #0B4F4A;
-  --brand-cta-hover: #083D39;
-  --brand-cta-active: #062F2C;
+  --brand-50: #EAF4F1;
+  --brand-100: #D2E8E2;
+  --brand-200: #ADD6CB;
+  --brand-300: #66BAAB;
+  --brand-400: #299D8D;
+  --brand-500: #177E71;
+  --brand-600: #0F6258;
+  --brand-700: #0A4A43;
+  --brand-800: #073832;
+  --brand-900: #052824;
+  --brand-950: #021614;
+  --brand-cta: #0A4A43;
+  --brand-cta-hover: #073832;
+  --brand-cta-active: #052824;
 
-  /* ==========================================================================
-     ACCENT PALETTE (Brass / Gold — Sparingly, Max 5% of UI)
-     ========================================================================== */
-  --accent-100: #F3E7CE;
+  /* Secondary Brass Highlight (Used Sparingly for Distinction & Editorial Marks) */
+  --accent-100: #F4E9D2;
   --accent-200: #E2CCA2;
-  --accent-500: #BE8F3E;
-  --accent-600: #A97A2F;
-  --accent-700: #7D581B; /* WCAG AA 5.22:1 text on --accent-100, 6.40:1 on white */
+  --accent-500: #B88735;
+  --accent-600: #9E7128;
+  --accent-700: #775217;
 
   /* ==========================================================================
-     NEUTRAL SCALE (Warm Stone — Replacing Cold Grays)
+     SURFACE & NEUTRAL SCALE (Layered Warm Paper Canvas)
      ========================================================================== */
-  --bg-app: #F6F5F1;       /* Warm Stone Canvas */
-  --bg-page: var(--bg-app);
-  --surface: #FFFFFF;      /* Crisp Elevated Card Surface */
-  --surface-subtle: #FBFAF7;
+  --bg-canvas: #F5F3EE;
+  --bg-app: var(--bg-canvas);
+  --bg-page: var(--bg-canvas);
+  --surface: #FFFFFF;
+  --surface-raised: #FDFCF9;
+  --surface-subtle: #FAF8F4;
+  --surface-sunken: #ECE8DF;
 
-  --neutral-50: #F6F5F1;
-  --neutral-100: #EFECE4;  /* Sunken Track & Subtle Hover */
-  --neutral-200: #E6E3DA;  /* Border Token */
-  --neutral-300: #D3CFC3;  /* Border Strong Token */
-  --neutral-400: #7B8782;  /* Muted UI Icons & Placeholders */
-  --neutral-500: #5E6B66;  /* Text Muted — WCAG AA 5.57:1 on white, 5.10:1 on bg-app */
-  --neutral-600: #46544F;  /* Text Secondary — WCAG AA 7.95:1 on white */
-  --neutral-700: #2C3B37;  /* Strong Labels & Links */
-  --neutral-800: #1D2B29;  /* Subtitles */
-  --neutral-900: #13201F;  /* Text Primary (Ink) — WCAG AA 16.75:1 on white */
+  --neutral-50: #F5F3EE;
+  --neutral-100: #ECE8DF;
+  --neutral-200: #E2DDD2;
+  --neutral-300: #CFC8B9;
+  --neutral-400: #78827D;
+  --neutral-500: #596560;
+  --neutral-600: #414E4A;
+  --neutral-700: #283632;
+  --neutral-800: #1A2623;
+  --neutral-900: #111C1A;
 
-  --row-hover: rgba(234, 244, 242, 0.55); /* brand-50 at low opacity */
-  --dot-grid: rgba(19, 32, 31, 0.05);
+  --border-subtle: rgba(17, 28, 26, 0.08);
+  --row-hover: rgba(10, 74, 67, 0.045);
+  --dot-grid: rgba(17, 28, 26, 0.055);
+  --hero-mesh: radial-gradient(ellipse 85% 60% at 88% 8%, rgba(23, 126, 113, 0.085), transparent 62%),
+               radial-gradient(ellipse 65% 55% at 8% 92%, rgba(184, 135, 53, 0.065), transparent 60%);
 
   /* ==========================================================================
-     SIDEBAR (Deep Ink-Teal Navigation Rail)
+     SIDEBAR (Calm Architectural Pine-Ink Rail)
      ========================================================================== */
-  --sidebar-bg: #0A2523;
-  --sidebar-surface: #0F302D;
-  --sidebar-hover: #12332F;
-  --sidebar-active-bg: #14403B;
-  --sidebar-border: #173B37;
-  --sidebar-active-border: #1D524C;
-  --sidebar-text: #C9D8D4;
-  --sidebar-label: #7F9B96; /* 5.4:1 AA on #0A2523 */
+  --sidebar-bg: #0B211F;
+  --sidebar-surface: #0F2B28;
+  --sidebar-hover: #133531;
+  --sidebar-active-bg: #17403B;
+  --sidebar-border: #1A3A36;
+  --sidebar-active-border: #255650;
+  --sidebar-text: #C8D6D2;
+  --sidebar-label: #7E9A94;
 
   /* ==========================================================================
-     SEMANTIC COLORS (Desaturated, WCAG AA >= 4.5:1 on Own Tint)
+     SEMANTIC TOKENS (Meaningful Only — Desaturated & WCAG AA Verified)
      ========================================================================== */
-  --success: #276D4F;       /* 5.4:1 AA on #E6F3EC, 6.1:1 on white */
-  --success-bg: #E6F3EC;
-  --success-border: #BFDDCD;
-  --success-solid: #2F7D5B;
+  --success: #226649;
+  --success-bg: #E7F3EC;
+  --success-border: #BEDBC9;
+  --success-solid: #2C7A58;
 
-  --warning: #84590E;       /* 5.48:1 AA on #FBF1DC, 6.0:1 on white */
-  --warning-bg: #FBF1DC;
-  --warning-border: #EBD3A0;
-  --warning-solid: #9A6A12;
+  --warning: #87580C;
+  --warning-bg: #FBF2DE;
+  --warning-border: #EAD09B;
+  --warning-solid: #A86F12;
 
-  --danger: #B3382C;        /* 5.12:1 AA on #FBEAE7, 5.97:1 on white */
-  --danger-bg: #FBEAE7;
-  --danger-border: #EDBFB8;
-  --danger-solid: #B3382C;
+  --danger: #AE3227;
+  --danger-bg: #FCECE9;
+  --danger-border: #EBBDB7;
+  --danger-solid: #BC3C30;
 
-  --info: #2C5F8A;          /* 5.81:1 AA on #E7EFF6 */
-  --info-bg: #E7EFF6;
-  --info-border: #BCD0E3;
-  --info-solid: #2C5F8A;
+  --info: #265984;
+  --info-bg: #E8F0F7;
+  --info-border: #BACFE2;
+  --info-solid: #2F6B9D;
 
   /* ==========================================================================
-     RADII (Strict 3-Tier Considered Scale: 6px / 10px / 14px)
+     CONSIDERED RADIUS SYSTEM (Tiered by Component Scale)
      ========================================================================== */
-  --radius-control: 6px;    /* Buttons, inputs, selects, badges, tabs */
-  --radius-container: 10px; /* Cards, panels, tables, containers */
-  --radius-modal: 14px;     /* Modals, dialogs, drawers */
+  --radius-micro: 4px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-container: 14px;
+  --radius-modal: 18px;
 
   /* ==========================================================================
-     ELEVATION & SHADOWS (Depth via Warm Canvas Contrast + Soft Shadow)
+     ELEVATION & MULTI-LAYER DEPTH (Shadows Before Dense Borders)
      ========================================================================== */
-  --shadow-card: 0 1px 2px rgba(19, 32, 31, 0.04);
-  --shadow-popover: 0 6px 16px -4px rgba(19, 32, 31, 0.10), 0 2px 6px -1px rgba(19, 32, 31, 0.04);
-  --shadow-modal: 0 20px 44px -10px rgba(19, 32, 31, 0.16), 0 4px 10px -2px rgba(19, 32, 31, 0.05);
+  --shadow-card: 0 1px 2px rgba(17, 28, 26, 0.04), 0 0 0 1px rgba(17, 28, 26, 0.045);
+  --shadow-elevated: 0 4px 12px -2px rgba(17, 28, 26, 0.06), 0 1px 3px rgba(17, 28, 26, 0.04), 0 0 0 1px rgba(17, 28, 26, 0.055);
+  --shadow-bento: 0 8px 24px -6px rgba(17, 28, 26, 0.075), 0 2px 6px -1px rgba(17, 28, 26, 0.04), 0 0 0 1px rgba(17, 28, 26, 0.055);
+  --shadow-popover: 0 12px 28px -6px rgba(17, 28, 26, 0.12), 0 4px 10px -2px rgba(17, 28, 26, 0.05), 0 0 0 1px rgba(17, 28, 26, 0.06);
+  --shadow-modal: 0 24px 56px -12px rgba(17, 28, 26, 0.20), 0 6px 16px -4px rgba(17, 28, 26, 0.08), 0 0 0 1px rgba(17, 28, 26, 0.08);
 
-  /* ==========================================================================
-     SKELETON SHIMMER
-     ========================================================================== */
-  --shimmer-base: #ECEAE2;
-  --shimmer-highlight: #F6F5F1;
+  --shimmer-base: #ECE8DF;
+  --shimmer-highlight: #F5F3EE;
 
-  /* ==========================================================================
-     ACADEMIC THRESHOLDS
-     ========================================================================== */
   --attendance-cutoff: 75;
   --attendance-healthy: 85;
 
-  /* ==========================================================================
-     MOTION & ACCESSIBILITY
-     ========================================================================== */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --focus-ring: 0 0 0 3px rgba(26, 134, 120, 0.40);
-  --focus-ring-danger: 0 0 0 3px rgba(179, 56, 44, 0.30);
+  --transition-base: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --focus-ring: 0 0 0 3px rgba(23, 126, 113, 0.36);
+  --focus-ring-danger: 0 0 0 3px rgba(174, 50, 39, 0.30);
 }
 
-/* Layered Dark Mode — Deep Teal-Black Grays (never pure black) with AA contrast */
+/* ============================================================================
+   DARK THEME (Deep Obsidian-Pine Surfaces — Never Pure Black)
+   ============================================================================ */
 .dark {
-  --bg-app: #0B1413;
-  --bg-page: #0B1413;
-  --neutral-50: #0B1413;   /* Dark Base Canvas */
-  --surface: #111C1B;      /* Dark Card Surface */
-  --surface-subtle: #172624; /* Dark Raised Surface */
-  --neutral-100: #172624;
-  --neutral-200: #223634;  /* Dark Border Token */
-  --neutral-300: #2F4845;  /* Dark Border Strong */
-  --neutral-400: #6E847E;  /* Muted Icons & Placeholders */
-  --neutral-500: #8FA59F;  /* Muted Text (6.4:1 AA on #111C1B) */
-  --neutral-600: #B4C6C1;  /* Secondary Text */
-  --neutral-700: #CEDCD8;  /* Labels */
-  --neutral-800: #DDE8E4;
-  --neutral-900: #E7EFEC;  /* Primary Text (14.89:1 AA on #111C1B) */
+  --bg-canvas: #09100F;
+  --bg-app: var(--bg-canvas);
+  --bg-page: var(--bg-canvas);
+  --surface: #0F1A18;
+  --surface-raised: #152422;
+  --surface-subtle: #182926;
+  --surface-sunken: #070C0B;
 
-  --row-hover: rgba(26, 134, 120, 0.12);
-  --dot-grid: rgba(231, 239, 236, 0.05);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(231, 239, 236, 0.04);
+  --neutral-50: #09100F;
+  --neutral-100: #162422;
+  --neutral-200: #223532;
+  --neutral-300: #314A46;
+  --neutral-400: #6F857F;
+  --neutral-500: #91A7A1;
+  --neutral-600: #B4C6C1;
+  --neutral-700: #CEE0DB;
+  --neutral-800: #E1ECE9;
+  --neutral-900: #ECF4F1;
 
-  --brand-50: rgba(26, 134, 120, 0.16);
-  --brand-100: rgba(26, 134, 120, 0.24);
-  --brand-200: rgba(42, 176, 158, 0.32);
-  --brand-500: #1A8678;
-  --brand-600: #2AB09E;    /* 6.47:1 AA links & accents on #111C1B */
-  --brand-700: #2AB09E;    /* 6.47:1 AA active tab & heading text on #111C1B */
-  --brand-800: #CBECE5;    /* High contrast text on brand-100 avatar */
-  --brand-cta: #11695F;    /* 6.54:1 AA white on deep teal */
-  --brand-cta-hover: #0B4F4A;
-  --brand-cta-active: #083D39;
+  --border-subtle: rgba(236, 244, 241, 0.08);
+  --row-hover: rgba(41, 157, 141, 0.11);
+  --dot-grid: rgba(236, 244, 241, 0.045);
+  --hero-mesh: radial-gradient(ellipse 85% 60% at 88% 8%, rgba(41, 157, 141, 0.14), transparent 62%),
+               radial-gradient(ellipse 65% 55% at 8% 92%, rgba(213, 168, 85, 0.08), transparent 60%);
 
-  --accent-100: rgba(190, 143, 62, 0.18);
-  --accent-200: rgba(190, 143, 62, 0.34);
-  --accent-500: #BE8F3E;
-  --accent-600: #D5A855;
-  --accent-700: #E6BF73;
+  --brand-50: rgba(41, 157, 141, 0.14);
+  --brand-100: rgba(41, 157, 141, 0.24);
+  --brand-200: rgba(41, 157, 141, 0.36);
+  --brand-500: #299D8D;
+  --brand-600: #3EB8A7;
+  --brand-700: #55C9B9;
+  --brand-800: #D1EFEA;
+  --brand-cta: #15776B;
+  --brand-cta-hover: #0F6258;
+  --brand-cta-active: #0A4A43;
 
-  --sidebar-bg: #081A18;
-  --sidebar-surface: #0C2321;
-  --sidebar-hover: #112D2A;
-  --sidebar-active-bg: #153935;
-  --sidebar-border: #173531;
-  --sidebar-active-border: #1E4944;
-  --sidebar-text: #C9D8D4;
-  --sidebar-label: #7F9B96;
+  --accent-100: rgba(213, 168, 85, 0.16);
+  --accent-200: rgba(213, 168, 85, 0.32);
+  --accent-500: #C89643;
+  --accent-600: #DBAF60;
+  --accent-700: #ECC882;
 
-  --success: #64C39A;
-  --success-bg: rgba(47, 125, 91, 0.18);
-  --success-border: rgba(100, 195, 154, 0.32);
-  --success-solid: #3F9B74;
+  --sidebar-bg: #071312;
+  --sidebar-surface: #0B1D1B;
+  --sidebar-hover: #102825;
+  --sidebar-active-bg: #153531;
+  --sidebar-border: #16302C;
+  --sidebar-active-border: #204A44;
+  --sidebar-text: #C8D6D2;
+  --sidebar-label: #7E9A94;
 
-  --warning: #E5B352;
-  --warning-bg: rgba(154, 106, 18, 0.18);
-  --warning-border: rgba(229, 179, 82, 0.32);
-  --warning-solid: #C68B20;
+  --success: #63C499;
+  --success-bg: rgba(44, 122, 88, 0.17);
+  --success-border: rgba(99, 196, 153, 0.28);
+  --success-solid: #3F9E74;
 
-  --danger: #E98378;
-  --danger-bg: rgba(179, 56, 44, 0.18);
-  --danger-border: rgba(233, 131, 120, 0.32);
-  --danger-solid: #C84639;
+  --warning: #E6B554;
+  --warning-bg: rgba(168, 111, 18, 0.18);
+  --warning-border: rgba(230, 181, 84, 0.30);
+  --warning-solid: #C98D20;
 
-  --info: #78AED9;
-  --info-bg: rgba(44, 95, 138, 0.18);
-  --info-border: rgba(120, 174, 217, 0.32);
-  --info-solid: #3C7CB0;
+  --danger: #EC8479;
+  --danger-bg: rgba(188, 60, 48, 0.18);
+  --danger-border: rgba(236, 132, 121, 0.30);
+  --danger-solid: #CC493C;
 
-  --shimmer-base: #152321;
-  --shimmer-highlight: #1E312E;
+  --info: #7CB2DD;
+  --info-bg: rgba(47, 107, 157, 0.18);
+  --info-border: rgba(124, 178, 221, 0.30);
+  --info-solid: #4483B6;
 
-  --shadow-popover: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
-  --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
-  --focus-ring: 0 0 0 3px rgba(42, 176, 158, 0.45);
-  --focus-ring-danger: 0 0 0 3px rgba(233, 131, 120, 0.35);
+  --shimmer-base: #152422;
+  --shimmer-highlight: #1E3330;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(236, 244, 241, 0.04), 0 0 0 1px rgba(236, 244, 241, 0.06);
+  --shadow-elevated: 0 6px 18px -4px rgba(0, 0, 0, 0.52), inset 0 1px 0 0 rgba(236, 244, 241, 0.05), 0 0 0 1px rgba(236, 244, 241, 0.07);
+  --shadow-bento: 0 12px 28px -8px rgba(0, 0, 0, 0.60), inset 0 1px 0 0 rgba(236, 244, 241, 0.06), 0 0 0 1px rgba(236, 244, 241, 0.075);
+  --shadow-popover: 0 12px 32px -6px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(236, 244, 241, 0.09);
+  --shadow-modal: 0 28px 56px -12px rgba(0, 0, 0, 0.80), 0 0 0 1px rgba(236, 244, 241, 0.10);
+
+  --focus-ring: 0 0 0 3px rgba(62, 184, 167, 0.42);
+  --focus-ring-danger: 0 0 0 3px rgba(236, 132, 121, 0.35);
 }

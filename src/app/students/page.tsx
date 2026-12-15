@@ -5,23 +5,30 @@ import {
   GraduationCap,
   Search,
   Plus,
-  Phone,
-  Mail,
   Printer,
   FileText,
-  UserCheck,
-  AlertTriangle,
-  Award,
+  IdCard,
+  CalendarCheck,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { StudentRecord } from "@/lib/data/cse-demo-data";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { StatCard } from "@/components/ui/StatCard";
+import { InlineCallout } from "@/components/ui/InlineCallout";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { Drawer } from "@/components/ui/Drawer";
 import { Modal } from "@/components/ui/Modal";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/Avatar";
+import {
+  StudentIdCardModal,
+  AttendanceSheetModal,
+} from "@/components/documents/PrintDocuments";
 
 export default function StudentsPage() {
   const { studentList, addStudent, deleteStudent, showToast } = useDepartment();
@@ -54,7 +61,9 @@ export default function StudentsPage() {
     address: "Raichur, Karnataka",
   });
 
-  const [viewMode, setViewMode] = useState<"directory" | "training_sheet">("directory");
+  const [viewMode, setViewMode] = useState<string>("directory");
+  const [idCardStudent, setIdCardStudent] = useState<StudentRecord | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   // Dynamic statistics
   const totalCount = studentList.length;
@@ -109,125 +118,232 @@ export default function StudentsPage() {
     });
   };
 
-  return (
-    <div className="space-y-5 animate-fade-in text-neutral-800">
-      <Breadcrumbs items={[{ label: "Academics" }, { label: "Students", href: "/students" }]} />
-
-      {/* Title & View Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="page-title">
-              Student Directory &amp; Academic Roll
-            </h1>
-            <Badge variant="brand">NIT Raichur CSE</Badge>
-          </div>
-          <p className="text-xs text-neutral-500 mt-0.5">
-            Department of Computer Science &amp; Engineering • Official Training &amp; Placement Register
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap max-w-full">
-          <div className="inline-flex max-w-full overflow-x-auto rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
-            <button
-              onClick={() => setViewMode("directory")}
-              className={`px-3 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                viewMode === "directory"
-                  ? "bg-surface text-neutral-900 border border-neutral-200"
-                  : "text-neutral-600 hover:text-neutral-900"
-              }`}
-            >
-              Interactive Directory
-            </button>
-            <button
-              onClick={() => setViewMode("training_sheet")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                viewMode === "training_sheet"
-                  ? "bg-surface text-brand-700 border border-neutral-200 font-semibold"
-                  : "text-neutral-600 hover:text-neutral-900"
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 text-neutral-500" strokeWidth={1.5} />
-              <span>Official T&amp;P Batch-1 Sheet</span>
-            </button>
-          </div>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsAddModalOpen(true)}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Enrol Student
-          </Button>
-        </div>
-      </div>
-
-      {/* Official T&P Batch-1 Callout Banner (Fixed high-contrast token hierarchy) */}
-      <div className="relative overflow-hidden rounded-[10px] bg-surface p-4 pl-5 text-neutral-900 border border-neutral-200">
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-brand-600" />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <span className="overline-label text-brand-700 block mb-1">
-              NET&apos;S NAVODAYA INSTITUTE OF TECHNOLOGY RAICHUR • T&amp;P CELL
-            </span>
-            <h3 className="text-sm font-semibold text-neutral-900">
-              Academic Year 2021-22 | Batch - 1 Soft Skill Training
-            </h3>
-            <p className="text-xs text-neutral-600 mt-0.5">
-              Training Schedule: <span className="font-semibold text-neutral-900">18.04.22 to 30.04.22</span> • 38 Registered CSE Students (USN: <span className="font-mono">3NA18CS001</span> to <span className="font-mono">3NA19CS401</span>)
+  const studentColumns: DataTableColumn<StudentRecord>[] = [
+    {
+      key: "name",
+      header: "Student",
+      sortable: true,
+      sortValue: (s) => s.name,
+      cell: (s) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar src={s.avatar} name={s.name} size="xs" shape="control" />
+          <div className="min-w-0">
+            <p className="font-medium text-neutral-900 truncate">{s.name}</p>
+            <p className="text-[11px] text-neutral-500 whitespace-nowrap">
+              {s.gender} · DOB: {s.dob}
             </p>
           </div>
-          <div className="shrink-0">
+        </div>
+      ),
+    },
+    {
+      key: "usn",
+      header: "USN",
+      sortable: true,
+      sortValue: (s) => s.usn,
+      cell: (s) => (
+        <span className="font-mono font-medium text-neutral-700 whitespace-nowrap">{s.usn}</span>
+      ),
+    },
+    {
+      key: "semester",
+      header: "Semester",
+      sortable: true,
+      sortValue: (s) => s.semester,
+      cell: (s) => (
+        <span className="whitespace-nowrap">
+          <span className="font-medium text-neutral-800">Sem {s.semester}</span>
+          <span className="text-neutral-500 ml-1">({s.section})</span>
+        </span>
+      ),
+    },
+    {
+      key: "contact",
+      header: "Contact",
+      hideOnMobile: true,
+      cell: (s) => (
+        <div className="text-neutral-600">
+          <p className="tabular-nums whitespace-nowrap">{s.phone}</p>
+          <p className="text-[11px] text-neutral-400 truncate max-w-[180px]">{s.email}</p>
+        </div>
+      ),
+    },
+    {
+      key: "attendanceRate",
+      header: "Attendance",
+      align: "right",
+      sortable: true,
+      sortValue: (s) => s.attendanceRate,
+      cell: (s) => (
+        <StatusDot
+          variant={
+            s.attendanceRate >= 85 ? "success" : s.attendanceRate >= 75 ? "warning" : "danger"
+          }
+          label={`${s.attendanceRate}%`}
+        />
+      ),
+    },
+    {
+      key: "cgpa",
+      header: "CGPA",
+      align: "right",
+      sortable: true,
+      sortValue: (s) => s.cgpa,
+      cell: (s) => (
+        <span className="font-mono font-medium text-neutral-900 tabular-nums">
+          {s.cgpa.toFixed(2)}
+        </span>
+      ),
+    },
+    {
+      key: "backlogs",
+      header: "Backlogs",
+      align: "right",
+      sortable: true,
+      sortValue: (s) => s.backlogs,
+      cell: (s) =>
+        s.backlogs > 0 ? (
+          <StatusDot
+            variant="danger"
+            label={`${s.backlogs} Backlog${s.backlogs > 1 ? "s" : ""}`}
+          />
+        ) : (
+          <span className="text-neutral-400 text-xs font-mono">0</span>
+        ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      sortable: true,
+      sortValue: (s) => s.status,
+      cell: (s) => (
+        <StatusDot
+          variant={s.status === "Active" ? "success" : "danger"}
+          label={s.status}
+        />
+      ),
+    },
+    {
+      key: "action",
+      header: "Action",
+      align: "right",
+      cell: (s) => (
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedStudent(s);
+          }}
+        >
+          View Dossier
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-6 animate-fade-in text-neutral-800 font-sans">
+      <PageHeader
+        breadcrumbs={[{ label: "Academics" }, { label: "Students", href: "/students" }]}
+        title="Student Directory & Academic Roll"
+        subtitle="Department of Computer Science & Engineering · Official Training & Placement Register"
+        meta={<Badge variant="brand">NIT Raichur CSE</Badge>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Tabs
+              items={[
+                { id: "directory", label: "Interactive Directory" },
+                { id: "training_sheet", label: "Official T&P Batch-1 Sheet", icon: FileText },
+              ]}
+              activeId={viewMode}
+              onChange={setViewMode}
+              layoutId="students-view-tabs"
+            />
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setViewMode("training_sheet")}
+              icon={CalendarCheck}
+              onClick={() => setSheetOpen(true)}
             >
-              {viewMode === "training_sheet" ? "Viewing Official Document" : "View Official Document →"}
+              Attendance Sheet
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsAddModalOpen(true)}
+              icon={Plus}
+            >
+              Enrol Student
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
+
+      <InlineCallout
+        severity="info"
+        title="Academic Year 2021-22 | Batch - 1 Soft Skill Training"
+        metric="38 Registered"
+        description={
+          <span>
+            Training Schedule: <strong className="text-neutral-900">18.04.22 to 30.04.22</strong> ·{" "}
+            USN Range <span className="font-mono">3NA18CS001</span> to{" "}
+            <span className="font-mono">3NA19CS401</span>
+          </span>
+        }
+        actionLabel={
+          viewMode === "training_sheet" ? "Viewing Official Document" : "View Official Document"
+        }
+        onAction={() => setViewMode("training_sheet")}
+      />
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Total Enrolled</span>
-          <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{totalCount}</p>
-          <span className="text-[11px] text-neutral-500 mt-auto pt-1">Batch-1 (2021-22)</span>
-        </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Boys</span>
-          <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{boysCount}</p>
-          <span className="text-[11px] text-neutral-500 tabular-nums mt-auto pt-1">
-            {totalCount ? Math.round((boysCount / totalCount) * 100) : 0}% of class
-          </span>
-        </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Girls</span>
-          <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{girlsCount}</p>
-          <span className="text-[11px] text-neutral-500 tabular-nums mt-auto pt-1">
-            {totalCount ? Math.round((girlsCount / totalCount) * 100) : 0}% of class
-          </span>
-        </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Active Students</span>
-          <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{activeCount}</p>
-          <span className="text-[11px] text-success font-medium tabular-nums mt-auto pt-1">
-            {totalCount ? ((activeCount / totalCount) * 100).toFixed(1) : 0}% Regular
-          </span>
-        </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Avg Attendance</span>
-          <p className="text-xl font-semibold text-neutral-900 mt-1 tabular-nums">{avgAttendance}%</p>
-          <span className="text-[11px] text-neutral-500 mt-auto pt-1">Recorded sessions</span>
-        </div>
-        <div className="p-3.5 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[24px] sm:min-h-0">Students At Risk</span>
-          <p className="text-xl font-semibold text-danger mt-1 tabular-nums">{atRiskCount}</p>
-          <span className="text-[11px] text-danger font-medium mt-auto pt-1">&lt;75% Att. or backlogs</span>
-        </div>
+        <StatCard
+          variant="compact"
+          label="Total Enrolled"
+          value={totalCount}
+          trend={{ label: "Batch-1", tone: "neutral" }}
+        />
+        <StatCard
+          variant="compact"
+          label="Boys"
+          value={boysCount}
+          trend={{
+            label: `${totalCount ? Math.round((boysCount / totalCount) * 100) : 0}% of cohort`,
+            tone: "neutral",
+          }}
+        />
+        <StatCard
+          variant="compact"
+          label="Girls"
+          value={girlsCount}
+          trend={{
+            label: `${totalCount ? Math.round((girlsCount / totalCount) * 100) : 0}% of cohort`,
+            tone: "neutral",
+          }}
+        />
+        <StatCard
+          variant="compact"
+          label="Active Students"
+          value={activeCount}
+          trend={{
+            label: `${totalCount ? ((activeCount / totalCount) * 100).toFixed(1) : 0}% regular`,
+            tone: "success",
+          }}
+        />
+        <StatCard
+          variant="compact"
+          label="Avg Attendance"
+          value={`${avgAttendance}%`}
+          trend={{ label: "Recorded sessions", tone: "brand" }}
+        />
+        <StatCard
+          variant="compact"
+          label="At Risk"
+          value={atRiskCount}
+          trend={{ label: "<75% or arrears", tone: atRiskCount > 0 ? "danger" : "success" }}
+        />
       </div>
 
       {/* Official Training Sheet Mode */}
@@ -347,42 +463,32 @@ export default function StudentsPage() {
           </div>
         </div>
       ) : (
-        <>
-          {/* Controls: Year Tabs, Section, Search */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
-              {[
-                { label: "All Batches", val: "All" },
-                { label: "Final Year (Sem 7-8)", val: 4 },
-                { label: "3rd Year (Sem 5-6)", val: 3 },
-                { label: "2nd Year (Sem 3-4)", val: 2 },
-                { label: "1st Year (Sem 1-2)", val: 1 },
-              ].map((y) => (
-                <button
-                  key={String(y.val)}
-                  onClick={() => setActiveYear(y.val as any)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${
-                    activeYear === y.val
-                      ? "bg-brand-50 text-brand-700 font-semibold border border-brand-100"
-                      : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
-                  }`}
-                >
-                  {y.label}
-                </button>
-              ))}
-            </div>
+        <div className="space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <Tabs
+              items={[
+                { id: "All", label: "All Batches", count: studentList.length },
+                { id: "4", label: "Final Year (Sem 7-8)" },
+                { id: "3", label: "3rd Year (Sem 5-6)" },
+                { id: "2", label: "2nd Year (Sem 3-4)" },
+                { id: "1", label: "1st Year (Sem 1-2)" },
+              ]}
+              activeId={String(activeYear)}
+              onChange={(id) => setActiveYear(id === "All" ? "All" : Number(id))}
+              layoutId="students-year-tabs"
+            />
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex shrink-0 rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
+              <div className="inline-flex shrink-0 rounded-[8px] border border-border-subtle bg-surface-subtle p-0.5 text-xs">
                 {["All", "A", "B", "C"].map((sec) => (
                   <button
                     key={sec}
+                    type="button"
                     onClick={() => setActiveSection(sec)}
-                    className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${
-                      activeSection === sec
-                        ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+                    className={`px-2.5 py-1 font-medium rounded-[6px] transition-colors whitespace-nowrap ${activeSection === sec
+                        ? "bg-surface text-brand-700 shadow-card font-semibold"
                         : "text-neutral-600 hover:text-neutral-900"
-                    }`}
+                      }`}
                   >
                     Sec {sec}
                   </button>
@@ -396,191 +502,141 @@ export default function StudentsPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name or USN..."
-                  className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 placeholder:text-neutral-400 border border-neutral-300 rounded-[8px] focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Student Table */}
-          <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
-                  <tr>
-                    <th className="py-2.5 px-3.5">Student</th>
-                    <th className="py-2.5 px-3.5">USN</th>
-                    <th className="py-2.5 px-3.5">Semester</th>
-                    <th className="py-2.5 px-3.5">Contact</th>
-                    <th className="py-2.5 px-3.5 text-right">Attendance</th>
-                    <th className="py-2.5 px-3.5 text-right">CGPA</th>
-                    <th className="py-2.5 px-3.5 text-right">Backlogs</th>
-                    <th className="py-2.5 px-3.5">Status</th>
-                    <th className="py-2.5 px-3.5 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-200">
-                  {filteredStudents.map((s) => (
-                    <tr
-                      key={s.id}
-                      className="h-11 hover:bg-row-hover transition-colors cursor-pointer"
-                      onClick={() => setSelectedStudent(s)}
-                    >
-                      <td className="py-2.5 px-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <Avatar src={s.avatar} name={s.name} size="sm" shape="control" />
-                          <div className="min-w-0">
-                            <p className="font-medium text-neutral-900 truncate">{s.name}</p>
-                            <p className="text-[11px] text-neutral-500 whitespace-nowrap">{s.gender} • DOB: {s.dob}</p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-700 whitespace-nowrap">{s.usn}</td>
-
-                      <td className="py-2.5 px-3.5 whitespace-nowrap">
-                        <span className="font-medium text-neutral-800">Sem {s.semester}</span>
-                        <span className="text-neutral-500 ml-1">({s.section})</span>
-                      </td>
-
-                      <td className="py-2.5 px-3.5 text-neutral-600">
-                        <p className="tabular-nums whitespace-nowrap">{s.phone}</p>
-                        <p className="text-[11px] text-neutral-400 truncate max-w-[180px]">{s.email}</p>
-                      </td>
-
-                      <td className="py-2.5 px-3.5 text-right tabular-nums whitespace-nowrap">
-                        <Badge
-                          variant={
-                            s.attendanceRate >= 85
-                              ? "success"
-                              : s.attendanceRate >= 75
-                              ? "warning"
-                              : "danger"
-                          }
-                          dot
-                        >
-                          {s.attendanceRate}%
-                        </Badge>
-                      </td>
-
-                      <td className="py-2.5 px-3.5 text-right font-mono font-medium text-neutral-900 tabular-nums">
-                        {s.cgpa.toFixed(2)}
-                      </td>
-
-                      <td className="py-2.5 px-3.5 text-right tabular-nums">
-                        {s.backlogs > 0 ? (
-                          <Badge variant="danger">
-                            {s.backlogs} Backlog{s.backlogs > 1 ? "s" : ""}
-                          </Badge>
-                        ) : (
-                          <span className="text-neutral-400 text-xs font-mono">0</span>
-                        )}
-                      </td>
-
-                      <td className="py-2.5 px-3.5 whitespace-nowrap">
-                        <Badge variant={s.status === "Active" ? "success" : "danger"}>
-                          {s.status}
-                        </Badge>
-                      </td>
-
-                      <td className="py-2.5 px-3.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          onClick={() => setSelectedStudent(s)}
-                          className="text-brand-600 hover:text-brand-700 hover:underline"
-                        >
-                          View Dossier
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {filteredStudents.length === 0 && (
-              <div className="p-6">
-                <EmptyState
-                  icon={GraduationCap}
-                  title="No students match criteria"
-                  description="Try clearing your search query or selecting a different batch or section."
-                  action={{
-                    label: "Reset Filters",
-                    onClick: () => {
-                      setSearchQuery("");
-                      setActiveYear("All");
-                      setActiveSection("All");
-                    },
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </>
+          <DataTable
+            data={filteredStudents}
+            columns={studentColumns}
+            keyExtractor={(s) => s.id}
+            onRowClick={(s) => setSelectedStudent(s)}
+            emptyTitle="No students match criteria"
+            emptyDescription="Clear your search query or choose a different batch/section."
+            emptyActionLabel="Reset Filters"
+            onEmptyAction={() => {
+              setSearchQuery("");
+              setActiveYear("All");
+              setActiveSection("All");
+            }}
+            onExportCsv={(rows) => {
+              const csv = [
+                ["Name", "USN", "Semester", "Section", "Attendance %", "CGPA", "Backlogs", "Status"],
+                ...rows.map((r) => [
+                  r.name,
+                  r.usn,
+                  r.semester,
+                  r.section,
+                  r.attendanceRate,
+                  r.cgpa,
+                  r.backlogs,
+                  r.status,
+                ]),
+              ];
+              const a = document.createElement("a");
+              a.href = encodeURI("data:text/csv;charset=utf-8," + csv.map((e) => e.join(",")).join("\n"));
+              a.download = "CSE_Students_Roll.csv";
+              a.click();
+              showToast("Roster Exported", `${rows.length} student rows exported to CSV.`);
+            }}
+          />
+        </div>
       )}
 
-      {/* Student Profile Modal */}
-      {selectedStudent && (
-        <Modal
-          isOpen={!!selectedStudent}
-          onClose={() => setSelectedStudent(null)}
-          title={`Student Dossier: ${selectedStudent.name}`}
-          size="lg"
-          footer={
-            <div className="flex items-center justify-between w-full">
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => setStudentToDelete(selectedStudent)}
-              >
-                Archive Student
-              </Button>
+      {/* Student Dossier Drawer */}
+      <Drawer
+        isOpen={Boolean(selectedStudent)}
+        onClose={() => setSelectedStudent(null)}
+        title={selectedStudent ? `Student Dossier: ${selectedStudent.name}` : "Student Dossier"}
+        subtitle={
+          selectedStudent
+            ? `${selectedStudent.usn} · Semester ${selectedStudent.semester} (Sec ${selectedStudent.section})`
+            : undefined
+        }
+        width="lg"
+        footer={
+          selectedStudent && (
+            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={IdCard}
+                  onClick={() => setIdCardStudent(selectedStudent)}
+                >
+                  ID Card
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setStudentToDelete(selectedStudent)}
+                >
+                  Archive Student
+                </Button>
+              </div>
               <Button variant="secondary" size="sm" onClick={() => setSelectedStudent(null)}>
                 Close Dossier
               </Button>
             </div>
-          }
-        >
-          <div className="space-y-4 text-xs">
-            {/* Header info */}
-            <div className="flex items-center gap-3 pb-3 border-b border-neutral-200">
-              <Avatar src={selectedStudent.avatar} name={selectedStudent.name} size="xl" tone="brand" shape="container" />
+          )
+        }
+      >
+        {selectedStudent && (
+          <div className="space-y-5 text-xs">
+            <div className="flex items-center gap-3 pb-4 border-b border-border-subtle">
+              <Avatar
+                src={selectedStudent.avatar}
+                name={selectedStudent.name}
+                size="xl"
+                tone="brand"
+                shape="container"
+              />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-semibold text-neutral-900 text-sm">
                     {selectedStudent.usn}
                   </span>
-                  <Badge variant="brand">Sem {selectedStudent.semester} (Sec {selectedStudent.section})</Badge>
+                  <Badge variant="brand">
+                    Sem {selectedStudent.semester} (Sec {selectedStudent.section})
+                  </Badge>
                 </div>
-                <h3 className="text-base font-semibold text-neutral-900 mt-0.5">{selectedStudent.name}</h3>
+                <h3 className="text-base font-serif font-medium text-neutral-900 mt-0.5">
+                  {selectedStudent.name}
+                </h3>
                 <p className="text-xs text-neutral-500">
-                  Department of Computer Science &amp; Engineering • NIT Raichur
+                  Department of Computer Science &amp; Engineering · NIT Raichur
                 </p>
               </div>
             </div>
 
-            {/* Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-              <div className="p-2.5 rounded-[6px] bg-surface-subtle border border-neutral-200">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle">
                 <p className="text-[11px] text-neutral-500 font-medium">Cumulative GPA</p>
                 <p className="text-base font-semibold text-neutral-900 mt-0.5 tabular-nums font-mono">
                   {selectedStudent.cgpa.toFixed(2)}
                 </p>
               </div>
-              <div className="p-2.5 rounded-[6px] bg-surface-subtle border border-neutral-200">
+              <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle">
                 <p className="text-[11px] text-neutral-500 font-medium">Attendance</p>
-                <p className={`text-base font-semibold mt-0.5 tabular-nums font-mono ${selectedStudent.attendanceRate >= 75 ? "text-success" : "text-danger"}`}>
+                <p
+                  className={`text-base font-semibold mt-0.5 tabular-nums font-mono ${selectedStudent.attendanceRate >= 75 ? "text-success" : "text-danger"
+                    }`}
+                >
                   {selectedStudent.attendanceRate}%
                 </p>
               </div>
-              <div className="p-2.5 rounded-[6px] bg-surface-subtle border border-neutral-200">
+              <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle">
                 <p className="text-[11px] text-neutral-500 font-medium">Backlogs</p>
-                <p className={`text-base font-semibold mt-0.5 tabular-nums font-mono ${selectedStudent.backlogs > 0 ? "text-danger" : "text-neutral-800"}`}>
+                <p
+                  className={`text-base font-semibold mt-0.5 tabular-nums font-mono ${selectedStudent.backlogs > 0 ? "text-danger" : "text-neutral-800"
+                    }`}
+                >
                   {selectedStudent.backlogs}
                 </p>
               </div>
-              <div className="p-2.5 rounded-[6px] bg-surface-subtle border border-neutral-200">
+              <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle">
                 <p className="text-[11px] text-neutral-500 font-medium">Placement</p>
                 <p className="text-xs font-semibold text-neutral-800 mt-1">
                   {selectedStudent.placedCompany
@@ -590,56 +646,101 @@ export default function StudentsPage() {
               </div>
             </div>
 
-            {/* Attendance Breakdown */}
             <div>
-              <h4 className="overline-label mb-2">
-                Subject Attendance Breakdown
-              </h4>
-              <div className="space-y-1.5">
-                <div className="p-2.5 rounded-[6px] border border-neutral-200 flex items-center justify-between">
+              <h4 className="overline-label mb-2">Subject Attendance Breakdown</h4>
+              <div className="divide-y divide-border-subtle rounded-[10px] border border-border-subtle bg-surface overflow-hidden">
+                <div className="p-3 flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-neutral-800">CS501: Database Management Systems</p>
-                    <p className="text-[11px] text-neutral-500">Dr. Priya Sharma • 38/40 classes attended</p>
+                    <p className="font-semibold text-neutral-800">
+                      CS501: Database Management Systems
+                    </p>
+                    <p className="text-[11px] text-neutral-500">
+                      Dr. Priya Sharma · 38/40 classes attended
+                    </p>
                   </div>
-                  <span className="font-semibold font-mono text-success tabular-nums">95.0%</span>
+                  <StatusDot variant="success" label="95.0%" />
                 </div>
-                <div className="p-2.5 rounded-[6px] border border-neutral-200 flex items-center justify-between">
+                <div className="p-3 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-neutral-800">CS502: Operating Systems</p>
-                    <p className="text-[11px] text-neutral-500">Dr. Anand K. Rao • 36/40 classes attended</p>
+                    <p className="text-[11px] text-neutral-500">
+                      Dr. Anand K. Rao · 36/40 classes attended
+                    </p>
                   </div>
-                  <span className="font-semibold font-mono text-success tabular-nums">90.0%</span>
+                  <StatusDot variant="success" label="90.0%" />
                 </div>
-                <div className="p-2.5 rounded-[6px] border border-neutral-200 flex items-center justify-between">
+                <div className="p-3 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-neutral-800">CS503: Computer Networks</p>
-                    <p className="text-[11px] text-neutral-500">Dr. Meenakshi S. • 35/38 classes attended</p>
+                    <p className="text-[11px] text-neutral-500">
+                      Dr. Meenakshi S. · 35/38 classes attended
+                    </p>
                   </div>
-                  <span className="font-semibold font-mono text-success tabular-nums">92.1%</span>
+                  <StatusDot variant="success" label="92.1%" />
                 </div>
               </div>
             </div>
 
-            {/* Guardian & Contact */}
             <div>
-              <h4 className="overline-label mb-2">
-                Guardian &amp; Contact Information
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-[6px] border border-neutral-200">
+              <h4 className="overline-label mb-2">Guardian &amp; Contact Information</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-[10px] border border-border-subtle bg-surface">
                   <p className="text-[11px] text-neutral-500">Parent / Guardian</p>
-                  <p className="font-semibold text-neutral-800">{selectedStudent.parentName || "Sunil Sharma"}</p>
-                  <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">{selectedStudent.parentPhone || "+91 94480 12000"}</p>
+                  <p className="font-semibold text-neutral-800">
+                    {selectedStudent.parentName || "Sunil Sharma"}
+                  </p>
+                  <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">
+                    {selectedStudent.parentPhone || "+91 94480 12000"}
+                  </p>
                 </div>
-                <div className="p-2.5 rounded-[6px] border border-neutral-200">
+                <div className="p-3 rounded-[10px] border border-border-subtle bg-surface">
                   <p className="text-[11px] text-neutral-500">Residential Address</p>
                   <p className="font-semibold text-neutral-800">{selectedStudent.address}</p>
-                  <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">Mobile: {selectedStudent.phone}</p>
+                  <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">
+                    Mobile: {selectedStudent.phone}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-        </Modal>
+        )}
+      </Drawer>
+
+      {idCardStudent && (
+        <StudentIdCardModal
+          isOpen
+          onClose={() => setIdCardStudent(null)}
+          student={{
+            name: idCardStudent.name,
+            usn: idCardStudent.usn,
+            program: "B.Tech Computer Science & Engineering",
+            semester: `Semester ${idCardStudent.semester}`,
+            section: `Section ${idCardStudent.section}`,
+            academicYear: "2026–27",
+            avatar: idCardStudent.avatar,
+          }}
+        />
+      )}
+
+      {sheetOpen && (
+        <AttendanceSheetModal
+          isOpen
+          onClose={() => setSheetOpen(false)}
+          student={{
+            name: (selectedStudent || studentList[0])?.name || "Saif Awaisi",
+            usn: (selectedStudent || studentList[0])?.usn || "1NT23CS042",
+            program: "B.Tech Computer Science & Engineering",
+            semester: `Semester ${(selectedStudent || studentList[0])?.semester || 5}`,
+            section: `Section ${(selectedStudent || studentList[0])?.section || "A"}`,
+            academicYear: "2026–27",
+          }}
+          courses={[
+            { code: "CS501", name: "Database Management Systems", attended: 38, classesHeld: 40, percentage: 95.0 },
+            { code: "CS502", name: "Operating Systems", attended: 36, classesHeld: 40, percentage: 90.0 },
+            { code: "CS503", name: "Computer Networks", attended: 35, classesHeld: 38, percentage: 92.1 },
+          ]}
+          overallPct={(selectedStudent || studentList[0])?.attendanceRate || 92.4}
+        />
       )}
 
       {/* Enrol Student Modal */}
@@ -796,7 +897,7 @@ export default function StudentsPage() {
           studentToDelete && (
             <p>
               Are you sure you want to archive <strong>{studentToDelete.name}</strong> (
-              <span className="font-mono">{studentToDelete.usn}</span>, Semester {studentToDelete.semester})? 
+              <span className="font-mono">{studentToDelete.usn}</span>, Semester {studentToDelete.semester})?
               This will remove the student from active class rosters and rosters.
             </p>
           )

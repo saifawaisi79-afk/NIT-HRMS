@@ -11,7 +11,7 @@
   }
   html,
   body {
-    background-color: var(--bg-page);
+    background-color: var(--bg-canvas);
     color: var(--neutral-900);
     font-family: var(--font-sans);
     font-weight: 400;
@@ -30,7 +30,7 @@
     letter-spacing: -0.015em;
   }
   h1 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
   button,
   input,
@@ -53,11 +53,21 @@
 }
 
 /* Typographic Scale Utilities */
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: -0.028em;
+  font-weight: 500;
+  color: var(--neutral-900);
+}
+
 .page-title {
+  font-family: var(--font-serif);
   font-size: var(--text-page-title);
   line-height: var(--leading-page-title);
   letter-spacing: var(--tracking-page-title);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--neutral-900);
 }
 
@@ -85,6 +95,16 @@
   color: var(--neutral-500);
 }
 
+.stat-hero {
+  font-family: var(--font-serif);
+  font-size: var(--text-stat-hero);
+  line-height: var(--leading-stat-hero);
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--neutral-900);
+}
+
 .stat-value {
   font-size: var(--text-stat);
   line-height: var(--leading-stat);
@@ -98,6 +118,10 @@
   .stat-value {
     font-size: 20px;
     line-height: 26px;
+  }
+  .stat-hero {
+    font-size: 32px;
+    line-height: 36px;
   }
 }
 
@@ -132,11 +156,11 @@ input[type="number"] {
   background: var(--neutral-400);
 }
 
-/* Functional Motion (150ms ease-out only) */
+/* Functional Motion (150-220ms cubic-bezier ease) */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -154,7 +178,7 @@ input[type="number"] {
 }
 
 .animate-fade-in {
-  animation: fadeIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .skeleton-shimmer {
@@ -168,19 +192,35 @@ input[type="number"] {
   animation: skeletonShimmer 1.5s linear infinite;
 }
 
-/* Surface Hairline Card Primitive */
+/* Layered Surface Primitives */
 .card-base {
   background-color: var(--surface);
-  border: 1px solid var(--neutral-200);
   border-radius: var(--radius-container);
   box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
-/* Architectural subtle dot backdrop for portal landing (4–5% visual density) */
+.bento-card {
+  background-color: var(--surface);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-bento);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.hero-mesh {
+  background-color: var(--surface-raised);
+  background-image: var(--hero-mesh);
+}
+
+/* Subtle paper grain overlay reserved strictly for editorial hero sections */
+.hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Architectural dot backdrop for landing */
 .bg-dot-subtle {
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-size: 24px 24px;
 }
 
 .table-responsive {
@@ -195,13 +235,11 @@ input[type="number"] {
   box-shadow: var(--focus-ring);
 }
 
-/* Print Discipline (Payslips, Receipts, Reports, Timetables) */
-/* Subtle executive card depth across bordered 10px containers */
-:where(.bg-surface.border.rounded-\[10px\]) {
-  box-shadow: var(--shadow-card);
-}
-
+/* Print Discipline (ID Cards, Attendance Sheets, Payslips, Receipts, Reports, Timetables) */
 @media print {
+  @page {
+    margin: 12mm;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
@@ -209,11 +247,16 @@ input[type="number"] {
   }
   header,
   aside,
-  nav[aria-label="Breadcrumb"] {
+  nav[aria-label="Breadcrumb"],
+  [data-mobile-nav],
+  .print-hidden {
     display: none !important;
   }
   main#main-content {
     padding-left: 0 !important;
+  }
+  .print-only-document {
+    display: block !important;
   }
 }
 

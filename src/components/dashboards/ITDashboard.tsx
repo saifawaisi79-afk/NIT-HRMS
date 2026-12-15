@@ -15,10 +15,44 @@ import {
   Activity,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { StatCard } from "@/components/ui/StatCard";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { Drawer } from "@/components/ui/Drawer";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 
-const services = [
+interface ServiceItem {
+  name: string;
+  status: string;
+  uptime: string;
+  latency: string;
+  env: string;
+}
+
+interface DeploymentItem {
+  id: string;
+  service: string;
+  version: string;
+  by: string;
+  time: string;
+  status: string;
+  env: string;
+}
+
+interface IncidentItem {
+  id: string;
+  title: string;
+  severity: string;
+  service: string;
+  opened: string;
+  assignee: string;
+  runbook: string[];
+}
+
+const services: ServiceItem[] = [
   { name: "CSE Nexus Web App", status: "Operational", uptime: "99.98%", latency: "38ms", env: "Production" },
   { name: "Student Portal API", status: "Operational", uptime: "99.95%", latency: "52ms", env: "Production" },
   { name: "Attendance Service", status: "Operational", uptime: "99.91%", latency: "21ms", env: "Production" },
@@ -29,7 +63,7 @@ const services = [
   { name: "Analytics Dashboard", status: "Operational", uptime: "99.80%", latency: "64ms", env: "Production" },
 ];
 
-const recentDeployments = [
+const recentDeployments: DeploymentItem[] = [
   { id: "dep-001", service: "CSE Nexus Web App", version: "v3.4.2", by: "Saif Awaisi", time: "Today, 08:15 AM", status: "Success", env: "Production" },
   { id: "dep-002", service: "Student Portal API", version: "v2.1.8", by: "Preethi V.", time: "Yesterday, 06:45 PM", status: "Success", env: "Production" },
   { id: "dep-003", service: "Fee Payment Gateway", version: "v1.9.1", by: "Arjun Dev", time: "Yesterday, 02:30 PM", status: "Failed", env: "Production" },
@@ -37,10 +71,44 @@ const recentDeployments = [
   { id: "dep-005", service: "Analytics Dashboard", version: "v2.3.1", by: "Nisha R.", time: "Sep 2, 04:20 PM", status: "Success", env: "Production" },
 ];
 
-const openIncidents = [
-  { id: "INC-2041", title: "Fee Gateway High Latency (>300ms)", severity: "High", service: "Fee Payment Gateway", opened: "3h ago", assignee: "Arjun Dev" },
-  { id: "INC-2038", title: "SMS OTP delivery delays (Airtel route)", severity: "Medium", service: "SMS / Email Notifier", opened: "1d ago", assignee: "Nisha R." },
-  { id: "INC-2035", title: "Document upload timeout for files >50MB", severity: "Low", service: "Document Storage (S3)", opened: "2d ago", assignee: "Preethi V." },
+const openIncidents: IncidentItem[] = [
+  {
+    id: "INC-2041",
+    title: "Fee Gateway High Latency (>300ms)",
+    severity: "High",
+    service: "Fee Payment Gateway",
+    opened: "3h ago",
+    assignee: "Arjun Dev",
+    runbook: [
+      "Verify upstream Razorpay/HDFC webhook pool saturation in ap-south-1.",
+      "Switch checkout retry backoff to exponential mode and drain stalled sockets.",
+      "Confirm 99th percentile latency returns below 120ms for 10 consecutive minutes.",
+    ],
+  },
+  {
+    id: "INC-2038",
+    title: "SMS OTP delivery delays (Airtel route)",
+    severity: "Medium",
+    service: "SMS / Email Notifier",
+    opened: "1d ago",
+    assignee: "Nisha R.",
+    runbook: [
+      "Fail over DLT transactional template delivery to secondary Jio carrier route.",
+      "Monitor dead-letter queue depth for pending OTP dispatches.",
+    ],
+  },
+  {
+    id: "INC-2035",
+    title: "Document upload timeout for files >50MB",
+    severity: "Low",
+    service: "Document Storage (S3)",
+    opened: "2d ago",
+    assignee: "Preethi V.",
+    runbook: [
+      "Ensure multipart pre-signed URL chunk size is set to 10MB.",
+      "Audit proxy client_max_body_size override on edge gateway.",
+    ],
+  },
 ];
 
 const systemMetrics = [
@@ -52,318 +120,386 @@ const systemMetrics = [
 
 export default function ITDashboard() {
   const { auditLogs } = useDepartment();
-  const [selectedTab, setSelectedTab] = useState<"services" | "deployments">("services");
+  const [selectedTab, setSelectedTab] = useState<string>("services");
+  const [activeIncident, setActiveIncident] = useState<IncidentItem | null>(null);
 
   const operationalCount = services.filter((s) => s.status === "Operational").length;
   const degradedCount = services.filter((s) => s.status === "Degraded").length;
   const maintenanceCount = services.filter((s) => s.status === "Maintenance").length;
 
+  const serviceColumns: DataTableColumn<ServiceItem>[] = [
+    {
+      key: "name",
+      header: "Service Name",
+      sortable: true,
+      sortValue: (s) => s.name,
+      cell: (s) => (
+        <div className="flex items-center gap-2 font-medium text-neutral-900">
+          <Server strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
+          <span>{s.name}</span>
+        </div>
+      ),
+    },
+    {
+      key: "env",
+      header: "Environment",
+      cell: (s) => (
+        <Badge variant="neutral" size="sm">
+          {s.env}
+        </Badge>
+      ),
+    },
+    {
+      key: "uptime",
+      header: "Uptime",
+      align: "right",
+      cell: (s) => <span className="font-mono text-neutral-800 tabular-nums">{s.uptime}</span>,
+    },
+    {
+      key: "latency",
+      header: "P95 Latency",
+      align: "right",
+      cell: (s) => <span className="font-mono text-neutral-600 tabular-nums">{s.latency}</span>,
+    },
+    {
+      key: "status",
+      header: "Health",
+      align: "right",
+      cell: (s) => (
+        <StatusDot
+          variant={
+            s.status === "Operational"
+              ? "success"
+              : s.status === "Degraded"
+                ? "warning"
+                : "neutral"
+          }
+          pulse={s.status === "Operational"}
+          label={s.status}
+        />
+      ),
+    },
+  ];
+
+  const deploymentColumns: DataTableColumn<DeploymentItem>[] = [
+    {
+      key: "service",
+      header: "Service",
+      sortable: true,
+      sortValue: (d) => d.service,
+      cell: (d) => (
+        <div className="flex items-center gap-2 font-medium text-neutral-900">
+          <GitBranch strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
+          <span>{d.service}</span>
+        </div>
+      ),
+    },
+    {
+      key: "version",
+      header: "Release",
+      cell: (d) => <span className="font-mono text-xs text-neutral-800">{d.version}</span>,
+    },
+    {
+      key: "by",
+      header: "Engineer",
+      cell: (d) => <span className="text-neutral-700">{d.by}</span>,
+    },
+    {
+      key: "time",
+      header: "Timestamp",
+      cell: (d) => <span className="font-mono text-[11px] text-neutral-500">{d.time}</span>,
+    },
+    {
+      key: "env",
+      header: "Target",
+      cell: (d) => (
+        <Badge variant="neutral" size="sm">
+          {d.env}
+        </Badge>
+      ),
+    },
+    {
+      key: "status",
+      header: "Build",
+      align: "right",
+      cell: (d) => (
+        <StatusDot
+          variant={d.status === "Success" ? "success" : "danger"}
+          label={d.status}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5 animate-fade-in font-sans">
-      {/* Header */}
-      <div className="p-4 sm:p-5 bg-surface border border-neutral-200 border-t-[3px] border-t-brand-700 rounded-[10px] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
-              IT Infrastructure &amp; Engineering Console
-            </h1>
-            <Badge variant="brand" size="sm">
-              DevOps &amp; Infra
-            </Badge>
-          </div>
-          <p className="text-xs text-neutral-600 mt-0.5">
-            CSE Nexus Platform Engineering • Academic Microservices Cluster
-          </p>
-          <p className="text-[11px] text-neutral-500 mt-0.5">
-            Systems Architect Desk • Campus Network Center • Navodaya Institute of Technology
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link href="/audit-logs">
-            <Button variant="secondary" size="sm" icon={Eye}>
-              Audit Logs
-            </Button>
-          </Link>
-          <Link href="/settings">
-            <Button variant="primary" size="sm" icon={Settings}>
-              System Settings
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Service Health Strip */}
-      <div className="p-3.5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
-            Cluster Health:
-          </span>
-          <Badge variant="success" size="sm" dot>
-            {operationalCount} Operational
-          </Badge>
-          {degradedCount > 0 && (
-            <Badge variant="warning" size="sm" dot>
-              {degradedCount} Degraded
-            </Badge>
-          )}
-          {maintenanceCount > 0 && (
-            <Badge variant="neutral" size="sm" dot>
-              {maintenanceCount} Maintenance
-            </Badge>
-          )}
-        </div>
-        <span className="text-[11px] font-mono text-neutral-500 tabular-nums">
-          Uptime 99.8% • Avg Latency 46ms
-        </span>
-      </div>
-
-      {/* 4 Core Infrastructure KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Monitored Services
-            </span>
-            <Server className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {services.length} Services
-          </p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">{operationalCount} Online</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Open Incidents
-            </span>
-            <AlertTriangle className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {openIncidents.length}
-          </p>
-          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">1 High Severity</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              Recent Deployments
-            </span>
-            <GitBranch className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {recentDeployments.length}
-          </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">4 Succeeded, 1 Failed</span>
-        </div>
-
-        <div className="p-4 bg-surface border border-neutral-200 rounded-[10px] shadow-card hover:border-neutral-300 transition-all duration-150 flex flex-col">
-          <div className="flex items-start sm:items-center justify-between gap-2 min-h-[32px] sm:min-h-0">
-            <span className="overline-label">
-              System Audit Events
-            </span>
-            <Activity className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-          </div>
-          <p className="stat-value mt-1.5 whitespace-nowrap">
-            {auditLogs.length} Events
-          </p>
-          <span className="text-[11px] text-neutral-500 font-medium block mt-auto pt-1">Immutable Trail Active</span>
-        </div>
-      </div>
-
-      {/* Main Grid: Resource Utilization & Open Incidents */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Resource Monitor */}
-        <div className="lg:col-span-5 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
-          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                Instance resources
-              </h2>
-              <p className="text-[11px] text-neutral-500 mt-0.5">Host cluster: t3.xlarge (ap-south-1)</p>
+    <StaggerGroup className="space-y-6 font-sans">
+      {/* Infrastructure Hero */}
+      <StaggerItem>
+        <section className="relative overflow-hidden rounded-[18px] bg-surface-raised hero-mesh shadow-elevated p-5 sm:p-7">
+          <div className="hero-grain" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <StatusDot variant="brand" pulse label="DevOps & Infra" />
+                <span className="text-neutral-300">·</span>
+                <span className="text-neutral-600">
+                  Cluster ap-south-1 · Uptime 99.8% · Avg Latency 46ms
+                </span>
+              </div>
+              <h1 className="hero-title">IT Infrastructure &amp; Engineering Console</h1>
+              <p className="text-sm text-neutral-600 leading-relaxed">
+                Systems Architect Desk monitoring CSE Nexus academic microservices, payment
+                gateways, and CI/CD pipelines across campus nodes.
+              </p>
             </div>
-            <Badge variant="neutral" size="sm">
-              Live
-            </Badge>
-          </div>
 
-          <div className="p-4 space-y-4 flex-1">
-            {systemMetrics.map((m) => {
-              const Icon = m.icon;
-              return (
-                <div key={m.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-neutral-700 flex items-center gap-1.5">
-                      <Icon strokeWidth={1.5} className="w-4 h-4 text-neutral-400" />
-                      {m.label}
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-neutral-900 tabular-nums">
-                      {m.value}{m.unit}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-neutral-200 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-brand-700 transition-all duration-300"
-                      style={{ width: `${m.label === "Network I/O" ? Math.min((m.value / 200) * 100, 100) : m.value}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Open Incidents */}
-        <div className="lg:col-span-7 bg-surface border border-neutral-200 rounded-[10px] shadow-card flex flex-col">
-          <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                Active incident queue
-              </h2>
-              <p className="text-[11px] text-neutral-500 mt-0.5">Production telemetry &amp; service alerts</p>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link href="/audit-logs">
+                <Button variant="secondary" size="sm" icon={Eye}>
+                  Audit Logs
+                </Button>
+              </Link>
+              <Link href="/settings">
+                <Button variant="primary" size="sm" icon={Settings}>
+                  System Settings
+                </Button>
+              </Link>
             </div>
-            <Badge variant="warning" size="sm">
-              {openIncidents.length} Unresolved
-            </Badge>
           </div>
 
-          <div className="divide-y divide-neutral-200 flex-1">
-            {openIncidents.map((inc) => (
-              <div key={inc.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-row-hover transition-colors">
+          <div className="relative z-10 mt-5 pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="overline-label">Cluster Health</span>
+              <StatusDot variant="success" pulse label={`${operationalCount} Operational`} />
+              {degradedCount > 0 && (
+                <StatusDot variant="warning" label={`${degradedCount} Degraded`} />
+              )}
+              {maintenanceCount > 0 && (
+                <StatusDot variant="neutral" label={`${maintenanceCount} Maintenance`} />
+              )}
+            </div>
+            <span className="font-mono text-[11px] text-neutral-500">
+              Host: t3.xlarge · {auditLogs.length} audit events
+            </span>
+          </div>
+        </section>
+      </StaggerItem>
+
+      {/* Bento Telemetry + Active Incident Queue */}
+      <StaggerItem>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Left: Host Resources + Compact Metrics */}
+          <div className="lg:col-span-5 space-y-4 flex flex-col">
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard
+                variant="compact"
+                label="Monitored Services"
+                value={services.length}
+                trend={{ label: `${operationalCount} online`, tone: "success" }}
+                icon={<Server className="w-4 h-4" strokeWidth={1.6} />}
+              />
+              <StatCard
+                variant="compact"
+                label="Open Incidents"
+                value={openIncidents.length}
+                trend={{ label: "1 high severity", tone: "warning" }}
+                icon={<AlertTriangle className="w-4 h-4" strokeWidth={1.6} />}
+              />
+            </div>
+
+            <div className="bento-card bg-surface p-5 flex-1 flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-neutral-900">{inc.id}</span>
-                    <Badge variant={inc.severity === "High" ? "danger" : inc.severity === "Medium" ? "warning" : "info"} size="sm">
-                      {inc.severity}
-                    </Badge>
-                  </div>
-                  <h3 className="text-xs font-medium text-neutral-900 mt-1">{inc.title}</h3>
+                  <h2 className="text-sm font-semibold text-neutral-900">Instance resources</h2>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
-                    {inc.service} • Opened {inc.opened} • Assignee: <span className="font-medium text-neutral-700">{inc.assignee}</span>
+                    Node telemetry · t3.xlarge (ap-south-1)
                   </p>
                 </div>
-                <Button variant="secondary" size="xs">
-                  View Runbook
-                </Button>
+                <StatusDot variant="success" pulse label="Live" />
               </div>
-            ))}
+
+              <div className="space-y-3.5">
+                {systemMetrics.map((m) => {
+                  const Icon = m.icon;
+                  const pct =
+                    m.label === "Network I/O" ? Math.min((m.value / 200) * 100, 100) : m.value;
+                  return (
+                    <div key={m.label} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-neutral-700 flex items-center gap-1.5">
+                          <Icon strokeWidth={1.6} className="w-3.5 h-3.5 text-neutral-400" />
+                          {m.label}
+                        </span>
+                        <span className="font-mono font-semibold text-neutral-900 tabular-nums">
+                          {m.value}
+                          {m.unit}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-brand-600 transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Active Incident Queue + Secondary Telemetry */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard
+                variant="compact"
+                label="Recent Deployments"
+                value={recentDeployments.length}
+                trend={{ label: "4 succeeded, 1 failed", tone: "neutral" }}
+                icon={<GitBranch className="w-4 h-4" strokeWidth={1.6} />}
+              />
+              <StatCard
+                variant="compact"
+                label="Audit Trail"
+                value={`${auditLogs.length} Events`}
+                trend={{ label: "Immutable active", tone: "brand" }}
+                icon={<Activity className="w-4 h-4" strokeWidth={1.6} />}
+              />
+            </div>
+
+            <div className="rounded-[14px] bg-surface shadow-card overflow-hidden flex-1 flex flex-col">
+              <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-semibold text-neutral-900">Active incident queue</h2>
+                  <p className="text-xs text-neutral-500 mt-0.5">
+                    Production telemetry &amp; service alerts
+                  </p>
+                </div>
+                <StatusDot variant="warning" label={`${openIncidents.length} unresolved`} />
+              </div>
+
+              <div className="divide-y divide-border-subtle flex-1">
+                {openIncidents.map((inc) => (
+                  <div
+                    key={inc.id}
+                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-row-hover transition-colors"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-neutral-900">
+                          {inc.id}
+                        </span>
+                        <StatusDot
+                          variant={
+                            inc.severity === "High"
+                              ? "danger"
+                              : inc.severity === "Medium"
+                                ? "warning"
+                                : "info"
+                          }
+                          label={inc.severity}
+                        />
+                      </div>
+                      <h3 className="text-xs font-medium text-neutral-900">{inc.title}</h3>
+                      <p className="text-[11px] text-neutral-500">
+                        {inc.service} · Opened {inc.opened} · Assignee{" "}
+                        <span className="font-medium text-neutral-700">{inc.assignee}</span>
+                      </p>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      className="shrink-0 self-start sm:self-center"
+                      onClick={() => setActiveIncident(inc)}
+                    >
+                      View Runbook
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </StaggerItem>
 
-      {/* Services & Deployments Table Tabs */}
-      <div className="bg-surface border border-neutral-200 rounded-[10px] shadow-card overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-neutral-900">
-              Microservices &amp; CI/CD pipeline
-            </h2>
-            <p className="text-[11px] text-neutral-500 mt-0.5">Service health endpoints and deployment history</p>
+      {/* Microservices & CI/CD Pipeline Table */}
+      <StaggerItem>
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="section-title">Microservices &amp; CI/CD pipeline</h2>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Service health endpoints and deployment history
+              </p>
+            </div>
+            <Tabs
+              items={[
+                { id: "services", label: "Services", count: services.length },
+                { id: "deployments", label: "Deployments", count: recentDeployments.length },
+              ]}
+              activeId={selectedTab}
+              onChange={setSelectedTab}
+              layoutId="it-infra-tabs"
+            />
           </div>
-          <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-[6px] border border-neutral-200 self-start sm:self-auto">
-            <button
-              onClick={() => setSelectedTab("services")}
-              className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
-                selectedTab === "services" ? "bg-surface font-semibold text-neutral-900 border border-neutral-200" : "text-neutral-600 hover:text-neutral-900"
-              }`}
-            >
-              Services
-            </button>
-            <button
-              onClick={() => setSelectedTab("deployments")}
-              className={`px-2.5 py-1 text-xs rounded-[5px] transition-colors duration-150 ${
-                selectedTab === "deployments" ? "bg-brand-50 font-semibold text-brand-700 border border-brand-100" : "border border-transparent text-neutral-600 hover:text-neutral-900"
-              }`}
-            >
-              Deployments
-            </button>
-          </div>
+
+          {selectedTab === "services" ? (
+            <DataTable
+              data={services}
+              columns={serviceColumns}
+              keyExtractor={(s) => s.name}
+              enableDensityToggle={false}
+              enableColumnToggle={false}
+            />
+          ) : (
+            <DataTable
+              data={recentDeployments}
+              columns={deploymentColumns}
+              keyExtractor={(d) => d.id}
+              enableDensityToggle={false}
+              enableColumnToggle={false}
+            />
+          )}
         </div>
+      </StaggerItem>
 
-        {selectedTab === "services" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-                <tr>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Service Name</th>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Environment</th>
-                  <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Uptime</th>
-                  <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Latency</th>
-                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Health Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 font-normal">
-                {services.map((s, idx) => (
-                  <tr key={idx} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <Server strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
-                        <span>{s.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <Badge variant="neutral" size="sm">{s.env}</Badge>
-                    </td>
-                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-800 tabular-nums whitespace-nowrap">{s.uptime}</td>
-                    <td className="py-2.5 px-3.5 text-center font-mono text-neutral-600 tabular-nums whitespace-nowrap">{s.latency}</td>
-                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                      <Badge
-                        variant={s.status === "Operational" ? "success" : s.status === "Degraded" ? "warning" : "neutral"}
-                        size="sm"
-                        dot
-                      >
-                        {s.status}
-                      </Badge>
-                    </td>
-                  </tr>
+      {/* Runbook Drawer */}
+      <Drawer
+        isOpen={Boolean(activeIncident)}
+        onClose={() => setActiveIncident(null)}
+        title={activeIncident ? `${activeIncident.id} Runbook` : "Runbook"}
+        subtitle={
+          activeIncident
+            ? `${activeIncident.service} · Assigned to ${activeIncident.assignee}`
+            : undefined
+        }
+      >
+        {activeIncident && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-[10px] bg-surface-subtle border border-border-subtle space-y-1">
+              <StatusDot
+                variant={
+                  activeIncident.severity === "High"
+                    ? "danger"
+                    : activeIncident.severity === "Medium"
+                      ? "warning"
+                      : "info"
+                }
+                label={`${activeIncident.severity} Severity`}
+              />
+              <p className="text-sm font-medium text-neutral-900 mt-1">{activeIncident.title}</p>
+            </div>
+            <div>
+              <h4 className="overline-label mb-2">Remediation Checklist</h4>
+              <ol className="space-y-2.5 text-xs text-neutral-700 list-decimal pl-4 leading-relaxed">
+                {activeIncident.runbook.map((step, i) => (
+                  <li key={i}>{step}</li>
                 ))}
-              </tbody>
-            </table>
+              </ol>
+            </div>
           </div>
         )}
-
-        {selectedTab === "deployments" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 text-[11px] font-semibold uppercase tracking-[0.06em]">
-                <tr>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Service</th>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Version</th>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Engineer</th>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Timestamp</th>
-                  <th className="py-2.5 px-3.5 whitespace-nowrap">Env</th>
-                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 font-normal">
-                {recentDeployments.map((d) => (
-                  <tr key={d.id} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-900 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <GitBranch strokeWidth={1.5} className="w-4 h-4 text-neutral-400 shrink-0" />
-                        <span>{d.service}</span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3.5 font-mono font-medium text-neutral-800 text-[11px] whitespace-nowrap">{d.version}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-700 whitespace-nowrap">{d.by}</td>
-                    <td className="py-2.5 px-3.5 text-neutral-500 font-mono text-[11px] whitespace-nowrap">{d.time}</td>
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <Badge variant="neutral" size="sm">{d.env}</Badge>
-                    </td>
-                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                      <Badge variant={d.status === "Success" ? "success" : "danger"} size="sm">
-                        {d.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
+      </Drawer>
+    </StaggerGroup>
   );
 }

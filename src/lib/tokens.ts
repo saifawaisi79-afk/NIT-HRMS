@@ -1,5 +1,5 @@
 /**
- * CSE Nexus (NIT Portal) Design Tokens & Canonical Status Helpers
+ * CSE Nexus (NIT Portal) Design Tokens & Canonical Formatting Helpers
  * Single Source of Truth
  */
 
@@ -11,8 +11,8 @@ export const TOKENS = {
     300: "var(--brand-300)",
     400: "var(--brand-400)",
     500: "var(--brand-500)",
-    600: "var(--brand-600)", // Deep Teal #11695F
-    700: "var(--brand-700)", // Primary CTA & Headline Accent #0B4F4A
+    600: "var(--brand-600)",
+    700: "var(--brand-700)",
     800: "var(--brand-800)",
     900: "var(--brand-900)",
     950: "var(--brand-950)",
@@ -25,8 +25,8 @@ export const TOKENS = {
     700: "var(--accent-700)",
   },
   charts: [
-    "var(--brand-700)",
-    "var(--brand-500)",
+    "var(--brand-600)",
+    "var(--brand-400)",
     "var(--accent-500)",
     "var(--info)",
     "var(--neutral-500)",
@@ -44,7 +44,9 @@ export const TOKENS = {
     800: "var(--neutral-800)",
     900: "var(--neutral-900)",
     surface: "var(--surface)",
+    surfaceRaised: "var(--surface-raised)",
     surfaceSubtle: "var(--surface-subtle)",
+    surfaceSunken: "var(--surface-sunken)",
   },
   semantic: {
     success: {
@@ -73,16 +75,21 @@ export const TOKENS = {
     },
   },
   radii: {
+    micro: "var(--radius-micro)",         // 4px
     control: "var(--radius-control)",     // 6px
-    container: "var(--radius-container)", // 10px
-    modal: "var(--radius-modal)",         // 14px
+    panel: "var(--radius-panel)",         // 10px
+    container: "var(--radius-container)", // 14px
+    modal: "var(--radius-modal)",         // 18px
   },
   shadows: {
     card: "var(--shadow-card)",
+    elevated: "var(--shadow-elevated)",
+    bento: "var(--shadow-bento)",
     popover: "var(--shadow-popover)",
     modal: "var(--shadow-modal)",
   },
   fonts: {
+    serif: "var(--font-serif)",
     sans: "var(--font-sans)",
     mono: "var(--font-mono)",
   },
@@ -96,8 +103,83 @@ export const TOKENS = {
 
 export type SemanticVariant = "neutral" | "success" | "warning" | "danger" | "info" | "brand" | "accent";
 
+export function formatINR(amount: number): string {
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
+export function formatReadableDate(dateInput: string | Date): string {
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(date.getTime())) return String(dateInput);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export function formatShortDate(dateInput: string | Date): string {
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(date.getTime())) return String(dateInput);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
 /**
- * Canonical status -> badge variant mapping shared across all NIT Portal tables & cards
+ * Exact attendance allowance / recovery calculator:
+ * Returns exact classes skippable before dropping below target (75%)
+ * OR consecutive classes required to reach target (e.g. 75% / 80%).
+ */
+export function computeAttendanceProjection(
+  attended: number,
+  held: number,
+  cutoffPct = 75,
+  comfortPct = 80
+) {
+  const pct = held > 0 ? (attended / held) * 100 : 100;
+  const ifMissOne = held + 1 > 0 ? (attended / (held + 1)) * 100 : pct;
+  const ifAttendOne = held + 1 > 0 ? ((attended + 1) / (held + 1)) * 100 : pct;
+
+  // Safe skips: floor((100*attended - cutoffPct*held) / cutoffPct)
+  const canSkip = Math.max(0, Math.floor((100 * attended - cutoffPct * held) / cutoffPct));
+
+  // Classes needed to hit cutoffPct: ceil((cutoffPct*held - 100*attended) / (100 - cutoffPct))
+  const neededForCutoff =
+    pct < cutoffPct
+      ? Math.max(1, Math.ceil((cutoffPct * held - 100 * attended) / (100 - cutoffPct)))
+      : 0;
+
+  // Classes needed to reach comfortPct (e.g. 80%)
+  const neededForComfort =
+    pct < comfortPct
+      ? Math.max(1, Math.ceil((comfortPct * held - 100 * attended) / (100 - comfortPct)))
+      : 0;
+
+  let summary = "";
+  if (pct < cutoffPct) {
+    summary = `Attend next ${neededForCutoff} class${neededForCutoff > 1 ? "es" : ""} consecutively to reach ${cutoffPct}%`;
+  } else if (canSkip === 0) {
+    summary = `0 skips available — missing next class drops to ${ifMissOne.toFixed(1)}%`;
+  } else if (pct < comfortPct) {
+    summary = `Can skip ${canSkip} class${canSkip > 1 ? "es" : ""} above 75%, or attend ${neededForComfort} for ${comfortPct}%`;
+  } else {
+    summary = `Can skip up to ${canSkip} class${canSkip > 1 ? "es" : ""} and stay ≥${cutoffPct}%`;
+  }
+
+  return {
+    percentage: parseFloat(pct.toFixed(1)),
+    ifMissOne: parseFloat(ifMissOne.toFixed(1)),
+    ifAttendOne: parseFloat(ifAttendOne.toFixed(1)),
+    canSkip,
+    neededForCutoff,
+    neededForComfort,
+    summary,
+  };
+}
+
+/**
+ * Canonical status -> badge/dot variant mapping shared across all NIT Portal tables & cards
  */
 export function getStatusVariant(status: string): SemanticVariant {
   const normalized = status.trim().toLowerCase();

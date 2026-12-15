@@ -12,6 +12,7 @@ export interface EmptyStateProps {
     label: string;
     onClick: () => void;
   };
+  compact?: boolean;
   className?: string;
 }
 
@@ -22,6 +23,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   actionLabel,
   onAction,
   action,
+  compact = false,
   className = "",
 }) => {
   const effectiveLabel = action?.label || actionLabel;
@@ -29,20 +31,22 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center p-8 text-center border border-dashed border-neutral-300 rounded-[10px] bg-surface-subtle ${className}`}
+      className={`flex flex-col items-center justify-center ${
+        compact ? "p-5" : "p-10"
+      } text-center rounded-[14px] border border-dashed border-neutral-300 bg-surface-subtle hero-grain ${className}`}
     >
-      <div className="w-9 h-9 rounded-[6px] bg-surface border border-neutral-200 flex items-center justify-center text-neutral-500 mb-3">
+      <div className="w-10 h-10 rounded-[10px] bg-surface shadow-card flex items-center justify-center text-brand-700 mb-3.5">
         <Icon className="w-4 h-4" />
       </div>
-      <h3 className="text-xs font-semibold text-neutral-900">{title}</h3>
+      <h3 className="text-base font-serif font-medium text-neutral-900">{title}</h3>
       {description && (
-        <p className="text-[11px] text-neutral-500 mt-1 max-w-sm leading-relaxed">
+        <p className="text-xs text-neutral-500 mt-1.5 max-w-sm leading-relaxed">
           {description}
         </p>
       )}
       {effectiveLabel && effectiveHandler && (
-        <div className="mt-3.5">
-          <Button size="xs" variant="secondary" onClick={effectiveHandler}>
+        <div className="mt-4">
+          <Button size="sm" variant="secondary" onClick={effectiveHandler}>
             {effectiveLabel}
           </Button>
         </div>

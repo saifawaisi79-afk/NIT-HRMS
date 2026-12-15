@@ -1,37 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  CalendarOff,
-  Plus,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Filter,
-  FileText,
-  User,
-  ShieldCheck,
-  AlertCircle,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { CalendarOff, Plus, Check, X } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { LeaveItem } from "@/lib/data/cse-demo-data";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { StatCard } from "@/components/ui/StatCard";
+import { Tabs } from "@/components/ui/Tabs";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/Avatar";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { formatShortDate } from "@/lib/tokens";
+import { isValidDateRange } from "@/lib/validation";
 
 export default function LeavesPage() {
   const { leaves, applyLeave, updateLeaveStatus, activePortal, showToast } = useDepartment();
   const [leaveToReject, setLeaveToReject] = useState<LeaveItem | null>(null);
 
-  const [activeFilter, setActiveFilter] = useState<"All" | "Pending" | "Approved" | "Rejected">("All");
+  const [activeFilter, setActiveFilter] = useState<string>("All");
   const [applicantFilter, setApplicantFilter] = useState<"All" | "Faculty" | "Student">("All");
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
 
-  // Apply Form
   const isStudentPortal = activePortal === "Student";
   const [formData, setFormData] = useState({
     applicantType: (isStudentPortal ? "Student" : "Faculty") as "Faculty" | "Student",
@@ -48,239 +44,261 @@ export default function LeavesPage() {
     reason: "",
   });
 
-  const filteredLeaves = leaves.filter((l) => {
-    const matchStatus = activeFilter === "All" || l.status === activeFilter;
-    const matchType = applicantFilter === "All" || l.applicantType === applicantFilter;
-    return matchStatus && matchType;
-  });
+  const filteredLeaves = useMemo(
+    () =>
+      leaves.filter((l) => {
+        const matchStatus = activeFilter === "All" || l.status === activeFilter;
+        const matchType = applicantFilter === "All" || l.applicantType === applicantFilter;
+        return matchStatus && matchType;
+      }),
+    [leaves, activeFilter, applicantFilter]
+  );
 
   const handleApplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.reason) return;
-    applyLeave(formData);
+    if (!isValidDateRange(formData.startDate, formData.endDate)) {
+      setDateError("End date must be on or after the start date.");
+      return;
+    }
+    setDateError(undefined);
+    const startMs = new Date(formData.startDate).getTime();
+    const endMs = new Date(formData.endDate).getTime();
+    const diffDays =
+      !Number.isNaN(startMs) && !Number.isNaN(endMs)
+        ? Math.max(1, Math.round((endMs - startMs) / 86400000) + 1)
+        : formData.days;
+
+    applyLeave({ ...formData, days: diffDays });
     setIsApplyModalOpen(false);
-    setFormData({
-      applicantType: "Faculty",
-      applicantName: "Dr. Priya Sharma",
-      applicantId: "fac-2",
-      applicantRoleOrUsn: "Professor",
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-      leaveType: "Casual Leave",
-      startDate: "2026-09-18",
-      endDate: "2026-09-19",
-      days: 2,
+    setFormData((prev) => ({
+      ...prev,
       reason: "",
-    });
+    }));
   };
 
   const pendingCount = leaves.filter((l) => l.status === "Pending").length;
   const approvedCount = leaves.filter((l) => l.status === "Approved").length;
 
-  return (
-    <div className="space-y-5 animate-fade-in text-neutral-800">
-      <Breadcrumbs items={[{ label: "Operations" }, { label: "Leave & Absence Approvals", href: "/leaves" }]} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="page-title">
-              Leave &amp; Absence Approvals
-            </h1>
-            <Badge variant="brand">Dean Student Welfare &amp; HOD Office</Badge>
+  const columns: DataTableColumn<LeaveItem>[] = [
+    {
+      key: "applicant",
+      header: "Applicant",
+      sortable: true,
+      sortValue: (l) => l.applicantName,
+      cell: (l) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar src={l.avatar} name={l.applicantName} size="xs" shape="control" />
+          <div>
+            <p className="font-medium text-neutral-900 whitespace-nowrap">{l.applicantName}</p>
+            <p className="text-[11px] text-neutral-500 font-mono whitespace-nowrap">
+              {l.applicantRoleOrUsn}
+            </p>
           </div>
-          <p className="text-xs text-neutral-500 mt-0.5">
-            Faculty duty leaves, medical concessions, student sports OD sanctions, and approval workflows
+        </div>
+      ),
+    },
+    {
+      key: "applicantType",
+      header: "Category",
+      cell: (l) => <span className="text-neutral-700 font-medium">{l.applicantType}</span>,
+    },
+    {
+      key: "leaveType",
+      header: "Leave Type",
+      cell: (l) => <Badge variant="neutral">{l.leaveType}</Badge>,
+    },
+    {
+      key: "dates",
+      header: "Dates & Duration",
+      sortable: true,
+      sortValue: (l) => l.startDate,
+      cell: (l) => (
+        <div className="tabular-nums whitespace-nowrap">
+          <p className="font-mono text-[11px] font-medium text-neutral-800">
+            {formatShortDate(l.startDate)} – {formatShortDate(l.endDate)}
+          </p>
+          <p className="text-[11px] text-neutral-500">
+            {l.days} day{l.days > 1 ? "s" : ""}
           </p>
         </div>
-
-        <Button
-          variant="primary"
-          size="sm"
-          className="self-start sm:self-auto shrink-0"
-          onClick={() => setIsApplyModalOpen(true)}
-          leftIcon={<Plus className="w-3.5 h-3.5" />}
-        >
-          Apply for Leave
-        </Button>
-      </div>
-
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Total Applications</span>
-          <p className="stat-value mt-1 whitespace-nowrap">{leaves.length}</p>
-          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Current Semester</span>
+      ),
+    },
+    {
+      key: "reason",
+      header: "Reason & Remarks",
+      cell: (l) => (
+        <div className="max-w-xs text-neutral-600">
+          <p className="line-clamp-2">{l.reason}</p>
+          {l.approverRemarks && (
+            <p className="text-[11px] text-success font-medium mt-0.5">
+              Remark: {l.approverRemarks}
+            </p>
+          )}
         </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label text-warning flex items-center min-h-[30px] sm:min-h-0">Pending Review</span>
-          <p className="stat-value text-warning mt-1 whitespace-nowrap">{pendingCount}</p>
-          <span className="text-[11px] text-warning font-medium block mt-auto pt-1">Action required</span>
-        </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label text-success flex items-center min-h-[30px] sm:min-h-0">Sanctioned</span>
-          <p className="stat-value text-success mt-1 whitespace-nowrap">{approvedCount}</p>
-          <span className="text-[11px] text-success font-medium block mt-auto pt-1">Processed</span>
-        </div>
-        <div className="p-4 rounded-[10px] bg-surface border border-neutral-200 flex flex-col">
-          <span className="overline-label flex items-center min-h-[30px] sm:min-h-0">Average Turnaround</span>
-          <p className="stat-value mt-1 whitespace-nowrap">4.2 Hrs</p>
-          <span className="text-[11px] text-neutral-500 block mt-auto pt-1">Fast track processing</span>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-[10px] bg-surface border border-neutral-200">
-        <div className="flex items-center gap-1 overflow-x-auto">
-          {(["All", "Pending", "Approved", "Rejected"] as const).map((st) => (
-            <button
-              key={st}
-              onClick={() => setActiveFilter(st)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[6px] transition-colors whitespace-nowrap ${activeFilter === st
-                ? "bg-brand-50 text-brand-700 font-semibold border border-brand-100"
-                : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-transparent"
-                }`}
-            >
-              {st}
-            </button>
-          ))}
-        </div>
-
-        <div className="inline-flex rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs self-start sm:self-auto">
-          {(["All", "Faculty", "Student"] as const).map((ap) => (
-            <button
-              key={ap}
-              onClick={() => setApplicantFilter(ap)}
-              className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors whitespace-nowrap ${applicantFilter === ap
-                ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-                : "text-neutral-600 hover:text-neutral-900"
-                }`}
-            >
-              {ap}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Leave Requests Table */}
-      <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-neutral-200 text-neutral-500 font-semibold uppercase tracking-[0.06em] text-[11px]">
-              <tr>
-                <th className="py-2.5 px-3.5">Applicant</th>
-                <th className="py-2.5 px-3.5">Category</th>
-                <th className="py-2.5 px-3.5">Leave Type</th>
-                <th className="py-2.5 px-3.5">Dates &amp; Duration</th>
-                <th className="py-2.5 px-3.5">Reason</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {filteredLeaves.map((leave) => {
-                const isPending = leave.status === "Pending";
-                return (
-                  <tr key={leave.id} className="h-11 hover:bg-row-hover transition-colors">
-                    <td className="py-2.5 px-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar src={leave.avatar} name={leave.applicantName} size="sm" shape="control" />
-                        <div>
-                          <p className="font-medium text-neutral-900 whitespace-nowrap">{leave.applicantName}</p>
-                          <p className="text-[11px] text-neutral-500 font-mono whitespace-nowrap">{leave.applicantRoleOrUsn}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="py-2.5 px-3.5 font-medium text-neutral-700 whitespace-nowrap">{leave.applicantType}</td>
-
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <Badge variant="neutral">{leave.leaveType}</Badge>
-                    </td>
-
-                    <td className="py-2.5 px-3.5 text-neutral-600 whitespace-nowrap">
-                      <p className="font-mono text-[11px] font-medium text-neutral-800">
-                        {leave.startDate} to {leave.endDate}
-                      </p>
-                      <p className="text-[11px] text-neutral-500 tabular-nums">
-                        {leave.days} Day{leave.days > 1 ? "s" : ""}
-                      </p>
-                    </td>
-
-                    <td className="py-2.5 px-3.5 max-w-xs text-neutral-600">
-                      <p className="line-clamp-2">{leave.reason}</p>
-                      {leave.approverRemarks && (
-                        <p className="text-[11px] text-success font-medium mt-0.5">
-                          Remark: {leave.approverRemarks}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <Badge
-                        variant={
-                          leave.status === "Approved"
-                            ? "success"
-                            : leave.status === "Rejected"
-                              ? "danger"
-                              : "warning"
-                        }
-                        dot
-                      >
-                        {leave.status}
-                      </Badge>
-                    </td>
-
-                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                      {isPending ? (
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            variant="primary"
-                            size="xs"
-                            onClick={() => {
-                              updateLeaveStatus(leave.id, "Approved");
-                              showToast(
-                                "Leave Approved",
-                                `Leave application for ${leave.applicantName} approved.`,
-                                "success",
-                                {
-                                  label: "Undo",
-                                  onUndo: () => updateLeaveStatus(leave.id, "Pending"),
-                                }
-                              );
-                            }}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="xs"
-                            onClick={() => setLeaveToReject(leave)}
-                          >
-                            Reject
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-neutral-400">Processed</span>
-                      )}
-                    </td>
-                  </tr>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      sortable: true,
+      sortValue: (l) => l.status,
+      cell: (l) => (
+        <StatusDot
+          variant={
+            l.status === "Approved"
+              ? "success"
+              : l.status === "Rejected"
+                ? "danger"
+                : "warning"
+          }
+          label={l.status}
+        />
+      ),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      cell: (leave) => {
+        if (leave.status !== "Pending") {
+          return <span className="text-[11px] text-neutral-400">Processed</span>;
+        }
+        return (
+          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+            <Button
+              variant="primary"
+              size="xs"
+              icon={Check}
+              onClick={() => {
+                updateLeaveStatus(leave.id, "Approved");
+                showToast(
+                  "Leave Approved",
+                  `Leave application for ${leave.applicantName} approved.`,
+                  "success",
+                  {
+                    label: "Undo",
+                    onUndo: () => updateLeaveStatus(leave.id, "Pending"),
+                  }
                 );
-              })}
-            </tbody>
-          </table>
+              }}
+            >
+              Approve
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              icon={X}
+              onClick={() => setLeaveToReject(leave)}
+            >
+              Reject
+            </Button>
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <StaggerGroup className="space-y-6 font-sans text-neutral-800">
+      <StaggerItem>
+        <PageHeader
+          breadcrumbs={[{ label: "Operations" }, { label: "Leave & Absence Approvals" }]}
+          title="Leave & Absence Approvals"
+          subtitle="Faculty duty leaves, medical concessions, student OD requests, and HOD sanctions."
+          meta={<Badge variant="brand">Dean Student Welfare &amp; HOD Office</Badge>}
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsApplyModalOpen(true)}
+              icon={Plus}
+            >
+              Apply for Leave
+            </Button>
+          }
+        />
+      </StaggerItem>
+
+      <StaggerItem>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            variant="compact"
+            label="Total Applications"
+            value={leaves.length}
+            trend={{ label: "Current semester", tone: "neutral" }}
+          />
+          <StatCard
+            variant="compact"
+            label="Pending Review"
+            value={pendingCount}
+            trend={{ label: "Action required", tone: "warning" }}
+          />
+          <StatCard
+            variant="compact"
+            label="Sanctioned"
+            value={approvedCount}
+            trend={{ label: "Processed", tone: "success" }}
+          />
+          <StatCard
+            variant="compact"
+            label="Average Turnaround"
+            value="4.2 Hrs"
+            trend={{ label: "Fast-track office SLA", tone: "brand" }}
+          />
+        </div>
+      </StaggerItem>
+
+      <StaggerItem className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Tabs
+            items={[
+              { id: "All", label: "All", count: leaves.length },
+              { id: "Pending", label: "Pending", count: pendingCount },
+              { id: "Approved", label: "Approved", count: approvedCount },
+              {
+                id: "Rejected",
+                label: "Rejected",
+                count: leaves.filter((l) => l.status === "Rejected").length,
+              },
+            ]}
+            activeId={activeFilter}
+            onChange={setActiveFilter}
+            layoutId="leaves-status-tabs"
+          />
+
+          <div className="inline-flex rounded-[8px] border border-border-subtle bg-surface-subtle p-0.5 text-xs self-start sm:self-auto">
+            {(["All", "Faculty", "Student"] as const).map((ap) => (
+              <button
+                key={ap}
+                type="button"
+                onClick={() => setApplicantFilter(ap)}
+                className={`px-2.5 py-1 font-medium rounded-[6px] transition-colors whitespace-nowrap ${
+                  applicantFilter === ap
+                    ? "bg-surface text-brand-700 shadow-card font-semibold"
+                    : "text-neutral-600 hover:text-neutral-900"
+                }`}
+              >
+                {ap}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {filteredLeaves.length === 0 && (
-          <div className="p-6">
-            <EmptyState
-              icon={CalendarOff}
-              title="No leave requests match filter"
-              description="Switch status tab or applicant category to inspect other requests."
-            />
-          </div>
-        )}
-      </div>
+        <DataTable
+          data={filteredLeaves}
+          columns={columns}
+          keyExtractor={(l) => l.id}
+          emptyTitle="No leave requests match filter"
+          emptyDescription="Switch status tab or applicant category to inspect other requests."
+          searchPlaceholder="Search applicant or reason..."
+          searchFilter={(l, q) =>
+            l.applicantName.toLowerCase().includes(q) ||
+            l.reason.toLowerCase().includes(q) ||
+            l.leaveType.toLowerCase().includes(q)
+          }
+        />
+      </StaggerItem>
 
       {/* Apply Leave Modal */}
       {isApplyModalOpen && (
@@ -291,71 +309,82 @@ export default function LeavesPage() {
           size="md"
         >
           <form onSubmit={handleApplySubmit} className="space-y-3.5 text-xs">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-neutral-700 font-medium mb-1">Applicant Category</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField label="Applicant Category">
                 <select
                   value={formData.applicantType}
-                  onChange={(e) => setFormData({ ...formData, applicantType: e.target.value as any })}
-                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      applicantType: e.target.value as "Faculty" | "Student",
+                    })
+                  }
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[8px] text-xs bg-surface text-neutral-900 outline-none focus:border-brand-600"
                 >
                   <option value="Faculty">Teaching Faculty</option>
                   <option value="Student">Enrolled Student</option>
                 </select>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-neutral-700 font-medium mb-1">Leave Type</label>
+              <FormField label="Leave Type">
                 <select
                   value={formData.leaveType}
-                  onChange={(e) => setFormData({ ...formData, leaveType: e.target.value as any })}
-                  className="w-full h-9 px-3 border border-neutral-300 rounded-[6px] text-xs bg-surface text-neutral-900 outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      leaveType: e.target.value as LeaveItem["leaveType"],
+                    })
+                  }
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-[8px] text-xs bg-surface text-neutral-900 outline-none focus:border-brand-600"
                 >
                   <option value="Casual Leave">Casual Leave (CL)</option>
-                  <option value="Duty Leave (OD)">Duty Leave / On Duty (OD)</option>
+                  <option value="On Duty">Duty Leave / On Duty (OD)</option>
                   <option value="Medical Leave">Medical Leave (ML)</option>
-                  <option value="Earned Leave">Earned Leave (EL)</option>
+                  <option value="Academic Leave">Academic Leave (AL)</option>
                 </select>
-              </div>
+              </FormField>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-neutral-700 font-medium mb-1">Start Date</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField label="Start Date" required>
                 <input
                   type="date"
                   required
                   value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  onChange={(e) => {
+                    setFormData({ ...formData, startDate: e.target.value });
+                    setDateError(undefined);
+                  }}
+                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs outline-none focus:border-brand-600"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-neutral-700 font-medium mb-1">End Date</label>
+              <FormField label="End Date" required error={dateError}>
                 <input
                   type="date"
                   required
                   value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  onChange={(e) => {
+                    setFormData({ ...formData, endDate: e.target.value });
+                    setDateError(undefined);
+                  }}
+                  className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs outline-none focus:border-brand-600"
                 />
-              </div>
+              </FormField>
             </div>
 
-            <div>
-              <label className="block text-neutral-700 font-medium mb-1">Reason for Absence</label>
+            <FormField label="Reason for Absence" required>
               <textarea
                 rows={3}
                 required
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 placeholder="Specify purpose of leave, academic duties arrangement, or medical condition..."
-                className="w-full p-2.5 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                className="w-full p-2.5 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs outline-none focus:border-brand-600"
               />
-            </div>
+            </FormField>
 
-            <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200">
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-border-subtle">
               <Button
                 variant="secondary"
                 size="sm"
@@ -374,7 +403,7 @@ export default function LeavesPage() {
 
       {/* Reject Confirmation Dialog */}
       <ConfirmDialog
-        isOpen={!!leaveToReject}
+        isOpen={Boolean(leaveToReject)}
         onClose={() => setLeaveToReject(null)}
         title="Reject Leave Application"
         description={
@@ -382,20 +411,25 @@ export default function LeavesPage() {
             <p>
               Are you sure you want to reject the leave application for{" "}
               <strong>{leaveToReject.applicantName}</strong> ({leaveToReject.leaveType},{" "}
-              {leaveToReject.startDate} to {leaveToReject.endDate})? This will record the absence as unexcused.
+              {formatShortDate(leaveToReject.startDate)} – {formatShortDate(leaveToReject.endDate)}
+              )? This will record the absence as unexcused.
             </p>
           )
         }
         confirmLabel="Reject Leave"
-        isDestructive={true}
+        isDestructive
         onConfirm={() => {
           if (leaveToReject) {
             updateLeaveStatus(leaveToReject.id, "Rejected");
-            showToast("Leave Rejected", `Application for ${leaveToReject.applicantName} marked as rejected.`, "warning");
+            showToast(
+              "Leave Rejected",
+              `Application for ${leaveToReject.applicantName} marked as rejected.`,
+              "warning"
+            );
             setLeaveToReject(null);
           }
         }}
       />
-    </div>
+    </StaggerGroup>
   );
 }

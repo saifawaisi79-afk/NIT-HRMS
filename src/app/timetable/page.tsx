@@ -19,16 +19,21 @@ import {
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { TimetableEntry } from "@/lib/data/cse-demo-data";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Tabs } from "@/components/ui/Tabs";
+import { Drawer } from "@/components/ui/Drawer";
+import { FormField } from "@/components/ui/FormField";
+import { TimetableGrid } from "@/components/charts/TimetableGrid";
 
 export default function TimetablePage() {
-  const { timetable, addTimetableSlot, deleteTimetableSlot, subjects, facultyList, showToast } =
+  const { timetable, addTimetableSlot, deleteTimetableSlot, subjects, facultyList, activePortal, showToast } =
     useDepartment();
 
-  const [activeViewMode, setActiveViewMode] = useState<"official" | "interactive">("official");
+  const [activeViewMode, setActiveViewMode] = useState<string>("interactive");
+  const [selectedSlot, setSelectedSlot] = useState<TimetableEntry | null>(null);
   const [selectedSemester, setSelectedSemester] = useState<number>(6);
   const [selectedSection, setSelectedSection] = useState<string>("A");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -92,67 +97,40 @@ export default function TimetablePage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in pb-10 text-neutral-800">
-      <Breadcrumbs items={[{ label: "Academics" }, { label: "Timetable Matrix", href: "/timetable" }]} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="page-title">
-              Department Timetable Matrix
-            </h1>
-            <Badge variant="brand">Even Semester 2026-27</Badge>
+    <div className="space-y-6 animate-fade-in pb-10 text-neutral-800 font-sans">
+      <PageHeader
+        breadcrumbs={[{ label: "Academics" }, { label: "Timetable Matrix", href: "/timetable" }]}
+        title="Department Timetable Matrix"
+        subtitle="Navodaya Institute of Technology Raichur · Department of Computer Science & Engineering (W.E.F: 04/04/2022)"
+        meta={<Badge variant="brand">Odd &amp; Even Master Schedule</Badge>}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={handlePrint} icon={Printer}>
+              Print Matrix
+            </Button>
+            {activePortal !== "Student" && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsAddModalOpen(true)}
+                icon={Plus}
+              >
+                Add Class Slot
+              </Button>
+            )}
           </div>
-          <p className="text-xs text-neutral-500 mt-0.5">
-            Navodaya Institute of Technology Raichur • Department of Computer Science &amp; Engineering (W.E.F: 04/04/2022)
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handlePrint}
-            leftIcon={<Printer className="w-3.5 h-3.5" />}
-          >
-            Print Matrix
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsAddModalOpen(true)}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Add Class Slot
-          </Button>
-        </div>
-      </div>
-
-      {/* Mode Switcher Tabs */}
-      <div className="inline-flex max-w-full overflow-x-auto rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5 text-xs">
-        <button
-          onClick={() => setActiveViewMode("official")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${activeViewMode === "official"
-            ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-            : "text-neutral-600 hover:text-neutral-900"
-            }`}
-        >
-          <Building className="w-3.5 h-3.5 text-brand-700" strokeWidth={1.5} />
-          <span>NIT Official Master Document (Sem 6 &amp; 8)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveViewMode("interactive")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-[5px] transition-colors whitespace-nowrap ${activeViewMode === "interactive"
-            ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
-            : "text-neutral-600 hover:text-neutral-900"
-            }`}
-        >
-          <Layers className="w-3.5 h-3.5 text-brand-700" strokeWidth={1.5} />
-          <span>Interactive Class Scheduler</span>
-        </button>
-      </div>
+      <Tabs
+        items={[
+          { id: "interactive", label: "Interactive Weekly Grid", icon: Layers },
+          { id: "official", label: "NIT Official Master Document (Sem 6 & 8)", icon: Building },
+        ]}
+        activeId={activeViewMode}
+        onChange={setActiveViewMode}
+        layoutId="timetable-view-tabs"
+      />
 
       {/* VIEW 1: NIT RAICHUR OFFICIAL MASTER DOCUMENT */}
       {activeViewMode === "official" && (
@@ -441,14 +419,14 @@ export default function TimetablePage() {
       {/* VIEW 2: INTERACTIVE SCHEDULER */}
       {activeViewMode === "interactive" && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-surface border border-neutral-200 rounded-[10px]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-surface rounded-[14px] shadow-card">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="font-medium text-neutral-600">Semester:</span>
                 <select
                   value={selectedSemester}
                   onChange={(e) => setSelectedSemester(Number(e.target.value))}
-                  className="h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                  className="h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs outline-none focus:border-brand-600"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                     <option key={s} value={s}>Semester {s}</option>
@@ -458,13 +436,14 @@ export default function TimetablePage() {
 
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="font-medium text-neutral-600">Section:</span>
-                <div className="inline-flex rounded-[6px] border border-neutral-200 bg-neutral-100 p-0.5">
+                <div className="inline-flex rounded-[8px] border border-border-subtle bg-surface-subtle p-0.5">
                   {["A", "B", "C"].map((sec) => (
                     <button
                       key={sec}
+                      type="button"
                       onClick={() => setSelectedSection(sec)}
-                      className={`px-2.5 py-1 font-medium rounded-[5px] transition-colors ${selectedSection === sec
-                        ? "bg-surface text-neutral-900 border border-neutral-200 font-semibold"
+                      className={`px-2.5 py-1 font-medium rounded-[6px] transition-colors ${selectedSection === sec
+                        ? "bg-surface text-brand-700 shadow-card font-semibold"
                         : "text-neutral-600 hover:text-neutral-900"
                         }`}
                     >
@@ -475,80 +454,73 @@ export default function TimetablePage() {
               </div>
             </div>
 
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => setIsAddModalOpen(true)}
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
-            >
-              Add Period Slot
-            </Button>
+            {activePortal !== "Student" && (
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setIsAddModalOpen(true)}
+                icon={Plus}
+              >
+                Add Period Slot
+              </Button>
+            )}
           </div>
 
-          <div className="bg-surface rounded-[10px] border border-neutral-200 overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr className="bg-surface-subtle border-b border-neutral-200 text-neutral-500 uppercase tracking-[0.06em] text-[11px] font-semibold">
-                  <th className="py-2.5 px-3.5 w-28">Day</th>
-                  {periods.map((p) => (
-                    <th key={p.num} className="py-2.5 px-2 text-center min-w-[125px]">
-                      <div>Period {p.num}</div>
-                      <div className="text-[10px] font-mono font-normal text-neutral-400">{p.time}</div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200">
-                {days.map((day) => (
-                  <tr key={day} className="hover:bg-row-hover">
-                    <td className="py-3 px-3.5 font-semibold text-neutral-900 bg-neutral-50 border-r border-neutral-200">
-                      {day}
-                    </td>
-                    {periods.map((p) => {
-                      const slot = getSlot(day, p.num);
-                      return (
-                        <td key={p.num} className="p-1.5 border-r border-neutral-200 text-center">
-                          {slot ? (
-                            <div className="p-2 rounded-[6px] bg-surface-subtle border border-neutral-200 text-left relative group">
-                              <p className="font-mono font-semibold text-neutral-900 text-xs">{slot.subjectCode}</p>
-                              <p className="text-[11px] text-neutral-600 truncate">{slot.subjectName}</p>
-                              <p className="text-[11px] text-brand-700 font-medium mt-0.5 truncate">{slot.facultyName}</p>
-                              <p className="text-[10px] text-neutral-400">Room: {slot.room}</p>
-                              <button
-                                onClick={() => deleteTimetableSlot(slot.id)}
-                                className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 p-1 text-neutral-400 hover:text-danger transition"
-                                title="Delete Slot"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                setFormData({
-                                  ...formData,
-                                  day,
-                                  period: p.num,
-                                  timeSlot: p.time,
-                                });
-                                setIsAddModalOpen(true);
-                              }}
-                              className="w-full h-16 rounded-[6px] border border-dashed border-neutral-300 hover:border-brand-500 text-neutral-400 hover:text-brand-700 flex items-center justify-center transition-colors"
-                              aria-label={`Add slot for ${day} Period ${p.num}`}
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TimetableGrid
+            slots={currentSlots.length > 0 ? currentSlots : timetable.slice(0, 14)}
+            onSelectSlot={(slot) => setSelectedSlot(slot)}
+          />
         </div>
       )}
+
+      {/* Slot Detail Drawer */}
+      <Drawer
+        isOpen={Boolean(selectedSlot)}
+        onClose={() => setSelectedSlot(null)}
+        title={selectedSlot ? `${selectedSlot.subjectCode} — ${selectedSlot.subjectName}` : "Class Slot"}
+        subtitle={selectedSlot ? `${selectedSlot.day} · ${selectedSlot.timeSlot}` : undefined}
+        footer={
+          selectedSlot &&
+          activePortal !== "Student" && (
+            <Button
+              variant="danger"
+              size="sm"
+              icon={Trash2}
+              onClick={() => {
+                deleteTimetableSlot(selectedSlot.id);
+                setSelectedSlot(null);
+              }}
+            >
+              Remove Slot
+            </Button>
+          )
+        }
+      >
+        {selectedSlot && (
+          <div className="space-y-3 text-xs">
+            <div className="p-4 rounded-[12px] bg-surface-subtle border border-border-subtle space-y-2.5">
+              <div className="flex justify-between">
+                <span className="overline-label">Instructor</span>
+                <span className="font-medium text-neutral-900">{selectedSlot.facultyName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="overline-label">Room / Lab</span>
+                <span className="font-mono text-neutral-900">{selectedSlot.room}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="overline-label">Cohort</span>
+                <span className="text-neutral-800">
+                  Semester {selectedSlot.semester} · Section {selectedSlot.section}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="overline-label">Format</span>
+                <Badge variant="brand">{selectedSlot.type}</Badge>
+              </div>
+            </div>
+          </div>
+        )}
+      </Drawer>
 
       {/* Modal: Add Class Slot */}
       {isAddModalOpen && (

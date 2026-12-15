@@ -54,6 +54,35 @@ const geistMono = localFont({
   display: "swap",
 });
 
+const newsreader = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+    {
+      path: "../../node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/newsreader/files/newsreader-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('csex-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else if(t==='light'){document.documentElement.classList.remove('dark');}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -63,14 +92,18 @@ export default function RootLayout({
   const initialPortal = (cookieStore.get("csex_active_portal")?.value as PortalType) || null;
 
   return (
-    <html lang="en" className={`h-full ${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`h-full ${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}
+    >
       <head>
-        <title>CSE Nexus | Computer Science & Engineering Department Management System</title>
+        <title>CSE Nexus | Computer Science &amp; Engineering Portal — NIT</title>
         <meta
           name="description"
-          content="Digital management platform for an engineering college CSE department with Student, Faculty, HOD, and Administration portals."
+          content="Academic & HRMS platform for Navodaya Institute of Technology CSE Department with Student, Faculty, HOD, Administration, and IT workspaces."
         />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="h-full font-sans antialiased text-neutral-900 bg-page">
         <DepartmentProvider initialPortal={initialPortal}>
