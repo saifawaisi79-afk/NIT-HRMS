@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useReducedMotion } from "framer-motion";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -29,6 +30,7 @@ export const CgpaSparkline: React.FC<{
   height?: number;
   showAxes?: boolean;
 }> = ({ data = DEFAULT_GPA_DATA, height = 74, showAxes = false }) => {
+  const prefersReduced = useReducedMotion();
   return (
     <div style={{ width: "100%", height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -76,6 +78,9 @@ export const CgpaSparkline: React.FC<{
             stroke="var(--brand-600)"
             strokeWidth={2}
             fill="url(#cgpaAreaGrad)"
+            isAnimationActive={!prefersReduced}
+            animationDuration={680}
+            animationEasing="ease-out"
             dot={{ r: 3, fill: "var(--surface)", stroke: "var(--brand-700)", strokeWidth: 1.75 }}
             activeDot={{ r: 4.5, fill: "var(--brand-700)" }}
           />

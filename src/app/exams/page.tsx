@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   FileCheck,
   Printer,
@@ -9,6 +10,7 @@ import {
   MapPin,
   Clock,
   CheckCircle2,
+  Check,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -19,9 +21,10 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Tabs } from "@/components/ui/Tabs";
 import { Modal } from "@/components/ui/Modal";
 import { Avatar } from "@/components/ui/Avatar";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { getGradeBadge } from "@/lib/utils";
 import { formatShortDate } from "@/lib/tokens";
+import { MOTION_TRANSITIONS } from "@/lib/motion";
 
 const UPCOMING_EXAMS = [
   {
@@ -69,12 +72,15 @@ const UPCOMING_EXAMS = [
 export default function ExamsPage() {
   const { studentList, subjects, activePortal, showToast } = useDepartment();
 
+  const prefersReduced = useReducedMotion();
   const [modeTab, setModeTab] = useState<string>(
     activePortal === "Student" ? "schedule" : "evaluation"
   );
   const [activeExamTab, setActiveExamTab] = useState("CIE-1");
   const [selectedSubject, setSelectedSubject] = useState("CS501");
   const [hallTicketOpen, setHallTicketOpen] = useState(false);
+  const [savedRowIds, setSavedRowIds] = useState<Record<string, boolean>>({});
+  const [shakeCellKey, setShakeCellKey] = useState<string | null>(null);
 
   const [marksData, setMarksData] = useState<Record<string, { internal: number; external: number }>>(
     () => {
@@ -91,6 +97,14 @@ export default function ExamsPage() {
   );
 
   const handleMarkChange = (studentId: string, type: "internal" | "external", value: number) => {
+    const outOfRange = Number.isNaN(value) || value < 0 || value > 50;
+    if (outOfRange) {
+      const cellKey = `${studentId}-${type}`;
+      setShakeCellKey(cellKey);
+      setTimeout(() => {
+        setShakeCellKey((prev) => (prev === cellKey ? null : prev));
+      }, 280);
+    }
     const clamped = Math.min(50, Math.max(0, Number.isNaN(value) ? 0 : value));
     setMarksData((prev) => ({
       ...prev,
@@ -99,6 +113,15 @@ export default function ExamsPage() {
         [type]: clamped,
       },
     }));
+    setSavedRowIds((prev) => ({ ...prev, [studentId]: true }));
+    setTimeout(() => {
+      setSavedRowIds((prev) => {
+        if (!prev[studentId]) return prev;
+        const copy = { ...prev };
+        delete copy[studentId];
+        return copy;
+      });
+    }, 1100);
   };
 
   const calculateGrade = (total: number) => {
@@ -183,8 +206,16 @@ export default function ExamsPage() {
         />
       </StaggerItem>
 
+      <AnimatePresence mode="wait" initial={false}>
       {modeTab === "schedule" ? (
-        <StaggerItem className="space-y-5">
+        <motion.div
+          key="exam-schedule"
+          initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+          transition={MOTION_TRANSITIONS.enter}
+          className="space-y-5"
+        >
           {/* Exam Countdown Hero Strip */}
           <div className="bento-card p-5 bg-surface-raised hero-mesh flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
@@ -244,21 +275,32 @@ export default function ExamsPage() {
               </div>
             ))}
           </div>
-        </StaggerItem>
+        </motion.div>
       ) : (
-        <StaggerItem className="space-y-5">
+        <motion.div
+          key="exam-evaluation"
+          initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+          transition={MOTION_TRANSITIONS.enter}
+          className="space-y-5"
+        >
           {/* Analytics Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <StatCard
               variant="compact"
               label="Class Pass Rate"
-              value={`${passPercent}%`}
+              value={<CountUpNumber value={passPercent} suffix="%" />}
               trend={{ label: "0 academic failures", tone: "success" }}
             />
             <StatCard
               variant="compact"
               label="Average Score"
-              value={`${avgScore} / 100`}
+              value={
+                <>
+                  <CountUpNumber value={Number(avgScore)} decimals={1} /> / 100
+                </>
+              }
               trend={{ label: "Grade A median", tone: "neutral" }}
             />
             <StatCard
@@ -349,7 +391,11 @@ export default function ExamsPage() {
                           onChange={(e) =>
                             handleMarkChange(r.student.id, "internal", Number(e.target.value))
                           }
-                          className="w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 bg-surface border border-neutral-300 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] tabular-nums"
+                          className={`w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 bg-surface border rounded-[6px] outline-none transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:shadow-[var(--focus-ring)] tabular-nums ${
+                            shakeCellKey === `${r.student.id}-internal` && !prefersReduced
+                              ? "border-danger motion-shake"
+                              : "border-neutral-300"
+                          }`}
                         />
                       </td>
                       <td className="py-2.5 px-4 text-center">
@@ -362,12 +408,26 @@ export default function ExamsPage() {
                           onChange={(e) =>
                             handleMarkChange(r.student.id, "external", Number(e.target.value))
                           }
-                          className="w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 bg-surface border border-neutral-300 rounded-[6px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] tabular-nums"
+                          className={`w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 bg-surface border rounded-[6px] outline-none transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:shadow-[var(--focus-ring)] tabular-nums ${
+                            shakeCellKey === `${r.student.id}-external` && !prefersReduced
+                              ? "border-danger motion-shake"
+                              : "border-neutral-300"
+                          }`}
                         />
                       </td>
                       <td className="py-2.5 px-4 text-right tabular-nums whitespace-nowrap">
-                        <span className="font-mono font-semibold text-neutral-900">{r.total}</span>
-                        <span className="text-[11px] text-neutral-400 ml-1 font-mono">/ 100</span>
+                        <span className="inline-flex items-center justify-end gap-1">
+                          {savedRowIds[r.student.id] && (
+                            <span
+                              aria-label="Saved"
+                              className="inline-flex items-center justify-center text-success animate-fade-in"
+                            >
+                              <Check className="w-3 h-3" strokeWidth={2.2} />
+                            </span>
+                          )}
+                          <span className="font-mono font-semibold text-neutral-900">{r.total}</span>
+                          <span className="text-[11px] text-neutral-400 font-mono">/ 100</span>
+                        </span>
                       </td>
                       <td className="py-2.5 px-4 text-center whitespace-nowrap">
                         <span
@@ -388,8 +448,9 @@ export default function ExamsPage() {
               </table>
             </div>
           </div>
-        </StaggerItem>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Printable Official Exam Hall Ticket Modal */}
       <Modal

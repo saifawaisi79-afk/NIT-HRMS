@@ -123,7 +123,7 @@ export default function MessageInput({
 
       {/* Error */}
       {error && (
-        <div className="mb-2 text-xs text-danger bg-danger-bg border border-danger-border px-3 py-1.5 rounded-[6px]">
+        <div role="alert" className="mb-2 text-xs text-danger bg-danger-bg border border-danger-border px-3 py-1.5 rounded-[6px] motion-shake">
           {error}
         </div>
       )}
@@ -158,7 +158,7 @@ export default function MessageInput({
           <button
             onClick={handleSend}
             disabled={isDisabled || !content.trim()}
-            className={`m-1.5 p-2 rounded-[6px] transition-colors duration-150 ${
+            className={`m-1.5 p-2 rounded-[6px] transition-all duration-150 active:scale-95 ${
               content.trim() && !isDisabled
                 ? "bg-brand-600 text-white hover:bg-brand-700"
                 : "bg-neutral-200 text-neutral-400 cursor-not-allowed"

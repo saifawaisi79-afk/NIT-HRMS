@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Server,
   Database,
@@ -22,7 +23,8 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Tabs } from "@/components/ui/Tabs";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Drawer } from "@/components/ui/Drawer";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
+import { MOTION_EASINGS } from "@/lib/motion";
 
 interface ServiceItem {
   name: string;
@@ -119,6 +121,7 @@ const systemMetrics = [
 ];
 
 export default function ITDashboard() {
+  const prefersReduced = useReducedMotion();
   const { auditLogs } = useDepartment();
   const [selectedTab, setSelectedTab] = useState<string>("services");
   const [activeIncident, setActiveIncident] = useState<IncidentItem | null>(null);
@@ -294,14 +297,14 @@ export default function ITDashboard() {
               <StatCard
                 variant="compact"
                 label="Monitored Services"
-                value={services.length}
+                value={<CountUpNumber value={services.length} />}
                 trend={{ label: `${operationalCount} online`, tone: "success" }}
                 icon={<Server className="w-4 h-4" strokeWidth={1.6} />}
               />
               <StatCard
                 variant="compact"
                 label="Open Incidents"
-                value={openIncidents.length}
+                value={<CountUpNumber value={openIncidents.length} />}
                 trend={{ label: "1 high severity", tone: "warning" }}
                 icon={<AlertTriangle className="w-4 h-4" strokeWidth={1.6} />}
               />
@@ -336,9 +339,11 @@ export default function ITDashboard() {
                         </span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-brand-600 transition-all duration-300"
-                          style={{ width: `${pct}%` }}
+                        <motion.div
+                          className="h-full rounded-full bg-brand-600"
+                          initial={prefersReduced ? false : { width: 0 }}
+                          animate={{ width: `${pct}%` }}
+                          transition={{ duration: 0.55, ease: MOTION_EASINGS.easeOut }}
                         />
                       </div>
                     </div>
@@ -354,14 +359,14 @@ export default function ITDashboard() {
               <StatCard
                 variant="compact"
                 label="Recent Deployments"
-                value={recentDeployments.length}
+                value={<CountUpNumber value={recentDeployments.length} />}
                 trend={{ label: "4 succeeded, 1 failed", tone: "neutral" }}
                 icon={<GitBranch className="w-4 h-4" strokeWidth={1.6} />}
               />
               <StatCard
                 variant="compact"
                 label="Audit Trail"
-                value={`${auditLogs.length} Events`}
+                value={<CountUpNumber value={auditLogs.length} suffix=" Events" />}
                 trend={{ label: "Immutable active", tone: "brand" }}
                 icon={<Activity className="w-4 h-4" strokeWidth={1.6} />}
               />

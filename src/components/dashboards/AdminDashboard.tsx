@@ -225,14 +225,14 @@ export default function AdminDashboard() {
             <StatCard
               variant="compact"
               label="Enrolled Students"
-              value={department.totalStudents}
+              value={<CountUpNumber value={department.totalStudents} />}
               trend={{ label: "B.Tech Sem 1–8", tone: "neutral" }}
               icon={<Users className="w-4 h-4" strokeWidth={1.6} />}
             />
             <StatCard
               variant="compact"
               label="Faculty Strength"
-              value={department.totalFaculty}
+              value={<CountUpNumber value={department.totalFaculty} />}
               trend={{ label: "100% Ph.D / M.Tech", tone: "neutral" }}
               icon={<UserCheck className="w-4 h-4" strokeWidth={1.6} />}
             />

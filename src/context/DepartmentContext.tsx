@@ -327,10 +327,6 @@ export function DepartmentProvider({
   ) => {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, title, message, type, undo }]);
-    const duration = undo ? 8000 : 4000;
-    setTimeout(() => {
-      dismissToast(id);
-    }, duration);
   };
 
   // Keyboard shortcut for Cmd+K / Ctrl+K

@@ -20,6 +20,7 @@ import {
   StatCard,
   StaggerGroup,
   StaggerItem,
+  CountUpNumber,
 } from "@/components/ui";
 
 export default function FacultyDashboard() {
@@ -139,28 +140,28 @@ export default function FacultyDashboard() {
             <div>
               <span className="overline-label">Today&apos;s Classes</span>
               <p className="font-serif text-2xl font-medium text-neutral-900 mt-0.5 tabular-nums">
-                {facultyInfo.classesToday} Sessions
+                <CountUpNumber value={facultyInfo.classesToday} suffix=" Sessions" />
               </p>
               <span className="text-[11px] text-warning font-medium">2 registers pending</span>
             </div>
             <div>
               <span className="overline-label">Cohort Assigned</span>
               <p className="font-serif text-2xl font-medium text-neutral-900 mt-0.5 tabular-nums">
-                {facultyInfo.assignedStudents} Students
+                <CountUpNumber value={facultyInfo.assignedStudents} suffix=" Students" />
               </p>
               <span className="text-[11px] text-neutral-500">Sem V (Sections A &amp; B)</span>
             </div>
             <div>
               <span className="overline-label">Class Attendance</span>
               <p className="font-serif text-2xl font-medium text-neutral-900 mt-0.5 tabular-nums">
-                {facultyInfo.avgAttendance}%
+                <CountUpNumber value={facultyInfo.avgAttendance} decimals={1} suffix="%" />
               </p>
               <span className="text-[11px] text-success font-medium">+3.4% above benchmark</span>
             </div>
             <div>
               <span className="overline-label">Teaching Load</span>
               <p className="font-serif text-2xl font-medium text-neutral-900 mt-0.5 tabular-nums">
-                {facultyInfo.teachingHours} hrs/wk
+                <CountUpNumber value={facultyInfo.teachingHours} suffix=" hrs/wk" />
               </p>
               <span className="text-[11px] text-neutral-500">AICTE Norm: 16 hrs</span>
             </div>
@@ -279,7 +280,7 @@ export default function FacultyDashboard() {
             <StatCard
               variant="actionable"
               label={`${facultySalary.month} Disbursed Pay`}
-              value={formatINR(facultySalary.netSalary)}
+              value={<CountUpNumber value={facultySalary.netSalary} prefix="₹" indianFormat />}
               trend={{
                 label: `Gross ${formatINR(facultySalary.grossSalary)} · SBI (${facultySalary.accountMasked})`,
                 tone: "success",
@@ -305,7 +306,7 @@ export default function FacultyDashboard() {
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-[10px] bg-surface-subtle">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-surface-subtle hover:bg-row-hover transition-colors duration-150">
                 <div className="flex items-center gap-2.5">
                   <FilePenLine className="w-4 h-4 text-neutral-500" />
                   <div>
@@ -320,7 +321,7 @@ export default function FacultyDashboard() {
                 </Link>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-[10px] bg-surface-subtle">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-surface-subtle hover:bg-row-hover transition-colors duration-150">
                 <div className="flex items-center gap-2.5">
                   <Users className="w-4 h-4 text-neutral-500" />
                   <div>

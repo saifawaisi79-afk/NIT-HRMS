@@ -76,10 +76,10 @@ export default function ReportsPage() {
                 key={rep.id}
                 type="button"
                 onClick={() => setSelectedReport(rep.id)}
-                className={`text-left p-4 rounded-[12px] border transition-colors ${
+                className={`text-left p-4 rounded-[12px] border transition-all duration-150 active:scale-[0.98] hover:-translate-y-0.5 ${
                   active
                     ? "bg-brand-50/80 border-brand-600 shadow-card"
-                    : "bg-surface border-border-subtle hover:border-neutral-300"
+                    : "bg-surface border-border-subtle hover:border-neutral-300 hover:shadow-card"
                 }`}
               >
                 <div className="flex items-center justify-between">

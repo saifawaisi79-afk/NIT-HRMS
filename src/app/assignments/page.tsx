@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Plus,
   Calendar,
   FileText,
   Upload,
   CheckCircle2,
+  Check,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Avatar } from "@/components/ui/Avatar";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 import { formatShortDate } from "@/lib/tokens";
+import { MOTION_DISTANCES, MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
 
 type GroupBucket = "Due Soon" | "Submitted" | "Graded";
 
@@ -36,7 +39,9 @@ export default function AssignmentsPage() {
     showToast,
   } = useDepartment();
 
+  const prefersReduced = useReducedMotion();
   const [createdAssignments, setCreatedAssignments] = useState<AssignmentItem[]>([]);
+  const [savedGradeStudentId, setSavedGradeStudentId] = useState<string | null>(null);
   const assignmentList = useMemo(
     () => [...createdAssignments, ...contextAssignments],
     [createdAssignments, contextAssignments]
@@ -128,10 +133,17 @@ export default function AssignmentsPage() {
     const bucket = getBucket(asg);
 
     return (
-      <div
+      <motion.div
         key={asg.id}
+        layout={!prefersReduced}
+        initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={prefersReduced ? undefined : { opacity: 0, scale: 0.97 }}
+        whileHover={prefersReduced ? undefined : { y: MOTION_DISTANCES.hoverCardY }}
+        whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+        transition={MOTION_SPRINGS.snappy}
         onClick={() => setSelectedAssignment(asg)}
-        className="bento-card p-4 bg-surface hover:border-brand-500/70 transition-colors cursor-pointer flex flex-col justify-between gap-3"
+        className="bento-card p-4 bg-surface hover:border-brand-500/70 hover:shadow-elevated transition-[border-color,box-shadow] duration-150 cursor-pointer flex flex-col justify-between gap-3"
       >
         <div className="space-y-1.5">
           <div className="flex items-start justify-between gap-2">
@@ -175,7 +187,7 @@ export default function AssignmentsPage() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   };
 
@@ -263,7 +275,11 @@ export default function AssignmentsPage() {
                       No assignments in {bucket.toLowerCase()}
                     </div>
                   ) : (
-                    <div className="space-y-3">{items.map(renderAssignmentCard)}</div>
+                    <div className="space-y-3">
+                      <AnimatePresence initial={false} mode="popLayout">
+                        {items.map(renderAssignmentCard)}
+                      </AnimatePresence>
+                    </div>
                   )}
                 </div>
               );
@@ -381,12 +397,21 @@ export default function AssignmentsPage() {
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {savedGradeStudentId === s.id && (
+                          <Check className="w-3.5 h-3.5 text-success animate-fade-in" strokeWidth={2.2} />
+                        )}
                         <input
                           type="number"
                           defaultValue={Math.max(12, selectedAssignment.maxMarks - idx)}
                           max={selectedAssignment.maxMarks}
                           min={0}
-                          className="w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 border border-neutral-300 rounded-[6px] bg-surface tabular-nums outline-none focus:border-brand-600"
+                          onChange={() => {
+                            setSavedGradeStudentId(s.id);
+                            setTimeout(() => {
+                              setSavedGradeStudentId((prev) => (prev === s.id ? null : prev));
+                            }, 900);
+                          }}
+                          className="w-16 h-8 px-2 text-xs font-mono font-semibold text-center text-neutral-900 border border-neutral-300 rounded-[6px] bg-surface tabular-nums outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] transition-[border-color,box-shadow] duration-150"
                         />
                         <span className="text-neutral-500 font-mono text-[11px]">
                           /{selectedAssignment.maxMarks}

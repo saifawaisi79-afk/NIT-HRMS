@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
 import {
   LayoutDashboard,
   Users,
@@ -63,6 +65,7 @@ export default function Sidebar({
   onToggleCollapse,
 }: SidebarProps) {
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
   const { activePortal, currentRole, currentUser, exitPortal } = useDepartment();
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
 
@@ -392,25 +395,41 @@ export default function Sidebar({
                         : "text-sidebar-text hover:text-white hover:bg-sidebar-hover font-normal"
                     }`}
                   >
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 inset-y-1.5 w-[2.5px] rounded-full bg-brand-400"
-                      />
-                    )}
+                    {isActive &&
+                      (prefersReduced ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 inset-y-1.5 w-[2.5px] rounded-full bg-brand-400"
+                        />
+                      ) : (
+                        <motion.span
+                          layoutId={isCollapsedDesktop ? "sidebar-rail-collapsed" : "sidebar-rail-expanded"}
+                          transition={MOTION_SPRINGS.gentle}
+                          aria-hidden="true"
+                          className="absolute left-0 inset-y-1.5 w-[2.5px] rounded-full bg-brand-400"
+                        />
+                      ))}
                     <div className={`flex items-center gap-2.5 min-w-0 ${isCollapsedDesktop ? "" : "flex-1"}`}>
                       <Icon
                         strokeWidth={1.6}
-                        className={`w-[16px] h-[16px] shrink-0 transition-opacity ${
-                          isActive ? "text-brand-300 opacity-100" : "text-sidebar-text opacity-75 group-hover:opacity-100"
+                        className={`w-[16px] h-[16px] shrink-0 transition-[opacity,transform] duration-150 ${
+                          isActive
+                            ? "text-brand-300 opacity-100"
+                            : "text-sidebar-text opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5"
                         }`}
                       />
                       {!isCollapsedDesktop && <span className="truncate">{item.name}</span>}
                     </div>
                     {!isCollapsedDesktop && item.badge && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded-[4px] font-mono tabular-nums bg-sidebar-surface text-sidebar-text border border-sidebar-border leading-none">
+                      <motion.span
+                        key={`${item.name}-${item.badge}`}
+                        initial={prefersReduced ? false : { scale: 0.85, opacity: 0.6 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={MOTION_SPRINGS.badge}
+                        className="text-[11px] px-1.5 py-0.5 rounded-[4px] font-mono tabular-nums bg-sidebar-surface text-sidebar-text border border-sidebar-border leading-none"
+                      >
                         {item.badge}
-                      </span>
+                      </motion.span>
                     )}
                   </Link>
                 );
@@ -509,12 +528,18 @@ export default function Sidebar({
   return (
     <>
       {/* Mobile Backdrop */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setMobileOpen && setMobileOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? undefined : { opacity: 0 }}
+            transition={MOTION_TRANSITIONS.fastEnter}
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] lg:hidden"
+            onClick={() => setMobileOpen && setMobileOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Desktop Fixed Rail + Mobile Slide-in Sheet */}
       <aside

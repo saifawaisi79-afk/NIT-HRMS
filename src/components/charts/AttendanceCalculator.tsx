@@ -124,9 +124,18 @@ export const AttendanceCalculator: React.FC<AttendanceCalculatorProps> = ({
                   />
                 )}
               </div>
-              <span
+              <motion.span
                 aria-label="75% AICTE threshold"
                 title="75% AICTE Cutoff"
+                initial={prefersReduced ? false : { opacity: 0, scaleY: 0.7 }}
+                animate={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : proj.percentage < cutoff
+                      ? { opacity: 1, scaleY: [1, 1.45, 1] }
+                      : { opacity: 1, scaleY: 1 }
+                }
+                transition={{ duration: 0.35, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute -top-1 -bottom-1 w-[2px] bg-neutral-700 z-10 rounded-full"
                 style={{ left: `${cutoff}%` }}
               />
@@ -157,7 +166,7 @@ export const AttendanceCalculator: React.FC<AttendanceCalculatorProps> = ({
                   <button
                     type="button"
                     onClick={() => adjustCourse(course.code, "attend")}
-                    className="h-6 px-2 rounded-[4px] bg-surface border border-neutral-200 hover:border-brand-500 text-neutral-700 hover:text-brand-700 inline-flex items-center gap-1 font-medium transition-colors"
+                    className="h-6 px-2 rounded-[4px] bg-surface border border-neutral-200 hover:border-brand-500 text-neutral-700 hover:text-brand-700 inline-flex items-center gap-1 font-medium transition-all duration-150 active:scale-95"
                     title="Simulate attending next class"
                   >
                     <Plus className="w-2.5 h-2.5" />
@@ -166,7 +175,7 @@ export const AttendanceCalculator: React.FC<AttendanceCalculatorProps> = ({
                   <button
                     type="button"
                     onClick={() => adjustCourse(course.code, "miss")}
-                    className="h-6 px-2 rounded-[4px] bg-surface border border-neutral-200 hover:border-danger text-neutral-700 hover:text-danger inline-flex items-center gap-1 font-medium transition-colors"
+                    className="h-6 px-2 rounded-[4px] bg-surface border border-neutral-200 hover:border-danger text-neutral-700 hover:text-danger inline-flex items-center gap-1 font-medium transition-all duration-150 active:scale-95"
                     title="Simulate missing next class"
                   >
                     <Minus className="w-2.5 h-2.5" />
@@ -176,7 +185,7 @@ export const AttendanceCalculator: React.FC<AttendanceCalculatorProps> = ({
                     <button
                       type="button"
                       onClick={() => adjustCourse(course.code, "reset")}
-                      className="h-6 w-6 rounded-[4px] bg-surface border border-neutral-200 hover:text-neutral-900 text-neutral-500 inline-flex items-center justify-center transition-colors"
+                      className="h-6 w-6 rounded-[4px] bg-surface border border-neutral-200 hover:text-neutral-900 text-neutral-500 inline-flex items-center justify-center transition-all duration-150 active:scale-95 animate-fade-in"
                       aria-label={`Reset ${course.code} simulation`}
                       title="Reset simulation"
                     >

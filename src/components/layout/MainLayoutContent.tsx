@@ -7,6 +7,7 @@ import Topbar from "@/components/layout/Topbar";
 import GlobalSearchModal from "@/components/common/GlobalSearchModal";
 import ToastContainer from "@/components/common/ToastContainer";
 import { ShortcutHelpModal } from "@/components/ui/ShortcutHelpModal";
+import { MotionProvider, PageTransition } from "@/components/ui/Motion";
 import { useDepartment } from "@/context/DepartmentContext";
 
 declare global {
@@ -19,6 +20,7 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [chordPending, setChordPending] = useState(false);
 
   const pathname = usePathname();
   const router = useRouter();
@@ -83,6 +85,7 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
 
       if (window.__csexChordPending) {
         window.__csexChordPending = false;
+        setChordPending(false);
         if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
 
         const routeMap: Record<string, string> = {
@@ -103,9 +106,11 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
 
       if (key === "g") {
         window.__csexChordPending = true;
+        setChordPending(true);
         if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
         chordTimerRef.current = setTimeout(() => {
           window.__csexChordPending = false;
+          setChordPending(false);
         }, 900);
       }
     };
@@ -120,57 +125,65 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
   const isStandalone =
     pathname === "/login" ||
     pathname === "/design" ||
+    pathname === "/motion-playground" ||
     pathname === "/unauthorized" ||
     (!activePortal && pathname === "/");
 
   if (isStandalone) {
     return (
-      <main id="main-content" className="min-h-screen bg-page text-neutral-900">
-        {children}
-        <ToastContainer />
-        <GlobalSearchModal onOpenShortcuts={() => setShowShortcuts(true)} />
-        <ShortcutHelpModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
-      </main>
+      <MotionProvider>
+        <main id="main-content" className="min-h-screen bg-page text-neutral-900">
+          <PageTransition routeKey={pathname}>{children}</PageTransition>
+          <ToastContainer />
+          <GlobalSearchModal onOpenShortcuts={() => setShowShortcuts(true)} />
+          <ShortcutHelpModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
+        </main>
+      </MotionProvider>
     );
   }
 
   return (
-    <div className="min-h-screen bg-page text-neutral-900 w-full">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-brand-cta focus:text-white focus:rounded-[6px] focus:shadow-popover text-xs font-semibold focus:outline-none"
-      >
-        Skip to main content
-      </a>
+    <MotionProvider>
+      <div className="min-h-screen bg-page text-neutral-900 w-full">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-brand-cta focus:text-white focus:rounded-[6px] focus:shadow-popover text-xs font-semibold focus:outline-none"
+        >
+          Skip to main content
+        </a>
 
-      <Sidebar
-        mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={toggleSidebarCollapse}
-      />
+        <Sidebar
+          mobileOpen={mobileOpen}
+          setMobileOpen={setMobileOpen}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapse}
+        />
 
-      <Topbar
-        onOpenMobileMenu={() => setMobileOpen(true)}
-        onOpenShortcuts={() => setShowShortcuts(true)}
-        sidebarCollapsed={sidebarCollapsed}
-      />
+        <Topbar
+          onOpenMobileMenu={() => setMobileOpen(true)}
+          onOpenShortcuts={() => setShowShortcuts(true)}
+          sidebarCollapsed={sidebarCollapsed}
+          chordPending={chordPending}
+        />
 
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className={`min-h-[calc(100vh-56px)] focus:outline-none transition-all duration-200 ${
-          sidebarCollapsed ? "lg:pl-[68px]" : "lg:pl-64"
-        }`}
-      >
-        <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-[1440px] mx-auto overflow-x-clip">
-          {children}
-        </div>
-      </main>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={`min-h-[calc(100vh-56px)] focus:outline-none transition-all duration-200 ${
+            sidebarCollapsed ? "lg:pl-[68px]" : "lg:pl-64"
+          }`}
+        >
+          <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-[1440px] mx-auto overflow-x-clip">
+            <PageTransition routeKey={`${activePortal || "none"}-${pathname}`}>
+              {children}
+            </PageTransition>
+          </div>
+        </main>
 
-      <GlobalSearchModal onOpenShortcuts={() => setShowShortcuts(true)} />
-      <ToastContainer />
-      <ShortcutHelpModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
-    </div>
+        <GlobalSearchModal onOpenShortcuts={() => setShowShortcuts(true)} />
+        <ToastContainer />
+        <ShortcutHelpModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
+      </div>
+    </MotionProvider>
   );
 }

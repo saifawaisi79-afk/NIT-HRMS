@@ -11,7 +11,7 @@ import { StatusDot } from "@/components/ui/StatusDot";
 import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { formatShortDate } from "@/lib/tokens";
 
 export default function PlacementsPage() {
@@ -56,13 +56,13 @@ export default function PlacementsPage() {
           <StatCard
             variant="compact"
             label="Highest Package"
-            value="₹44.0 LPA"
+            value={<CountUpNumber value={44.0} decimals={1} prefix="₹" suffix=" LPA" />}
             trend={{ label: "Microsoft Azure Core", tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Average CTC"
-            value="₹14.2 LPA"
+            value={<CountUpNumber value={14.2} decimals={1} prefix="₹" suffix=" LPA" />}
             trend={{ label: "+18.5% YoY growth", tone: "brand" }}
           />
           <StatCard

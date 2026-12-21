@@ -11,7 +11,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Tabs } from "@/components/ui/Tabs";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { StatusDot } from "@/components/ui/StatusDot";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { CgpaSparkline } from "@/components/charts/CgpaSparkline";
 
 export default function ResultsPage() {
@@ -152,7 +152,7 @@ export default function ResultsPage() {
           <StatCard
             variant="sparkline"
             label="Cumulative CGPA Trajectory"
-            value="8.92"
+            value={<CountUpNumber value={8.92} decimals={2} />}
             subtitle="Rank 4 in Section A · First Class with Distinction"
             trend={{ label: "+0.11 vs Sem 3", tone: "success" }}
             visual={<CgpaSparkline showAxes height={150} />}
@@ -163,13 +163,13 @@ export default function ResultsPage() {
             <StatCard
               variant="compact"
               label={`Semester ${selectedSemester} SGPA`}
-              value={sgpa}
+              value={<CountUpNumber value={Number(sgpa)} decimals={2} />}
               trend={{ label: "Distinction standing", tone: "success" }}
             />
             <StatCard
               variant="compact"
               label="Credits Earned"
-              value={totalCredits}
+              value={<CountUpNumber value={totalCredits} />}
               trend={{ label: "100% cleared", tone: "brand" }}
             />
             <div className="sm:col-span-2 bento-card p-5 bg-surface flex items-center justify-between gap-4">

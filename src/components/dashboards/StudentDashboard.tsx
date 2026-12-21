@@ -26,6 +26,7 @@ import {
   Timeline,
   StaggerGroup,
   StaggerItem,
+  CountUpNumber,
   EmptyState,
 } from "@/components/ui";
 import { AttendanceRadial } from "@/components/charts/AttendanceRadial";
@@ -371,7 +372,7 @@ export default function StudentDashboard() {
           <StatCard
             variant="sparkline"
             label="Cumulative CGPA"
-            value={studentInfo.cgpa}
+            value={<CountUpNumber value={studentInfo.cgpa} decimals={2} />}
             subtitle="Rank #4 in CSE Section A · Semesters 1–4"
             trend={{ label: "+0.11 vs Sem 3", tone: "success" }}
             visual={
@@ -392,7 +393,17 @@ export default function StudentDashboard() {
           <StatCard
             variant="actionable"
             label="Payable Fee Dues"
-            value={isFeeCleared ? "₹0" : formatINR(studentFee?.pendingAmount || 50000)}
+            value={
+              isFeeCleared ? (
+                "₹0"
+              ) : (
+                <CountUpNumber
+                  value={studentFee?.pendingAmount || 50000}
+                  prefix="₹"
+                  indianFormat
+                />
+              )
+            }
             trend={{
               label: isFeeCleared
                 ? "All dues cleared"

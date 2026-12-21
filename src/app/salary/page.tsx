@@ -20,7 +20,7 @@ import { InlineCallout } from "@/components/ui/InlineCallout";
 import { Tabs } from "@/components/ui/Tabs";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { formatINR } from "@/lib/tokens";
 
 export default function SalaryPage() {
@@ -286,19 +286,19 @@ export default function SalaryPage() {
             <StatCard
               variant="compact"
               label="Gross Salary"
-              value={formatINR(currentFacultySalary.grossSalary)}
+              value={<CountUpNumber value={currentFacultySalary.grossSalary} prefix="₹" indianFormat />}
               trend={{ label: "Basic + DA (50%) + HRA", tone: "neutral" }}
             />
             <StatCard
               variant="compact"
               label="Total Deductions"
-              value={formatINR(currentFacultySalary.totalDeductions)}
+              value={<CountUpNumber value={currentFacultySalary.totalDeductions} prefix="₹" indianFormat />}
               trend={{ label: "NPS + TDS + PT", tone: "danger" }}
             />
             <StatCard
               variant="compact"
               label="Net Disbursed Pay"
-              value={formatINR(currentFacultySalary.netSalary)}
+              value={<CountUpNumber value={currentFacultySalary.netSalary} prefix="₹" indianFormat />}
               trend={{
                 label: isDisbursed
                   ? `Credited on ${currentFacultySalary.disbursementDate}`

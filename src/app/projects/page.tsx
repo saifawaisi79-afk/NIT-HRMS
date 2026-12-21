@@ -200,9 +200,9 @@ export default function ProjectsPage() {
                         href={p.demoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex-1 flex items-center justify-center gap-1.5 h-8 text-xs font-medium rounded-[8px] bg-brand-700 hover:bg-brand-800 text-white transition-colors"
+                        className="group flex-1 flex items-center justify-center gap-1.5 h-8 text-xs font-medium rounded-[8px] bg-brand-700 hover:bg-brand-800 text-white transition-all duration-150 active:scale-[0.98]"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         <span>Demo</span>
                       </a>
                     )}

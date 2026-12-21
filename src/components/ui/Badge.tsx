@@ -15,7 +15,7 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex items-center font-medium border select-none tabular-nums whitespace-nowrap rounded-[6px] tracking-normal";
+    "inline-flex items-center font-medium border select-none tabular-nums whitespace-nowrap rounded-[6px] tracking-normal transition-colors duration-200";
 
   const sizeStyles = {
     sm: "h-[22px] px-2 text-[11px] gap-1.5 leading-none",

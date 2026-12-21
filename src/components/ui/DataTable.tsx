@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns, Search, SlidersHorizontal, Download } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUp, ArrowUpDown, Columns, Search, SlidersHorizontal, Download } from "lucide-react";
+import { POPOVER_VARIANTS } from "@/lib/motion";
 import { TableSkeleton } from "./SkeletonLoader";
 import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
@@ -68,6 +70,7 @@ export function DataTable<T>({
   enableColumnToggle = true,
   className = "",
 }: DataTableProps<T>) {
+  const prefersReduced = useReducedMotion();
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -186,38 +189,47 @@ export function DataTable<T>({
                   <Columns className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span className="hidden md:inline">Columns</span>
                 </button>
-                {showColMenu && (
-                  <>
-                    <div className="fixed inset-0 z-20" onClick={() => setShowColMenu(false)} />
-                    <div className="absolute right-0 top-full mt-1.5 w-48 p-1.5 bg-surface rounded-[10px] shadow-popover border border-neutral-200 z-30 text-xs animate-fade-in">
-                      <p className="px-2 py-1 overline-label">Visible Columns</p>
-                      <div className="space-y-0.5 mt-1">
-                        {columns.map((col) => {
-                          const checked = !hiddenCols[col.key];
-                          return (
-                            <label
-                              key={col.key}
-                              className="flex items-center gap-2 px-2 py-1.5 rounded-[6px] hover:bg-surface-subtle cursor-pointer text-neutral-700"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() =>
-                                  setHiddenCols((prev) => ({
-                                    ...prev,
-                                    [col.key]: !prev[col.key],
-                                  }))
-                                }
-                                className="rounded border-neutral-300 text-brand-700 focus:ring-brand-600"
-                              />
-                              <span className="truncate">{col.header}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </>
-                )}
+                <AnimatePresence>
+                  {showColMenu && (
+                    <>
+                      <div className="fixed inset-0 z-20" onClick={() => setShowColMenu(false)} />
+                      <motion.div
+                        initial={prefersReduced ? false : "hidden"}
+                        animate="visible"
+                        exit={prefersReduced ? undefined : "exit"}
+                        variants={POPOVER_VARIANTS}
+                        style={{ transformOrigin: "top right" }}
+                        className="absolute right-0 top-full mt-1.5 w-48 p-1.5 bg-surface rounded-[10px] shadow-popover border border-neutral-200 z-30 text-xs"
+                      >
+                        <p className="px-2 py-1 overline-label">Visible Columns</p>
+                        <div className="space-y-0.5 mt-1">
+                          {columns.map((col) => {
+                            const checked = !hiddenCols[col.key];
+                            return (
+                              <label
+                                key={col.key}
+                                className="flex items-center gap-2 px-2 py-1.5 rounded-[6px] hover:bg-surface-subtle cursor-pointer text-neutral-700 transition-colors duration-150"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setHiddenCols((prev) => ({
+                                      ...prev,
+                                      [col.key]: !prev[col.key],
+                                    }))
+                                  }
+                                  className="rounded border-neutral-300 text-brand-700 focus:ring-brand-600"
+                                />
+                                <span className="truncate">{col.header}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
               </div>
             )}
             {onExportCsv && (
@@ -297,11 +309,11 @@ export function DataTable<T>({
                           >
                             <span>{col.header}</span>
                             {isSorted ? (
-                              sortDir === "asc" ? (
-                                <ArrowUp className="w-3 h-3 text-brand-700" />
-                              ) : (
-                                <ArrowDown className="w-3 h-3 text-brand-700" />
-                              )
+                              <ArrowUp
+                                className={`w-3 h-3 text-brand-700 transition-transform duration-200 ease-out ${
+                                  sortDir === "desc" ? "rotate-180" : "rotate-0"
+                                }`}
+                              />
                             ) : (
                               <ArrowUpDown className="w-3 h-3 text-neutral-300" />
                             )}

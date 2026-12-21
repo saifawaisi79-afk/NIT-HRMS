@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "./Button";
 
@@ -19,6 +21,8 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   actionLabel = "Retry",
   className = "",
 }) => {
+  const [retrying, setRetrying] = useState(false);
+
   let displayMessage = message;
   if (!displayMessage && error) {
     if (typeof error === "string") {
@@ -32,10 +36,26 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
     displayMessage = "Couldn't complete request. Check your connection and retry.";
   }
 
+  const handleRetry = () => {
+    if (!onRetry) return;
+    setRetrying(true);
+    const res = onRetry() as unknown;
+    if (
+      res &&
+      typeof res === "object" &&
+      "finally" in res &&
+      typeof (res as Promise<unknown>).finally === "function"
+    ) {
+      (res as Promise<unknown>).finally(() => setRetrying(false));
+    } else {
+      setTimeout(() => setRetrying(false), 450);
+    }
+  };
+
   return (
     <div
       role="alert"
-      className={`flex flex-col items-center justify-center p-8 text-center border border-danger-border rounded-[10px] bg-danger-bg text-neutral-800 ${className}`}
+      className={`animate-fade-in flex flex-col items-center justify-center p-8 text-center border border-danger-border rounded-[10px] bg-danger-bg text-neutral-800 ${className}`}
     >
       <div className="w-9 h-9 rounded-[6px] bg-surface border border-danger-border flex items-center justify-center text-danger mb-3">
         <AlertCircle className="w-4 h-4" strokeWidth={1.5} />
@@ -49,11 +69,17 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
           <Button
             size="xs"
             variant="secondary"
-            onClick={onRetry}
-            icon={RefreshCw}
+            onClick={handleRetry}
+            leftIcon={
+              <RefreshCw
+                className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  retrying ? "animate-spin" : ""
+                }`}
+              />
+            }
             className="border-danger-border text-danger"
           >
-            {actionLabel}
+            {retrying ? "Retrying..." : actionLabel}
           </Button>
         </div>
       )}

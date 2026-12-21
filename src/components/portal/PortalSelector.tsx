@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   GraduationCap,
   UserCheck,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { useDepartment, PortalType } from "@/context/DepartmentContext";
 import { StatusDot } from "@/components/ui/StatusDot";
+import { MOTION_DISTANCES, MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
 
 const announcements = [
   "Semester VI examination timetable & CIE-1 schedules published for all sections",
@@ -45,10 +47,11 @@ const pillars = [
 
 export default function PortalSelector() {
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const { selectPortal, showToast } = useDepartment();
 
   const [tickerIdx, setTickerIdx] = useState(0);
-  const [fade, setFade] = useState(true);
+  const [enteringPortal, setEnteringPortal] = useState<PortalType | null>(null);
   const [isDark, setIsDark] = useState(false);
   const [statusTime, setStatusTime] = useState("10:00");
 
@@ -66,11 +69,7 @@ export default function PortalSelector() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setFade(false);
-      setTimeout(() => {
-        setTickerIdx((i) => (i + 1) % announcements.length);
-        setFade(true);
-      }, 220);
+      setTickerIdx((i) => (i + 1) % announcements.length);
     }, 5000);
     return () => clearInterval(interval);
   }, []);
@@ -85,6 +84,7 @@ export default function PortalSelector() {
   };
 
   const handleSelect = (portalId: PortalType, portalName: string) => {
+    setEnteringPortal(portalId);
     selectPortal(portalId);
     showToast(`${portalName} Ready`, `Entered ${portalName} workspace.`, "success");
     router.push("/");
@@ -166,12 +166,20 @@ export default function PortalSelector() {
               Bulletin
             </span>
             <span className="text-neutral-300 shrink-0">|</span>
-            <p
-              className={`text-neutral-700 truncate transition-opacity duration-200 ${fade ? "opacity-100" : "opacity-0"
-                }`}
-            >
-              {announcements[tickerIdx]}
-            </p>
+            <div className="flex-1 min-w-0 overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={tickerIdx}
+                  initial={prefersReduced ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -5 }}
+                  transition={MOTION_TRANSITIONS.fastEnter}
+                  className="text-neutral-700 truncate"
+                >
+                  {announcements[tickerIdx]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
           <span className="font-mono text-[11px] text-neutral-400 tabular-nums shrink-0">
             0{tickerIdx + 1}/0{announcements.length}
@@ -252,16 +260,24 @@ export default function PortalSelector() {
             <div className="space-y-2">
               {portals.map((portal) => {
                 const Icon = portal.icon;
+                const isEntering = enteringPortal === portal.id;
                 return (
-                  <button
+                  <motion.button
                     key={portal.id}
                     type="button"
+                    whileHover={prefersReduced ? undefined : { y: -1.5 }}
+                    whileTap={prefersReduced ? undefined : { scale: MOTION_DISTANCES.pressScale }}
+                    transition={MOTION_SPRINGS.snappy}
                     onClick={() => handleSelect(portal.id, portal.name)}
-                    className="w-full text-left p-3.5 rounded-[12px] bg-surface-subtle hover:bg-surface border border-transparent hover:border-brand-500/40 hover:shadow-card transition-all duration-150 flex items-center justify-between gap-3 group focus-visible:outline-none focus-ring"
+                    className={`w-full text-left p-3.5 rounded-[12px] bg-surface-subtle hover:bg-surface border transition-[background-color,border-color,box-shadow] duration-150 flex items-center justify-between gap-3 group focus-visible:outline-none focus-ring ${
+                      isEntering
+                        ? "border-brand-500 bg-surface shadow-elevated"
+                        : "border-transparent hover:border-brand-500/40 hover:shadow-card"
+                    }`}
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-[8px] bg-surface shadow-card text-neutral-600 group-hover:text-brand-700 group-hover:bg-brand-50 flex items-center justify-center shrink-0 transition-colors mt-0.5">
-                        <Icon strokeWidth={1.6} className="w-4 h-4" />
+                      <div className="w-9 h-9 rounded-[8px] bg-surface shadow-card text-neutral-600 group-hover:text-brand-700 group-hover:bg-brand-50 flex items-center justify-center shrink-0 transition-colors duration-150 mt-0.5">
+                        <Icon strokeWidth={1.6} className="w-4 h-4 transition-transform duration-150 group-hover:scale-105" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-2 flex-wrap">
@@ -280,9 +296,9 @@ export default function PortalSelector() {
 
                     <ArrowRight
                       strokeWidth={1.75}
-                      className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-0.5 transition-all shrink-0"
+                      className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-1 transition-all duration-150 shrink-0"
                     />
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

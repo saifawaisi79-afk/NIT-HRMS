@@ -1,14 +1,34 @@
+"use client";
+
 import React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
+import { MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: React.ComponentType<{ className?: string }>;
   error?: string;
   helperText?: string;
   label?: string;
+  isValid?: boolean;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ icon: Icon, error, helperText, label, className = "", id, ...props }, ref) => {
+  (
+    {
+      icon: Icon,
+      error,
+      helperText,
+      label,
+      isValid = false,
+      className = "",
+      id,
+      ...props
+    },
+    ref
+  ) => {
+    const prefersReduced = useReducedMotion();
+
     return (
       <div className="w-full space-y-1">
         {label && (
@@ -17,7 +37,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {props.required && <span className="text-danger ml-0.5">*</span>}
           </label>
         )}
-        <div className="relative">
+        <div className={`relative ${error && !prefersReduced ? "motion-shake" : ""}`}>
           {Icon && (
             <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-neutral-400">
               <Icon className="w-3.5 h-3.5" />
@@ -26,17 +46,55 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             id={id}
             ref={ref}
-            className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 placeholder:text-neutral-400 focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] disabled:bg-surface-subtle disabled:text-neutral-500 ${
-              Icon ? "pl-8 pr-3" : "px-3"
-            } ${error ? "border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)]" : "border-neutral-300 hover:border-neutral-400"} ${className}`}
+            className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-[border-color,box-shadow,background-color] duration-150 ease-out placeholder:text-neutral-400 focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] disabled:bg-surface-subtle disabled:text-neutral-500 ${
+              Icon ? "pl-8" : "pl-3"
+            } ${isValid && !error ? "pr-8" : "pr-3"} ${
+              error
+                ? "border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)]"
+                : "border-neutral-300 hover:border-neutral-400"
+            } ${className}`}
             {...props}
           />
+          <AnimatePresence>
+            {isValid && !error && (
+              <motion.span
+                initial={prefersReduced ? false : { opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={MOTION_TRANSITIONS.fastEnter}
+                aria-hidden="true"
+                className="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-success"
+              >
+                <Check className="w-3.5 h-3.5" strokeWidth={2} />
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
-        {error ? (
-          <p className="text-[11px] text-danger">{error}</p>
-        ) : helperText ? (
-          <p className="text-[11px] text-neutral-500">{helperText}</p>
-        ) : null}
+        <AnimatePresence mode="wait">
+          {error ? (
+            <motion.p
+              key="error"
+              initial={prefersReduced ? false : { opacity: 0, y: -2 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -2 }}
+              transition={MOTION_TRANSITIONS.fastEnter}
+              className="text-[11px] text-danger"
+              role="alert"
+            >
+              {error}
+            </motion.p>
+          ) : helperText ? (
+            <motion.p
+              key="helper"
+              initial={prefersReduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={MOTION_TRANSITIONS.fastEnter}
+              className="text-[11px] text-neutral-500"
+            >
+              {helperText}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
       </div>
     );
   }
@@ -51,6 +109,8 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, error, helperText, children, className = "", id, ...props }, ref) => {
+    const prefersReduced = useReducedMotion();
+
     return (
       <div className="w-full space-y-1">
         {label && (
@@ -62,15 +122,19 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           id={id}
           ref={ref}
-          className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-colors duration-150 focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] px-3 disabled:bg-surface-subtle disabled:text-neutral-500 ${
-            error ? "border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)]" : "border-neutral-300 hover:border-neutral-400"
+          className={`w-full h-9 text-xs bg-surface text-neutral-900 border rounded-[6px] transition-[border-color,box-shadow,background-color] duration-150 ease-out focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] px-3 disabled:bg-surface-subtle disabled:text-neutral-500 ${
+            error
+              ? `border-danger focus:border-danger focus:shadow-[var(--focus-ring-danger)] ${!prefersReduced ? "motion-shake" : ""}`
+              : "border-neutral-300 hover:border-neutral-400"
           } ${className}`}
           {...props}
         >
           {children}
         </select>
         {error ? (
-          <p className="text-[11px] text-danger">{error}</p>
+          <p className="text-[11px] text-danger animate-fade-in" role="alert">
+            {error}
+          </p>
         ) : helperText ? (
           <p className="text-[11px] text-neutral-500">{helperText}</p>
         ) : null}
@@ -93,6 +157,8 @@ export const Switch: React.FC<SwitchProps> = ({
   ariaLabel,
   disabled = false,
 }) => {
+  const prefersReduced = useReducedMotion();
+
   return (
     <button
       type="button"
@@ -107,12 +173,21 @@ export const Switch: React.FC<SwitchProps> = ({
           : "bg-neutral-200 border-neutral-300"
       }`}
     >
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-surface transition-transform duration-150 ease-out ${
-          checked ? "translate-x-4" : "translate-x-0.5"
-        }`}
-      />
+      {prefersReduced ? (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-surface ${
+            checked ? "translate-x-4" : "translate-x-0.5"
+          }`}
+        />
+      ) : (
+        <motion.span
+          aria-hidden="true"
+          animate={{ x: checked ? 16 : 2 }}
+          transition={MOTION_SPRINGS.snappy}
+          className="pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-surface shadow-sm"
+        />
+      )}
     </button>
   );
 };

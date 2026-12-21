@@ -1,0 +1,72 @@
+# CSE Nexus — Micro-Interactions Changelog & Verification Report
+
+This document records the additive micro-interactions upgrade across **CSE Nexus**, covering every existing portal (`Student`, `Faculty`, `HOD`, `Administration`, `IT`), authentication/launcher flows, shared UI primitives, messaging, print views, and regression checks.
+
+---
+
+## 1. Per-Portal Changelog
+
+### A. Motion System & Shared Infrastructure (All Portals Inherit Automatically)
+- **Motion Tokens ([`src/lib/motion.ts`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/lib/motion.ts)):** Created canonical durations (`100ms`–`450ms` + `680ms` chart curve), cubic-bezier curves (`easeOut`, `easeIn`, `easeInOut`), springs (`gentle`, `snappy`, `badge`), `staggerDelayForIndex()` (35ms intervals capped at 8 items), and reusable Framer Motion variants.
+- **Global Config & Print/Reduced-Motion CSS ([`src/app/globals.css`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/globals.css)):** Added `.motion-shake` (`250ms`), `.motion-bell-wiggle`, `.motion-attention-once`, `.toast-progress-bar` (hover-pausable countdown), disabled all transitions/animations inside `@media print`, and disabled movement/shimmer loops under `@media (prefers-reduced-motion: reduce)`.
+- **Motion Primitives ([`src/components/ui/Motion.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Motion.tsx)):** Added `MotionProvider` (`<MotionConfig reducedMotion="user">`), `useCountUp`, `CountUpNumber` / `AnimatedNumber` (once on first view + highlight wash on updates + `sr-only` final target in DOM), `Reveal`, `PageTransition` (200ms fade + 8px shift on route change without delaying initial paint or navigation), `PresenceCollapse`, and `InteractiveCard`.
+- **App Shell ([`MainLayoutContent.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/layout/MainLayoutContent.tsx), [`Sidebar.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/layout/Sidebar.tsx), [`Topbar.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/layout/Topbar.tsx), [`GlobalSearchModal.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/common/GlobalSearchModal.tsx)):**
+  - Sidebar active indicator glides smoothly across items via shared `layoutId`, nav icons nudge on hover, badge counts pop with spring physics, and mobile overlay fades cleanly.
+  - Topbar bell wiggles once when unread count rises, notification & profile menus scale from top-right origin (`AnimatePresence`), `⌘K` keycap highlights when Cmd/Ctrl is held, `"g →"` chord indicator appears on `"g"` keypress, and sun/moon icons rotate softly on toggle.
+  - Command Palette (`Cmd/Ctrl+K`) animates open/closed with focus restoration.
+- **Shared UI Controls & Feedback:**
+  - [`Button.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Button.tsx): tactile `scale(0.97)` tap + snappy spring release, fixed-width inline spinner, automatic check morph (`1s`) on promise settlement / external `loading` completion, 250ms failure shake, `disabledReason` tooltip support, keyboard-only `focus-visible` ring, and `aria-live="polite"` status labels.
+  - [`Input.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Input.tsx) & [`FormField.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/FormField.tsx): error shake, animated inline error reveal, fading `isValid` check icon, and spring-driven `Switch` thumb.
+  - [`Modal.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Modal.tsx), [`Drawer.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Drawer.tsx), [`ConfirmDialog.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/ConfirmDialog.tsx), [`ShortcutHelpModal.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/ShortcutHelpModal.tsx): backdrop fade, scale/slide panel enter/exit, and automatic focus restoration on Escape/close.
+  - [`ToastContainer.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/common/ToastContainer.tsx) & [`DepartmentContext.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/context/DepartmentContext.tsx): spring slide-in, pause-on-hover countdown & bottom progress bar, horizontal swipe-to-dismiss, stack `popLayout` reflow.
+  - [`Tooltip.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Tooltip.tsx) (300ms hover open delay / 100ms exit), [`InlineCallout.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/InlineCallout.tsx) (smooth collapse + single attention pulse on alert CTA), [`ErrorState.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/ErrorState.tsx) (spinning Retry indicator), [`DataState.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/DataState.tsx) & [`EmptyState.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/EmptyState.tsx) (150ms fade from skeleton to content), [`DataTable.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/DataTable.tsx) (rotating sort chevron + column popover, zero row stagger on dense tables), [`Badge.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Badge.tsx), [`StatusDot.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/StatusDot.tsx), [`Timeline.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/ui/Timeline.tsx).
+
+### B. Auth & Portal Launcher (`/`, `/login`)
+- [`PortalSelector.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/portal/PortalSelector.tsx): Replaced opacity flicker ticker with `AnimatePresence` vertical bulletin transition; added lift/press feedback on portal cards and arrow nudge on hover.
+
+### C. Student Portal
+- [`StudentDashboard.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/dashboards/StudentDashboard.tsx): Count-up CGPA & Indian-formatted fee dues paired with existing radial attendance animation and timeline live indicator.
+- Charts ([`AttendanceCalculator.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/charts/AttendanceCalculator.tsx), [`AttendanceHeatmap.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/charts/AttendanceHeatmap.tsx), [`TimetableGrid.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/charts/TimetableGrid.tsx), [`CgpaSparkline.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/charts/CgpaSparkline.tsx)): Single pulse on 75% cutoff notch when below threshold, diagonal cell fade-in on heatmap, directional slide between Week Grid & Day Focus views, reduced-motion-aware sparkline draw.
+- Modules: [`fees/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/fees/page.tsx) (count-ups + payment channel press), [`assignments/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/assignments/page.tsx) (`layout` card transition across `Due Soon` -> `Submitted` + card lift), [`results/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/results/page.tsx) (count-up GPA/credits), [`notes/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/notes/page.tsx) (card hover & upload insertion), [`exams/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/exams/page.tsx) (tab content crossfade), [`subjects/[code]/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/subjects/%5Bcode%5D/page.tsx) (smooth syllabus progress bar).
+
+### D. Faculty Portal
+- [`FacultyDashboard.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/dashboards/FacultyDashboard.tsx): Count-ups on telemetry bar and net pay, subtle row hover on quick queues.
+- [`attendance/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/attendance/page.tsx): Running tally count-ups (`Present`, `Absent`, `Late`, `On Duty`, `%`), inline check icon & row wash on status toggle, fast `Mark All Present` sweep wave without blocking keyboard `P`/`A`/`L`/`O`/Arrow flow, validation shake on future dates.
+- [`exams/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/exams/page.tsx): Instant inline CIE/SEE saved green tick, out-of-range cell shake, smooth KPI count-ups.
+- [`assignments/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/assignments/page.tsx), [`workload/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/workload/page.tsx), [`salary/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/salary/page.tsx): Inline grading check feedback, +/- workload button press physics + rolling hour metrics, count-up salary figures.
+
+### E. HOD Portal
+- [`HODDashboard.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/dashboards/HODDashboard.tsx): Animated Recharts bar chart draw-in (respecting reduced motion), growing teaching load bars, `AnimatePresence` queue collapse when approving/rejecting leave requests, and spring badge counter update.
+- [`leaves/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/leaves/page.tsx): Fixed pre-existing stray closing brace on line 435 (`TS1128`) and added rolling count-ups for application tallies.
+
+### F. Administration, IT, Messaging & Shared Secondary Pages
+- [`AdminDashboard.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/dashboards/AdminDashboard.tsx), [`fees/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/fees/page.tsx), [`salary/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/salary/page.tsx): Rolling KPI counts across fee collection and payroll metrics alongside shared table/modal upgrades.
+- [`ITDashboard.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/dashboards/ITDashboard.tsx): Animated instance resource utilization bars (`CPU`, `RAM`, `Disk`, `Network`), count-up service/incident metrics, edge-slide runbook `Drawer`, and live pulse status indicators.
+- [`MessageThread.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/messages/MessageThread.tsx) & [`MessageInput.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/components/messages/MessageInput.tsx): Latest message entry fade, always-accessible touch reply/more actions (`opacity-100 sm:opacity-0`), send button press, and error shake.
+- [`notices/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/notices/page.tsx), [`placements/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/placements/page.tsx), [`projects/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/projects/page.tsx), [`reports/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/reports/page.tsx), [`settings/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/settings/page.tsx): Notice insertion transitions, package count-ups, external-link diagonal hover nudge, and interactive selector card press states.
+
+### G. Dev-Only Tuning Route
+- [`/motion-playground`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/motion-playground/page.tsx): Dev-only sandbox (`404` in production via `notFound()`) displaying every token, button state, form shake/check, live counter, radial slider, overlays, approval queue collapse, and stagger cap.
+
+---
+
+## 2. Automated & Manual Verification Checklist
+
+| Suite / Area | Scope | Command / Method | Outcome | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| TypeScript Check | Entire workspace (`53` touched + existing files) | `npx tsc --noEmit` | **Passed (`0` errors)** | Required removing pre-existing stray brace at [`leaves/page.tsx#L434`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/leaves/page.tsx#L434) |
+| Production Build | All `40` Next.js App Router pages & APIs | `npm run build` | **Passed (`0` errors)** | Shared First Load JS: `87.4 kB`; zero new dependencies added |
+| E2E RBAC & API Suite | 5 roles x 24 protected pages, public pages, API auth/RBAC, leave flow, messaging | `node scripts/e2e-test-suite.mjs` | **201 Passed, 0 Failed** | Ran against `npx next start -p 3000` |
+| UI & Component DOM | PortalSelector, 5 dashboards, 24 module pages | `node scripts/verify-ui-dom.mjs` | **35 Passed, 0 Failed** | Ran against `npx next start -p 3000` |
+| Role Workflow & A11y QA | Student, Faculty, Admin workflows, security redirects, skip-link | `node scripts/verify-qa-flows.mjs` | **22 Passed, 0 Failed** | Ran against `npx next start -p 3000` |
+| Production / Dev Guard | `/motion-playground` returns `404` in production & `200 OK` in `next dev` | `Invoke-WebRequest http://localhost:3000/motion-playground` | **404 (prod) / 200 (dev)** | Verified both server modes cleanly |
+| Interactive Chrome QA (`390` / `1024` / `1440px`, reduced-motion toggle, Lighthouse) | All 5 portals live visual/pointer/keyboard sweep | `browser` subagent via Chrome DevTools | **Blocked (not run)** | `DevToolsActivePort` missing / Chrome remote debugging disabled on host |
+
+---
+
+## 3. Skipped Scope, Untestable Checks & Open Notes
+
+1. **Unrepresented Portals in Codebase (Skipped):** Separate shells for `Exam Cell`, `Accounts/Fees`, `Placement`, `Library`, `Hostel`, and `Parent` do not exist in [`middleware.ts`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/middleware.ts) or `src/app/`. `Exams`, `Fees`, `Placements`, `Reports`, and `Documents` are already implemented as role-gated routes within the 5 core portals (`Student`, `Faculty`, `HOD`, `Administration`, `IT`) and inherit all updates directly.
+2. **Pre-existing ESLint Config Missing:** Neither `.eslintrc.*` nor `eslint.config.mjs` is present in the repository root, so `npm run lint` (`next lint`) would prompt for interactive setup and was not auto-initialized to avoid altering repo config unexpectedly. (`npm run build` outputs `Skipping linting` as before.)
+3. **Pre-existing Bug Fixed to Unblock Build:** Line 435 of [`src/app/leaves/page.tsx`](file:///c:/Users/dell/Desktop/NIT%20HRMS%20DEMO/src/app/leaves/page.tsx) contained an extra closing `}` (`TS1128`). Removed it so `tsc --noEmit` and `next build` pass.
+4. **Live Chrome DevTools Verification Needed When Debugging Enabled:** Once Chrome remote debugging is enabled (`chrome://inspect/#remote-debugging`), run a manual pass across `390px` / `1024px` / `1440px`, light/dark modes, `prefers-reduced-motion` emulation, `@media print` preview (ID Card, Attendance Sheet, Hall Ticket, Fee Receipt, Payslip), and Lighthouse before merging/deploying if desired.

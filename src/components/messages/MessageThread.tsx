@@ -296,12 +296,13 @@ export default function MessageThread({
               );
             }
 
+            const isLatestMessage = idx === messages.length - 1;
             return (
               <div
                 key={msg.id}
                 className={`flex gap-2 group ${isMine ? "flex-row-reverse" : "flex-row"} ${
                   idx > 0 && messages[idx - 1]?.senderId === msg.senderId ? "mt-0.5" : "mt-3"
-                }`}
+                } ${isLatestMessage ? "animate-fade-in" : ""}`}
               >
                 {/* Avatar (only for others, only on first message in group) */}
                 {!isMine && (
@@ -402,9 +403,9 @@ export default function MessageThread({
                   </div>
                 </div>
 
-                {/* Action Buttons — appear on hover/focus */}
+                {/* Action Buttons — always visible on touch, fade in on hover/focus on desktop */}
                 {!isDeleted && !isEditing && (
-                  <div className={`flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150 self-center ${
+                  <div className={`flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity duration-150 self-center ${
                     isMine ? "order-first" : "order-last"
                   }`}>
                     <button
@@ -426,7 +427,7 @@ export default function MessageThread({
                           <MoreVertical className="w-3.5 h-3.5" />
                         </button>
                         {menuOpen && (
-                          <div className={`absolute z-20 top-full mt-1 bg-surface border border-neutral-200 rounded-[10px] shadow-dropdown py-1 min-w-[128px] ${
+                          <div className={`animate-fade-in absolute z-20 top-full mt-1 bg-surface border border-neutral-200 rounded-[10px] shadow-popover py-1 min-w-[128px] ${
                             isMine ? "right-0" : "left-0"
                           }`}>
                             {canEdit && (

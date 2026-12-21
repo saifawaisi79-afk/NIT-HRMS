@@ -93,6 +93,6 @@ export const DataState: React.FC<DataStateProps> = ({
     );
   }
 
-  // Loaded Content
-  return <>{children}</>;
+  // Loaded Content — 150ms fade transition from skeleton without layout shift
+  return <div className="animate-fade-in">{children}</div>;
 };

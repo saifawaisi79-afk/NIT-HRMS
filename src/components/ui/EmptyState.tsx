@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { Inbox } from "lucide-react";
 import { Button } from "./Button";
@@ -31,7 +33,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center ${
+      className={`animate-fade-in flex flex-col items-center justify-center ${
         compact ? "p-5" : "p-10"
       } text-center rounded-[14px] border border-dashed border-neutral-300 bg-surface-subtle hero-grain ${className}`}
     >

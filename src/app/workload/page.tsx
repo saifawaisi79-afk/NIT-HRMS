@@ -10,7 +10,7 @@ import { StatusDot } from "@/components/ui/StatusDot";
 import { StatCard } from "@/components/ui/StatCard";
 import { Tabs } from "@/components/ui/Tabs";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 
 export default function WorkloadPage() {
   const { workload, updateWorkload, showToast } = useDepartment();
@@ -92,7 +92,7 @@ export default function WorkloadPage() {
           <button
             type="button"
             onClick={() => updateWorkload(w.id, -1)}
-            className="w-8 h-8 rounded-[6px] border border-neutral-300 bg-surface hover:bg-surface-subtle flex items-center justify-center text-neutral-700 transition-colors focus-ring"
+            className="w-8 h-8 rounded-[6px] border border-neutral-300 bg-surface hover:bg-surface-subtle flex items-center justify-center text-neutral-700 transition-all duration-150 active:scale-95 focus-ring"
             title="Decrease hours"
             aria-label={`Decrease workload hours for ${w.facultyName}`}
           >
@@ -101,7 +101,7 @@ export default function WorkloadPage() {
           <button
             type="button"
             onClick={() => updateWorkload(w.id, 1)}
-            className="w-8 h-8 rounded-[6px] bg-brand-700 hover:bg-brand-800 text-white flex items-center justify-center transition-colors focus-ring"
+            className="w-8 h-8 rounded-[6px] bg-brand-700 hover:bg-brand-800 text-white flex items-center justify-center transition-all duration-150 active:scale-95 focus-ring"
             title="Increase hours"
             aria-label={`Increase workload hours for ${w.facultyName}`}
           >
@@ -140,19 +140,19 @@ export default function WorkloadPage() {
           <StatCard
             variant="compact"
             label="Total Teaching Hours"
-            value={`${totalTeachingHours} hrs`}
+            value={<CountUpNumber value={totalTeachingHours} suffix=" hrs" />}
             trend={{ label: "Across department cadre", tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Avg Faculty Load"
-            value={`${avgHours} hrs`}
+            value={<CountUpNumber value={Number(avgHours)} decimals={1} suffix=" hrs" />}
             trend={{ label: "Within AICTE 16h guideline", tone: "success" }}
           />
           <StatCard
             variant="compact"
             label="Overloaded Faculty"
-            value={overloadedCount}
+            value={<CountUpNumber value={overloadedCount} />}
             trend={{ label: "Exceeds 18h threshold", tone: overloadedCount > 0 ? "danger" : "success" }}
           />
           <StatCard

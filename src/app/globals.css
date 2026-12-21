@@ -156,15 +156,74 @@ input[type="number"] {
   background: var(--neutral-400);
 }
 
-/* Functional Motion (150-220ms cubic-bezier ease) */
+/* Functional Motion (100-300ms cubic-bezier ease) */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes errorShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes bellWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes attentionPulseOnce {
+  0% {
+    box-shadow: 0 0 0 0 rgba(10, 74, 67, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(10, 74, 67, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(10, 74, 67, 0);
+  }
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }
 
@@ -179,6 +238,28 @@ input[type="number"] {
 
 .animate-fade-in {
   animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.motion-shake {
+  animation: errorShake 250ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.motion-bell-wiggle {
+  transform-origin: top center;
+  animation: bellWiggle 450ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.motion-attention-once {
+  animation: attentionPulseOnce 900ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation: toastProgress 4200ms linear forwards;
+}
+
+.group\/toast:hover .toast-progress-bar {
+  animation-play-state: paused;
 }
 
 .skeleton-shimmer {
@@ -240,6 +321,12 @@ input[type="number"] {
   @page {
     margin: 12mm;
   }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
@@ -269,5 +356,9 @@ input[type="number"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .skeleton-shimmer {
+    animation: none !important;
+    background: var(--shimmer-base) !important;
   }
 }

@@ -189,11 +189,10 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => toggleTheme(false)}
-                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-colors ${
-                    !isDark
-                      ? "border-brand-600 bg-brand-50/70 text-brand-800"
-                      : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
-                  }`}
+                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 active:scale-[0.98] hover:shadow-card ${!isDark
+                    ? "border-brand-600 bg-brand-50/70 text-brand-800"
+                    : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
+                    }`}
                 >
                   <Sun className="w-4 h-4" />
                   <p className="text-xs font-semibold">Editorial Light</p>
@@ -201,11 +200,10 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => toggleTheme(true)}
-                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-colors ${
-                    isDark
-                      ? "border-brand-600 bg-brand-50/70 text-brand-800"
-                      : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
-                  }`}
+                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 active:scale-[0.98] hover:shadow-card ${isDark
+                    ? "border-brand-600 bg-brand-50/70 text-brand-800"
+                    : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
+                    }`}
                 >
                   <Moon className="w-4 h-4" />
                   <p className="text-xs font-semibold">Deep Pine Dark</p>

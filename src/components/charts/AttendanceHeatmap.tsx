@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { MOTION_EASINGS } from "@/lib/motion";
 
 export type AttendanceDayStatus = "full" | "partial" | "absent" | "duty" | "holiday";
 
@@ -70,6 +72,7 @@ const statusText: Record<AttendanceDayStatus, string> = {
 };
 
 export const AttendanceHeatmap: React.FC<{ className?: string }> = ({ className = "" }) => {
+  const prefersReduced = useReducedMotion();
   const cells = useMemo(() => generateDeterministicSemesterHeatmap(), []);
   const [hovered, setHovered] = useState<HeatmapDay | null>(null);
 
@@ -119,14 +122,25 @@ export const AttendanceHeatmap: React.FC<{ className?: string }> = ({ className 
                 <span className="text-[10px] font-mono text-neutral-400 h-4 flex items-center justify-center">
                   W{wIdx + 1}
                 </span>
-                {week.map((day) => (
-                  <button
+                {week.map((day, dIdx) => (
+                  <motion.button
                     key={day.date}
                     type="button"
+                    initial={prefersReduced ? false : { opacity: 0, scale: 0.78 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={
+                      prefersReduced
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.2,
+                            delay: Math.min(0.24, (wIdx + dIdx) * 0.012),
+                            ease: MOTION_EASINGS.easeOut,
+                          }
+                    }
                     onMouseEnter={() => setHovered(day)}
                     onFocus={() => setHovered(day)}
                     aria-label={`${day.label}: ${statusText[day.status]}`}
-                    className={`w-4 h-4 rounded-[4px] ${cellColor[day.status]} transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600`}
+                    className={`w-4 h-4 rounded-[4px] ${cellColor[day.status]} transition-transform duration-150 hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600`}
                   />
                 ))}
               </div>

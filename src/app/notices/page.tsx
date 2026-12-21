@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BellRing, Plus, Search, Calendar, Download } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { NoticeItem } from "@/lib/data/cse-demo-data";
@@ -14,8 +15,10 @@ import { FormField } from "@/components/ui/FormField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 import { formatShortDate } from "@/lib/tokens";
+import { MOTION_TRANSITIONS } from "@/lib/motion";
 
 export default function NoticesPage() {
+  const prefersReduced = useReducedMotion();
   const { notices, addNotice, activePortal, showToast } = useDepartment();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -114,11 +117,17 @@ export default function NoticesPage() {
           />
         ) : (
           <div className="space-y-3.5">
-            {filteredNotices.map((notice) => (
-              <article
-                key={notice.id}
-                className="bento-card p-5 bg-surface hover:border-brand-500/70 transition-colors"
-              >
+            <AnimatePresence initial={false} mode="popLayout">
+              {filteredNotices.map((notice) => (
+                <motion.article
+                  key={notice.id}
+                  layout={!prefersReduced}
+                  initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                  transition={MOTION_TRANSITIONS.enter}
+                  className="bento-card p-5 bg-surface hover:border-brand-500/70 transition-colors"
+                >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <StatusDot
@@ -169,8 +178,9 @@ export default function NoticesPage() {
                     <span className="text-[11px] text-neutral-400">Official Circular</span>
                   )}
                 </div>
-              </article>
-            ))}
+                </motion.article>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </StaggerItem>

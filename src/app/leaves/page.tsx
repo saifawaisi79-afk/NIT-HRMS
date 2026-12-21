@@ -15,7 +15,7 @@ import { Modal } from "@/components/ui/Modal";
 import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/Avatar";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { formatShortDate } from "@/lib/tokens";
 import { isValidDateRange } from "@/lib/validation";
 
@@ -225,19 +225,19 @@ export default function LeavesPage() {
           <StatCard
             variant="compact"
             label="Total Applications"
-            value={leaves.length}
+            value={<CountUpNumber value={leaves.length} />}
             trend={{ label: "Current semester", tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Pending Review"
-            value={pendingCount}
+            value={<CountUpNumber value={pendingCount} />}
             trend={{ label: "Action required", tone: "warning" }}
           />
           <StatCard
             variant="compact"
             label="Sanctioned"
-            value={approvedCount}
+            value={<CountUpNumber value={approvedCount} />}
             trend={{ label: "Processed", tone: "success" }}
           />
           <StatCard
@@ -273,11 +273,10 @@ export default function LeavesPage() {
                 key={ap}
                 type="button"
                 onClick={() => setApplicantFilter(ap)}
-                className={`px-2.5 py-1 font-medium rounded-[6px] transition-colors whitespace-nowrap ${
-                  applicantFilter === ap
-                    ? "bg-surface text-brand-700 shadow-card font-semibold"
-                    : "text-neutral-600 hover:text-neutral-900"
-                }`}
+                className={`px-2.5 py-1 font-medium rounded-[6px] transition-colors whitespace-nowrap ${applicantFilter === ap
+                  ? "bg-surface text-brand-700 shadow-card font-semibold"
+                  : "text-neutral-600 hover:text-neutral-900"
+                  }`}
               >
                 {ap}
               </button>

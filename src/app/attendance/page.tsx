@@ -6,6 +6,7 @@ import {
   Search,
   Download,
   CheckCheck,
+  Check,
   Keyboard,
   FileText,
 } from "lucide-react";
@@ -17,7 +18,7 @@ import { StatusDot } from "@/components/ui/StatusDot";
 import { InlineCallout } from "@/components/ui/InlineCallout";
 import { DataState } from "@/components/ui/DataState";
 import { Avatar } from "@/components/ui/Avatar";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { AttendanceRadial } from "@/components/charts/AttendanceRadial";
 import {
   AttendanceCalculator,
@@ -79,6 +80,26 @@ export default function AttendancePage() {
   const [selectedDate, setSelectedDate] = useState<string>("2026-09-04");
   const [searchFilter, setSearchFilter] = useState<string>("");
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
+  const [sweepingWave, setSweepingWave] = useState(false);
+  const [recentlyChangedRowId, setRecentlyChangedRowId] = useState<string | null>(null);
+  const [dateErrorShake, setDateErrorShake] = useState(false);
+
+  const triggerMarkOne = useCallback(
+    (studentId: string, status: "Present" | "Absent" | "Late" | "On Duty") => {
+      markAttendance(studentId, status);
+      setRecentlyChangedRowId(studentId);
+      setTimeout(() => {
+        setRecentlyChangedRowId((prev) => (prev === studentId ? null : prev));
+      }, 420);
+    },
+    [markAttendance]
+  );
+
+  const triggerMarkAllPresent = () => {
+    setSweepingWave(true);
+    markAllAttendance("Present");
+    setTimeout(() => setSweepingWave(false), 450);
+  };
 
   // Sync with URL query parameters on mount
   useEffect(() => {
@@ -151,19 +172,19 @@ export default function AttendancePage() {
 
       if (e.key === "p" || e.key === "P") {
         e.preventDefault();
-        markAttendance(currentStudent.id, "Present");
+        triggerMarkOne(currentStudent.id, "Present");
         setFocusedIndex((prev) => Math.min(displayedStudents.length - 1, prev + 1));
       } else if (e.key === "a" || e.key === "A") {
         e.preventDefault();
-        markAttendance(currentStudent.id, "Absent");
+        triggerMarkOne(currentStudent.id, "Absent");
         setFocusedIndex((prev) => Math.min(displayedStudents.length - 1, prev + 1));
       } else if (e.key === "l" || e.key === "L") {
         e.preventDefault();
-        markAttendance(currentStudent.id, "Late");
+        triggerMarkOne(currentStudent.id, "Late");
         setFocusedIndex((prev) => Math.min(displayedStudents.length - 1, prev + 1));
       } else if (e.key === "d" || e.key === "D" || e.key === "o" || e.key === "O") {
         e.preventDefault();
-        markAttendance(currentStudent.id, "On Duty");
+        triggerMarkOne(currentStudent.id, "On Duty");
         setFocusedIndex((prev) => Math.min(displayedStudents.length - 1, prev + 1));
       } else if (e.key === "ArrowDown" || e.key === "j") {
         e.preventDefault();
@@ -176,7 +197,7 @@ export default function AttendancePage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activePortal, displayedStudents, focusedIndex, markAttendance]);
+  }, [activePortal, displayedStudents, focusedIndex, triggerMarkOne]);
 
   // Student Self-Service Attendance View
   if (activePortal === "Student") {
@@ -418,6 +439,8 @@ export default function AttendancePage() {
                 onChange={(e) => {
                   const val = e.target.value;
                   if (!isValidAttendanceDate(val)) {
+                    setDateErrorShake(true);
+                    setTimeout(() => setDateErrorShake(false), 300);
                     showToast(
                       "Future Date Prohibited",
                       "Attendance cannot be recorded for dates in the future.",
@@ -427,7 +450,11 @@ export default function AttendancePage() {
                   }
                   setSelectedDate(val);
                 }}
-                className="w-full h-9 px-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] font-medium"
+                className={`w-full h-9 px-3 text-xs bg-surface text-neutral-900 border rounded-[8px] focus:outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] font-medium transition-colors duration-150 ${
+                  dateErrorShake
+                    ? "border-danger motion-shake"
+                    : "border-neutral-300"
+                }`}
               />
             </div>
           </div>
@@ -438,18 +465,26 @@ export default function AttendancePage() {
                 Roster: {totalInClass} Students
               </span>
               <span className="text-neutral-300">·</span>
-              <StatusDot variant="success" label={`Present: ${presentCount}`} />
-              <StatusDot variant="danger" label={`Absent: ${absentCount}`} />
-              <StatusDot variant="warning" label={`Late: ${lateCount}`} />
-              <StatusDot variant="info" label={`On Duty: ${odCount}`} />
+              <span className="inline-flex items-center gap-1 text-success font-medium">
+                Present: <CountUpNumber value={presentCount} />
+              </span>
+              <span className="inline-flex items-center gap-1 text-danger font-medium">
+                Absent: <CountUpNumber value={absentCount} />
+              </span>
+              <span className="inline-flex items-center gap-1 text-warning font-medium">
+                Late: <CountUpNumber value={lateCount} />
+              </span>
+              <span className="inline-flex items-center gap-1 text-info font-medium">
+                On Duty: <CountUpNumber value={odCount} />
+              </span>
               <span className="text-neutral-300">·</span>
               <span className="font-mono font-semibold text-neutral-900">
-                Attendance: {percentage}%
+                Attendance: <CountUpNumber value={percentage} suffix="%" />
               </span>
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              <Button size="xs" variant="secondary" onClick={() => markAllAttendance("Present")}>
+              <Button size="xs" variant="secondary" onClick={triggerMarkAllPresent}>
                 Mark All Present
               </Button>
               <Button size="xs" variant="secondary" onClick={toggleAbsentees}>
@@ -551,15 +586,33 @@ export default function AttendancePage() {
                     const currentStatus = attendanceRecords[s.id] || "Present";
                     const isUnderCutoff = s.attendanceRate < ATTENDANCE_RULES.cutoff;
                     const isFocused = idx === focusedIndex;
+                    const justChanged = recentlyChangedRowId === s.id;
+                    const washClass =
+                      sweepingWave
+                        ? "bg-success-bg/40"
+                        : justChanged
+                          ? currentStatus === "Present"
+                            ? "bg-success-bg/45"
+                            : currentStatus === "Absent"
+                              ? "bg-danger-bg/40"
+                              : currentStatus === "Late"
+                                ? "bg-warning-bg/40"
+                                : "bg-info-bg/40"
+                          : "";
 
                     return (
                       <tr
                         key={s.id}
                         onClick={() => setFocusedIndex(idx)}
-                        className={`h-12 transition-colors cursor-pointer ${
+                        style={
+                          sweepingWave
+                            ? { transitionDelay: `${Math.min(idx, 12) * 18}ms` }
+                            : undefined
+                        }
+                        className={`h-12 transition-colors duration-200 cursor-pointer ${
                           isFocused
                             ? "bg-brand-50/70 ring-1 ring-inset ring-brand-500"
-                            : "hover:bg-row-hover"
+                            : washClass || "hover:bg-row-hover"
                         }`}
                       >
                         <td className="py-2.5 px-3.5 font-mono text-neutral-400 text-center tabular-nums">
@@ -613,15 +666,21 @@ export default function AttendancePage() {
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    markAttendance(s.id, state);
+                                    triggerMarkOne(s.id, state);
                                   }}
-                                  className={`px-2.5 py-1.5 min-h-[34px] rounded-[6px] text-xs font-medium transition-colors ${
+                                  className={`px-2.5 py-1.5 min-h-[34px] rounded-[6px] text-xs font-medium inline-flex items-center gap-1 transition-all duration-150 active:scale-95 ${
                                     active
                                       ? activeStyle
                                       : "bg-surface-subtle hover:bg-neutral-100 text-neutral-700"
                                   }`}
                                 >
-                                  {state}
+                                  {active && (
+                                    <Check
+                                      className="w-3 h-3 shrink-0 animate-fade-in"
+                                      strokeWidth={2.2}
+                                    />
+                                  )}
+                                  <span>{state}</span>
                                 </button>
                               );
                             })}

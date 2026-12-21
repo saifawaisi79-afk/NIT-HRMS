@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
   CreditCard,
@@ -38,9 +39,11 @@ import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BUSINESS_RULES } from "@/lib/constants";
 import { formatShortDate } from "@/lib/tokens";
+import { MOTION_EASINGS, MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
 import { FacultyMember } from "@/lib/data/cse-demo-data";
 
 export default function HODDashboard() {
+  const prefersReduced = useReducedMotion();
   const {
     department,
     facultyList,
@@ -270,7 +273,14 @@ export default function HODDashboard() {
                     }}
                     formatter={(val: unknown) => [`${val}%`, "Cohort Mean"]}
                   />
-                  <Bar dataKey="avg" radius={[5, 5, 0, 0]} maxBarSize={36}>
+                  <Bar
+                    dataKey="avg"
+                    radius={[5, 5, 0, 0]}
+                    maxBarSize={36}
+                    isAnimationActive={!prefersReduced}
+                    animationDuration={680}
+                    animationEasing="ease-out"
+                  >
                     {cohortAttendance.map((entry) => (
                       <Cell
                         key={entry.semester}
@@ -294,14 +304,14 @@ export default function HODDashboard() {
             <StatCard
               variant="compact"
               label="Department Students"
-              value={`${department.totalStudents} Enrolled`}
+              value={<CountUpNumber value={department.totalStudents} suffix=" Enrolled" />}
               trend={{ label: "Faculty ratio 1:22", tone: "neutral" }}
               icon={<Users className="w-4 h-4" strokeWidth={1.6} />}
             />
             <StatCard
               variant="compact"
               label="Faculty Strength"
-              value={`${department.totalFaculty} Faculty`}
+              value={<CountUpNumber value={department.totalFaculty} suffix=" Faculty" />}
               trend={{ label: "32 of 34 present today", tone: "success" }}
               icon={<UserCheck className="w-4 h-4" strokeWidth={1.6} />}
             />
@@ -322,7 +332,7 @@ export default function HODDashboard() {
             <StatCard
               variant="actionable"
               label="Student Fee Clearance"
-              value="84.4%"
+              value={<CountUpNumber value={84.4} decimals={1} suffix="%" />}
               trend={{ label: "631 / 748 cleared for CIE-1", tone: "success" }}
               icon={<Receipt className="w-4 h-4" strokeWidth={1.6} />}
               action={
@@ -402,9 +412,11 @@ export default function HODDashboard() {
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-neutral-100 overflow-hidden">
-                          <div
+                          <motion.div
                             className={`h-full rounded-full ${barColor}`}
-                            style={{ width: `${loadPct}%` }}
+                            initial={prefersReduced ? false : { width: 0 }}
+                            animate={{ width: `${loadPct}%` }}
+                            transition={{ duration: 0.5, ease: MOTION_EASINGS.easeOut }}
                           />
                         </div>
                       </div>
@@ -424,9 +436,17 @@ export default function HODDashboard() {
               <div>
                 <h2 className="text-sm font-semibold text-neutral-900 flex items-center gap-2">
                   <span>Leave sanctions</span>
-                  <Badge variant={pendingLeaves.length > 0 ? "warning" : "neutral"} size="sm">
-                    {pendingLeaves.length}
-                  </Badge>
+                  <motion.span
+                    key={pendingLeaves.length}
+                    initial={prefersReduced ? false : { scale: 0.78, opacity: 0.7 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={MOTION_SPRINGS.badge}
+                    className="inline-flex"
+                  >
+                    <Badge variant={pendingLeaves.length > 0 ? "warning" : "neutral"} size="sm">
+                      {pendingLeaves.length}
+                    </Badge>
+                  </motion.span>
                 </h2>
                 <p className="text-xs text-neutral-500 mt-0.5">Pending HOD approval queue</p>
               </div>
@@ -446,45 +466,65 @@ export default function HODDashboard() {
               </div>
             ) : (
               <div className="divide-y divide-border-subtle">
-                {pendingLeaves.slice(0, 4).map((l) => (
-                  <div key={l.id} className="p-4 space-y-2.5 text-xs">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-neutral-900">{l.applicantName}</p>
-                        <p className="text-[11px] text-neutral-500 tabular-nums mt-0.5">
-                          {l.days} day{l.days === 1 ? "" : "s"} · {formatShortDate(l.startDate)} –{" "}
-                          {formatShortDate(l.endDate)}
-                        </p>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {pendingLeaves.slice(0, 4).map((l) => (
+                    <motion.div
+                      key={l.id}
+                      layout={!prefersReduced}
+                      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        prefersReduced
+                          ? { opacity: 0 }
+                          : {
+                              opacity: 0,
+                              scale: 0.96,
+                              height: 0,
+                              overflow: "hidden",
+                              transition: MOTION_TRANSITIONS.exit,
+                            }
+                      }
+                      transition={MOTION_TRANSITIONS.enter}
+                      className="p-4 space-y-2.5 text-xs bg-surface"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-neutral-900">{l.applicantName}</p>
+                          <p className="text-[11px] text-neutral-500 tabular-nums mt-0.5">
+                            {l.days} day{l.days === 1 ? "" : "s"} · {formatShortDate(l.startDate)} –{" "}
+                            {formatShortDate(l.endDate)}
+                          </p>
+                        </div>
+                        <Badge variant="neutral" size="sm">
+                          {l.leaveType}
+                        </Badge>
                       </div>
-                      <Badge variant="neutral" size="sm">
-                        {l.leaveType}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
-                      &ldquo;{l.reason}&rdquo;
-                    </p>
-                    <div className="flex items-center justify-end gap-2 pt-0.5">
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        icon={X}
-                        onClick={() =>
-                          updateLeaveStatus(l.id, "Rejected", "Declined due to lecture coverage")
-                        }
-                      >
-                        Reject
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="primary"
-                        icon={Check}
-                        onClick={() => updateLeaveStatus(l.id, "Approved", "Sanctioned by HOD")}
-                      >
-                        Approve
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                      <p className="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
+                        &ldquo;{l.reason}&rdquo;
+                      </p>
+                      <div className="flex items-center justify-end gap-2 pt-0.5">
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          icon={X}
+                          onClick={() =>
+                            updateLeaveStatus(l.id, "Rejected", "Declined due to lecture coverage")
+                          }
+                        >
+                          Reject
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="primary"
+                          icon={Check}
+                          onClick={() => updateLeaveStatus(l.id, "Approved", "Sanctioned by HOD")}
+                        >
+                          Approve
+                        </Button>
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             )}
           </div>

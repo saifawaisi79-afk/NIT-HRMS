@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   FolderDown,
   Plus,
@@ -26,8 +27,10 @@ import { FormField } from "@/components/ui/FormField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 import { formatShortDate } from "@/lib/tokens";
+import { MOTION_DISTANCES, MOTION_SPRINGS } from "@/lib/motion";
 
 export default function NotesPage() {
+  const prefersReduced = useReducedMotion();
   const { materials, addStudyMaterial, subjects, activePortal, showToast } = useDepartment();
 
   const [selectedSem, setSelectedSem] = useState<string>("All");
@@ -197,11 +200,18 @@ export default function NotesPage() {
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredMaterials.map((mat) => (
-              <div
-                key={mat.id}
-                className="bento-card p-4 bg-surface hover:border-brand-500/70 transition-colors flex items-start justify-between gap-3"
-              >
+            <AnimatePresence initial={false} mode="popLayout">
+              {filteredMaterials.map((mat) => (
+                <motion.div
+                  key={mat.id}
+                  layout={!prefersReduced}
+                  initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, scale: 0.97 }}
+                  whileHover={prefersReduced ? undefined : { y: MOTION_DISTANCES.hoverCardY }}
+                  transition={MOTION_SPRINGS.snappy}
+                  className="bento-card p-4 bg-surface hover:border-brand-500/70 hover:shadow-elevated transition-[border-color,box-shadow] duration-150 flex items-start justify-between gap-3"
+                >
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-[8px] bg-surface-subtle border border-border-subtle flex items-center justify-center shrink-0">
                     {renderTypeIcon(mat.fileType)}
@@ -253,8 +263,9 @@ export default function NotesPage() {
                     icon={Download}
                   />
                 </div>
-              </div>
-            ))}
+              </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </StaggerItem>

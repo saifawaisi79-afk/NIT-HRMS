@@ -168,7 +168,7 @@ export default function SubjectDetailPage() {
 
               <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
                 <div
-                  className="h-full bg-brand-600 rounded-full"
+                  className="h-full bg-brand-600 rounded-full transition-all duration-500 ease-out"
                   style={{ width: `${course.syllabusCompletion}%` }}
                 />
               </div>

@@ -170,11 +170,10 @@ export default function SubjectsPage() {
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid layout"
-                  className={`p-1.5 rounded-[6px] transition-colors ${
-                    viewMode === "grid"
-                      ? "bg-surface text-brand-700 shadow-card"
-                      : "text-neutral-500 hover:text-neutral-800"
-                  }`}
+                  className={`p-1.5 rounded-[6px] transition-colors ${viewMode === "grid"
+                    ? "bg-surface text-brand-700 shadow-card"
+                    : "text-neutral-500 hover:text-neutral-800"
+                    }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
                 </button>
@@ -182,11 +181,10 @@ export default function SubjectsPage() {
                   type="button"
                   onClick={() => setViewMode("table")}
                   aria-label="Table layout"
-                  className={`p-1.5 rounded-[6px] transition-colors ${
-                    viewMode === "table"
-                      ? "bg-surface text-brand-700 shadow-card"
-                      : "text-neutral-500 hover:text-neutral-800"
-                  }`}
+                  className={`p-1.5 rounded-[6px] transition-colors ${viewMode === "table"
+                    ? "bg-surface text-brand-700 shadow-card"
+                    : "text-neutral-500 hover:text-neutral-800"
+                    }`}
                 >
                   <TableIcon className="w-3.5 h-3.5" />
                 </button>

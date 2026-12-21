@@ -24,7 +24,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { FormField } from "@/components/ui/FormField";
-import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
+import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
 import { formatINR, formatShortDate } from "@/lib/tokens";
 import { isValidFeeAmount } from "@/lib/validation";
 
@@ -259,7 +259,13 @@ export default function FeesPage() {
             <StatCard
               variant="actionable"
               label="Outstanding Balance Payable"
-              value={formatINR(studentFeeRecord.pendingAmount)}
+              value={
+                <CountUpNumber
+                  value={studentFeeRecord.pendingAmount}
+                  prefix="₹"
+                  indianFormat
+                />
+              }
               trend={{
                 label: isCleared
                   ? "Cleared · Hall Ticket ready"
@@ -290,13 +296,13 @@ export default function FeesPage() {
               <StatCard
                 variant="compact"
                 label="Semester Tariff"
-                value={formatINR(studentFeeRecord.totalFee)}
+                value={<CountUpNumber value={studentFeeRecord.totalFee} prefix="₹" indianFormat />}
                 trend={{ label: "Standard tuition + exam", tone: "neutral" }}
               />
               <StatCard
                 variant="compact"
                 label="Amount Paid"
-                value={formatINR(studentFeeRecord.paidAmount)}
+                value={<CountUpNumber value={studentFeeRecord.paidAmount} prefix="₹" indianFormat />}
                 trend={{ label: `${paidPct}% verified`, tone: "success" }}
               />
               <StatCard
@@ -462,11 +468,10 @@ export default function FeesPage() {
                       key={method.id}
                       type="button"
                       onClick={() => setSelectedMethod(method.id as typeof selectedMethod)}
-                      className={`p-2.5 rounded-[8px] border text-left text-xs transition-colors flex items-center gap-2 ${
-                        isSel
-                          ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
-                          : "border-border-subtle text-neutral-700 hover:bg-row-hover"
-                      }`}
+                      className={`p-2.5 rounded-[8px] border text-left text-xs transition-all duration-150 active:scale-[0.98] flex items-center gap-2 ${isSel
+                        ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
+                        : "border-border-subtle text-neutral-700 hover:bg-row-hover"
+                        }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{method.label}</span>
@@ -719,25 +724,25 @@ export default function FeesPage() {
           <StatCard
             variant="compact"
             label="Total Receivable"
-            value={formatINR(totalReceivable)}
+            value={<CountUpNumber value={totalReceivable} prefix="₹" indianFormat />}
             trend={{ label: `${fees.length} students`, tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Total Collected"
-            value={formatINR(totalCollected)}
+            value={<CountUpNumber value={totalCollected} prefix="₹" indianFormat />}
             trend={{ label: "Bank reconciled", tone: "success" }}
           />
           <StatCard
             variant="compact"
             label="Outstanding Dues"
-            value={formatINR(totalPending)}
+            value={<CountUpNumber value={totalPending} prefix="₹" indianFormat />}
             trend={{ label: "Pending clearance", tone: "danger" }}
           />
           <StatCard
             variant="compact"
             label="Clearance Rate"
-            value={`${clearanceRate}%`}
+            value={<CountUpNumber value={Number(clearanceRate)} decimals={1} suffix="%" />}
             trend={{ label: "Target >80%", tone: "brand" }}
           />
         </div>

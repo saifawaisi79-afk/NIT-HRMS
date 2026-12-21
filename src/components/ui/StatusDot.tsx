@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useReducedMotion } from "framer-motion";
 import { SemanticVariant, getStatusVariant } from "@/lib/tokens";
 
 export interface StatusDotProps {
@@ -38,22 +41,25 @@ export const StatusDot: React.FC<StatusDotProps> = ({
   size = "sm",
   className = "",
 }) => {
+  const prefersReduced = useReducedMotion();
   const resolvedVariant = variant || (status ? getStatusVariant(status) : "neutral");
   const displayLabel = label || status || "";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums transition-colors duration-200 ${
         size === "sm" ? "text-xs" : "text-[13px]"
       } font-medium ${textTone[resolvedVariant]} ${className}`}
     >
       <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
-        {pulse && (
+        {pulse && !prefersReduced && (
           <span
-            className={`absolute inline-flex h-full w-full rounded-full opacity-55 animate-ping ${dotBg[resolvedVariant]}`}
+            className={`absolute inline-flex h-full w-full rounded-full opacity-55 animate-ping [animation-duration:2s] ${dotBg[resolvedVariant]}`}
           />
         )}
-        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dotBg[resolvedVariant]}`} />
+        <span
+          className={`relative inline-flex h-1.5 w-1.5 rounded-full transition-colors duration-200 ${dotBg[resolvedVariant]}`}
+        />
       </span>
       <span>{displayLabel}</span>
     </span>

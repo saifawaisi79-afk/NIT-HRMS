@@ -26,7 +26,7 @@ export const Timeline: React.FC<TimelineProps> = ({ items, className = "" }) => 
         return (
           <div
             key={item.id}
-            className={`relative flex gap-3.5 rounded-[10px] p-3 transition-colors ${
+            className={`relative flex gap-3.5 rounded-[10px] p-3 transition-colors duration-150 ${
               item.isCurrent
                 ? "bg-brand-50/75 shadow-card ring-1 ring-brand-200"
                 : "hover:bg-row-hover"
@@ -36,7 +36,7 @@ export const Timeline: React.FC<TimelineProps> = ({ items, className = "" }) => 
             <div className="relative flex flex-col items-center pt-1.5 shrink-0 w-4">
               {item.isCurrent ? (
                 <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-50" />
+                  <span className="animate-ping [animation-duration:2s] motion-reduce:hidden absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-50" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-700" />
                 </span>
               ) : (

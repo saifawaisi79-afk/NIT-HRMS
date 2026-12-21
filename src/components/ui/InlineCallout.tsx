@@ -2,8 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  X,
+  ArrowUpRight,
+} from "lucide-react";
 import { Button } from "./Button";
+import { MOTION_TRANSITIONS } from "@/lib/motion";
 
 export interface InlineCalloutProps {
   id?: string;
@@ -61,6 +70,7 @@ export const InlineCallout: React.FC<InlineCalloutProps> = ({
   dismissible = false,
   className = "",
 }) => {
+  const prefersReduced = useReducedMotion();
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -72,10 +82,10 @@ export const InlineCallout: React.FC<InlineCalloutProps> = ({
     } catch {}
   }, [id, dismissible]);
 
-  if (dismissed) return null;
-
   const cfg = severityStyles[severity];
   const Icon = cfg.Icon;
+  const shouldPulseCta =
+    !prefersReduced && (severity === "critical" || severity === "warning");
 
   const handleDismiss = () => {
     setDismissed(true);
@@ -87,53 +97,93 @@ export const InlineCallout: React.FC<InlineCalloutProps> = ({
   };
 
   return (
-    <div
-      role={severity === "critical" || severity === "warning" ? "alert" : "status"}
-      className={`relative overflow-hidden rounded-[12px] border px-4 py-3.5 pl-5 transition-all duration-150 ${cfg.container} ${className}`}
-    >
-      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[3px] ${cfg.accentBar}`} />
+    <AnimatePresence initial={false}>
+      {!dismissed && (
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0, height: "auto" }}
+          exit={
+            prefersReduced
+              ? undefined
+              : {
+                  opacity: 0,
+                  height: 0,
+                  overflow: "hidden",
+                  transition: MOTION_TRANSITIONS.exit,
+                }
+          }
+          transition={MOTION_TRANSITIONS.enter}
+        >
+          <div
+            role={severity === "critical" || severity === "warning" ? "alert" : "status"}
+            className={`relative overflow-hidden rounded-[12px] border px-4 py-3.5 pl-5 transition-colors duration-150 ${cfg.container} ${className}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-0 left-0 w-[3px] ${cfg.accentBar}`}
+            />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${cfg.iconWrap}`} strokeWidth={1.75} />
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[13px] font-semibold text-neutral-900">{title}</p>
-              {metric && (
-                <span className={`inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-medium rounded-[5px] border tabular-nums ${cfg.metric}`}>
-                  {metric}
-                </span>
-              )}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <Icon
+                  className={`w-4 h-4 shrink-0 mt-0.5 ${cfg.iconWrap}`}
+                  strokeWidth={1.75}
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[13px] font-semibold text-neutral-900">{title}</p>
+                    {metric && (
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-medium rounded-[5px] border tabular-nums ${cfg.metric}`}
+                      >
+                        {metric}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-neutral-700 leading-relaxed">
+                    {description}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                {actionLabel && actionHref && (
+                  <Link href={actionHref}>
+                    <Button
+                      variant="primary"
+                      size="xs"
+                      className={shouldPulseCta ? "motion-attention-once" : ""}
+                      rightIcon={<ArrowUpRight className="w-3.5 h-3.5" />}
+                    >
+                      {actionLabel}
+                    </Button>
+                  </Link>
+                )}
+                {actionLabel && !actionHref && onAction && (
+                  <Button
+                    variant="primary"
+                    size="xs"
+                    className={shouldPulseCta ? "motion-attention-once" : ""}
+                    onClick={onAction}
+                  >
+                    {actionLabel}
+                  </Button>
+                )}
+                {dismissible && (
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    aria-label="Dismiss notice"
+                    className="p-1.5 rounded-[6px] text-neutral-500 hover:text-neutral-900 hover:bg-surface/70 transition-colors focus-visible:outline-none focus-ring"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="text-xs text-neutral-700 leading-relaxed">{description}</div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          {actionLabel && actionHref && (
-            <Link href={actionHref}>
-              <Button variant="primary" size="xs" rightIcon={<ArrowUpRight className="w-3.5 h-3.5" />}>
-                {actionLabel}
-              </Button>
-            </Link>
-          )}
-          {actionLabel && !actionHref && onAction && (
-            <Button variant="primary" size="xs" onClick={onAction}>
-              {actionLabel}
-            </Button>
-          )}
-          {dismissible && (
-            <button
-              type="button"
-              onClick={handleDismiss}
-              aria-label="Dismiss notice"
-              className="p-1.5 rounded-[6px] text-neutral-500 hover:text-neutral-900 hover:bg-surface/70 transition-colors focus-visible:outline-none focus-ring"
-            >
-              <X className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

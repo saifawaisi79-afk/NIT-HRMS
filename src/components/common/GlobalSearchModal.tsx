@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Search,
   X,
@@ -20,6 +21,10 @@ import {
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Avatar } from "@/components/ui/Avatar";
+import {
+  MODAL_BACKDROP_VARIANTS,
+  MODAL_PANEL_VARIANTS,
+} from "@/lib/motion";
 
 interface PaletteItem {
   id: string;
@@ -269,20 +274,39 @@ export default function GlobalSearchModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isSearchOpen, items, activeIndex]);
 
-  if (!isSearchOpen) return null;
+  const prefersReduced = useReducedMotion();
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      return () => {
+        previousFocusRef.current?.focus?.();
+      };
+    }
+  }, [isSearchOpen]);
 
   // Group items preserving index order
   const groups = Array.from(new Set(items.map((i) => i.group)));
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 p-4 bg-black/50 backdrop-blur-[2px] animate-fade-in"
-    >
-      <div className="fixed inset-0" onClick={() => setIsSearchOpen(false)} />
-      <div className="relative w-full max-w-2xl bg-surface rounded-[18px] shadow-modal border border-neutral-200 overflow-hidden z-10">
+    <AnimatePresence>
+      {isSearchOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command Palette"
+          initial={prefersReduced ? false : "hidden"}
+          animate="visible"
+          exit={prefersReduced ? undefined : "exit"}
+          variants={MODAL_BACKDROP_VARIANTS}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 p-4 bg-black/50 backdrop-blur-[2px]"
+        >
+          <div className="fixed inset-0" onClick={() => setIsSearchOpen(false)} />
+          <motion.div
+            variants={prefersReduced ? undefined : MODAL_PANEL_VARIANTS}
+            className="relative w-full max-w-2xl bg-surface rounded-[18px] shadow-modal border border-neutral-200 overflow-hidden z-10"
+          >
         {/* Search Bar */}
         <div className="flex items-center px-4 py-3.5 border-b border-border-subtle bg-surface">
           <Search strokeWidth={1.6} className="w-4 h-4 text-brand-700 mr-3 shrink-0" />
@@ -378,7 +402,9 @@ export default function GlobalSearchModal({
           </span>
           <span className="font-mono">⌘K • Press ? for chords</span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
