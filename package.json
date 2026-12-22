@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
+    "db:seed-starter": "node scripts/seed-starter-accounts.mjs",
     "db:reset-clean": "node prisma/seed.js --clean",
     "db:generate": "prisma generate",
     "test": "vitest run",
