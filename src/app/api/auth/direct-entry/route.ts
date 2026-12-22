@@ -25,10 +25,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const settings = await getEffectiveSystemSettings();
-    if (settings.requireAuth) {
+    if (Boolean(settings.requireAuth)) {
       const denied = NextResponse.json(
         {
           success: false,
+          code: "AUTH_REQUIRED",
           error: "Direct entry is disabled because regular authentication is enforced.",
         },
         { status: 403 }
@@ -79,9 +80,13 @@ export async function POST(req: NextRequest) {
     return res;
   } catch (err) {
     console.error("[auth/direct-entry POST]", err);
+    const hasDbEnv = Boolean(process.env.DATABASE_URL || process.env.MONGODB_URI);
+    const message = !hasDbEnv
+      ? "Database environment variable missing on deployment: set DATABASE_URL (or MONGODB_URI) in Vercel Project Settings."
+      : "Database connection failed while entering setup workspace: verify MongoDB Atlas credentials and allow 0.0.0.0/0 in Atlas Network Access.";
     return NextResponse.json(
-      { success: false, error: "Could not enter setup workspace." },
-      { status: 500 }
+      { success: false, error: message },
+      { status: 503 }
     );
   }
 }

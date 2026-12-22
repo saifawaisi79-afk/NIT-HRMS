@@ -72,7 +72,9 @@ export function verifyCsrfOrigin(req: NextRequest): boolean {
   }
   try {
     const originHost = new URL(origin).host;
-    const reqHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+    const reqHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "")
+      .split(",")[0]
+      .trim();
     return originHost === reqHost;
   } catch {
     return false;
@@ -80,11 +82,15 @@ export function verifyCsrfOrigin(req: NextRequest): boolean {
 }
 
 export async function getEffectiveSystemSettings() {
-  return prisma.systemSettings.upsert({
-    where: { key: "default" },
-    update: {},
-    create: { key: "default" },
-  });
+  const existing = await prisma.systemSettings.findUnique({ where: { key: "default" } });
+  if (existing) return existing;
+  try {
+    return await prisma.systemSettings.create({ data: { key: "default", requireAuth: false } });
+  } catch {
+    const retry = await prisma.systemSettings.findUnique({ where: { key: "default" } });
+    if (retry) return retry;
+    throw new Error("Could not initialize SystemSettings in MongoDB.");
+  }
 }
 
 export async function resolveSetupPortalSession(

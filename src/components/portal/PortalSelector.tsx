@@ -104,6 +104,7 @@ export default function PortalSelector() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [enteringPortal, setEnteringPortal] = useState<PortalType | null>(null);
+  const [dbWarning, setDbWarning] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shakeError, setShakeError] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -111,6 +112,14 @@ export default function PortalSelector() {
 
   useEffect(() => {
     void refreshAuthMode();
+    fetch("/api/system/auth-mode", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && j.data && j.data.dbConnected === false && j.data.dbError) {
+          setDbWarning(j.data.dbError);
+        }
+      })
+      .catch(() => {});
     setIsDark(document.documentElement.classList.contains("dark"));
     const updateClock = () => {
       setStatusTime(
@@ -154,10 +163,16 @@ export default function PortalSelector() {
 
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
-        await refreshAuthMode();
-        setSelectedPortal(portal);
+        if (res.status === 403 && json?.code === "AUTH_REQUIRED") {
+          await refreshAuthMode();
+          setSelectedPortal(portal);
+          triggerError(
+            json?.error || "Authentication enforcement is active. Sign in with your Login ID and password."
+          );
+          return;
+        }
         triggerError(
-          json?.error || "Authentication enforcement is active. Sign in with your Login ID and password."
+          json?.error || "Could not enter setup workspace. Check database connection settings."
         );
         return;
       }
@@ -445,6 +460,15 @@ export default function PortalSelector() {
                     </Badge>
                   </div>
 
+                  {dbWarning && !errorMsg && (
+                    <div
+                      role="status"
+                      className="p-3 rounded-[10px] bg-warning-bg border border-warning-border text-warning text-xs font-medium leading-relaxed"
+                    >
+                      {dbWarning}
+                    </div>
+                  )}
+
                   {errorMsg && (
                     <div
                       role="alert"
@@ -575,6 +599,15 @@ export default function PortalSelector() {
                       Sign in with your institutional Login ID or registered email address
                     </p>
                   </div>
+
+                  {dbWarning && !errorMsg && (
+                    <div
+                      role="status"
+                      className="p-3 rounded-[10px] bg-warning-bg border border-warning-border text-warning text-xs font-medium leading-relaxed"
+                    >
+                      {dbWarning}
+                    </div>
+                  )}
 
                   {errorMsg && (
                     <div

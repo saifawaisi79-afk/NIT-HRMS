@@ -284,7 +284,7 @@ model SystemSettings {
   maxLoginAttempts Int      @default(5)
   lockoutMinutes    Int      @default(15)
   emailEnabled      Boolean  @default(false)
-  requireAuth       Boolean  @default(false)
+  requireAuth       Boolean? @default(false)
   updatedById       String?
   updatedAt        DateTime @updatedAt
 }
