@@ -18,6 +18,7 @@ import {
 import { parseCsvText, buildSafeCsv } from "../src/lib/csv";
 import { formatIdTemplate } from "../src/lib/id-generator";
 import { signSessionJwt, verifySessionJwt } from "../src/lib/session";
+import { normalizeMongoDatabaseUrl } from "../src/lib/prisma";
 
 describe("Role Hierarchy & Permission Matrix", () => {
   it("enforces strict downward-only onboarding hierarchy", () => {
@@ -174,5 +175,33 @@ describe("Session JWT Integrity", () => {
     const parts = token.split(".");
     const tampered = `${parts[0]}.${parts[1]}.invalidSig`;
     expect(await verifySessionJwt(tampered)).toBeNull();
+  });
+});
+
+describe("MongoDB Connection String Normalization", () => {
+  it("appends /nit_hrms when Atlas URI omits database pathname", () => {
+    expect(
+      normalizeMongoDatabaseUrl(
+        "mongodb+srv://user:pass@cluster0.example.mongodb.net/?retryWrites=true&w=majority"
+      )
+    ).toBe(
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true&w=majority"
+    );
+
+    expect(
+      normalizeMongoDatabaseUrl(
+        "mongodb+srv://user:pass@cluster0.example.mongodb.net?retryWrites=true"
+      )
+    ).toBe(
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true"
+    );
+
+    expect(
+      normalizeMongoDatabaseUrl(
+        "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true"
+      )
+    ).toBe(
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true"
+    );
   });
 });

@@ -79,11 +79,15 @@ export async function POST(req: NextRequest) {
     attachSetupPortalCookie(res, portal);
     return res;
   } catch (err) {
-    console.error("[auth/direct-entry POST]", err);
+    const sanitized = (err instanceof Error ? err.message : String(err || ""))
+      .replace(/mongodb(?:\+srv)?:\/\/[^/\s]+/gi, "mongodb+srv://***:***@cluster")
+      .replace(/\s+/g, " ")
+      .slice(0, 200);
+    console.error("[auth/direct-entry POST]", sanitized);
     const hasDbEnv = Boolean(process.env.DATABASE_URL || process.env.MONGODB_URI);
     const message = !hasDbEnv
       ? "Database environment variable missing on deployment: set DATABASE_URL (or MONGODB_URI) in Vercel Project Settings."
-      : "Database connection failed while entering setup workspace: verify MongoDB Atlas credentials and allow 0.0.0.0/0 in Atlas Network Access.";
+      : `Database connection error (${sanitized}). Check Atlas credentials and allow 0.0.0.0/0 in Atlas Network Access.`;
     return NextResponse.json(
       { success: false, error: message },
       { status: 503 }

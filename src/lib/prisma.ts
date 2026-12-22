@@ -4,8 +4,27 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const resolvedDatabaseUrl =
-  process.env.DATABASE_URL || process.env.MONGODB_URI || undefined;
+export function normalizeMongoDatabaseUrl(rawUrl?: string | null): string | undefined {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      (parsed.protocol === "mongodb+srv:" || parsed.protocol === "mongodb:") &&
+      (!parsed.pathname || parsed.pathname === "/")
+    ) {
+      parsed.pathname = "/nit_hrms";
+      return parsed.toString();
+    }
+  } catch {
+    return trimmed;
+  }
+  return trimmed;
+}
+
+const resolvedDatabaseUrl = normalizeMongoDatabaseUrl(
+  process.env.DATABASE_URL || process.env.MONGODB_URI
+);
 
 export const prisma =
   globalForPrisma.prisma ??

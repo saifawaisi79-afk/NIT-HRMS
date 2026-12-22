@@ -3,6 +3,14 @@ import { getEffectiveSystemSettings } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
+function sanitizeDbError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err || "Unknown error");
+  return raw
+    .replace(/mongodb(?:\+srv)?:\/\/[^/\s]+/gi, "mongodb+srv://***:***@cluster")
+    .replace(/\s+/g, " ")
+    .slice(0, 220);
+}
+
 export async function GET() {
   try {
     const settings = await getEffectiveSystemSettings();
@@ -18,12 +26,12 @@ export async function GET() {
       },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Database unreachable";
-    console.error("[system/auth-mode GET]", msg);
-    const missingEnv =
-      !process.env.DATABASE_URL && !process.env.MONGODB_URI
-        ? "DATABASE_URL / MONGODB_URI is not configured in deployment environment variables."
-        : "Cannot connect to MongoDB Atlas. Check DATABASE_URL / MONGODB_URI and Atlas Network Access (allow 0.0.0.0/0 for Vercel).";
+    const sanitized = sanitizeDbError(err);
+    console.error("[system/auth-mode GET]", sanitized);
+    const hasEnv = Boolean(process.env.DATABASE_URL || process.env.MONGODB_URI);
+    const hint = !hasEnv
+      ? "DATABASE_URL / MONGODB_URI is not configured in Vercel Environment Variables."
+      : `MongoDB connection error (${sanitized}). Ensure Atlas Network Access allows 0.0.0.0/0 for Vercel.`;
     return NextResponse.json({
       success: true,
       data: {
@@ -31,7 +39,7 @@ export async function GET() {
         setupMode: true,
         portalName: "CSE Nexus",
         dbConnected: false,
-        dbError: missingEnv,
+        dbError: hint,
       },
     });
   }
