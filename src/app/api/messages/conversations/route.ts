@@ -1,19 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAnyRole, getRoleFromRequest } from "@/lib/api-auth";
+import { requireAnyRole } from "@/lib/api-auth";
 import { canMessage, MessagingRole } from "@/lib/messaging-permissions";
 
-/**
- * GET /api/messages/conversations
- * Returns all conversations the current user is a member of.
- * Sorted by lastMessageAt desc.
- */
-export const GET = requireAnyRole(async (req: NextRequest, role) => {
+export const GET = requireAnyRole(async (_req: NextRequest, _role, auth) => {
   try {
-    const userId = req.headers.get("x-user-id");
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required." }, { status: 400 });
-    }
+    const userId = auth.user.id;
 
     const conversations = await prisma.conversation.findMany({
       where: {
@@ -48,7 +40,6 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
       orderBy: { lastMessageAt: "desc" },
     });
 
-    // For each conversation, compute unread count for this user
     const enriched = await Promise.all(
       conversations.map(async (conv) => {
         const member = conv.members.find((m) => m.userId === userId);
@@ -58,10 +49,8 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
           where: {
             conversationId: conv.id,
             deletedAt: null,
-            senderId: { not: userId }, // Don't count own messages
-            ...(lastReadAt
-              ? { createdAt: { gt: lastReadAt } }
-              : {}),
+            senderId: { not: userId },
+            ...(lastReadAt ? { createdAt: { gt: lastReadAt } } : {}),
           },
         });
 
@@ -92,23 +81,17 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
   }
 });
 
-/**
- * POST /api/messages/conversations
- * Create a new direct or group conversation.
- * Server validates recipient role permissions.
- */
-export const POST = requireAnyRole(async (req: NextRequest, role) => {
+export const POST = requireAnyRole(async (req: NextRequest, role, auth) => {
   try {
-    const userId = req.headers.get("x-user-id");
-    const displayName = req.headers.get("x-user-name") || "User";
-    const avatarUrl = req.headers.get("x-user-avatar") || null;
+    const userId = auth.user.id;
+    const displayName = auth.user.name;
+    const avatarUrl = auth.user.avatarUrl || null;
 
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required." }, { status: 400 });
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json({ success: false, error: "Invalid request body." }, { status: 400 });
     }
-
-    const body = await req.json();
-    const { type, title, recipientId, recipientRole, recipientName, recipientAvatar, members, isAnnouncement } = body;
+    const { type, title, recipientId, recipientRole, recipientName, recipientAvatar, members } = body;
 
     if (!type || !["direct", "group", "announcement"].includes(type)) {
       return NextResponse.json({ success: false, error: "Invalid conversation type." }, { status: 400 });
@@ -116,7 +99,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
 
     const senderRole = role as MessagingRole;
 
-    // For direct messages, validate recipient role permission
     if (type === "direct") {
       if (!recipientId || !recipientRole) {
         return NextResponse.json({ success: false, error: "Recipient info required." }, { status: 400 });
@@ -129,7 +111,15 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
         );
       }
 
-      // Check for existing direct conversation between these two users
+      const recipientUser = await prisma.user.findUnique({
+        where: { id: recipientId },
+        select: { id: true, name: true, avatarUrl: true, status: true },
+      });
+
+      if (!recipientUser || recipientUser.status !== "ACTIVE") {
+        return NextResponse.json({ success: false, error: "Recipient account not found." }, { status: 404 });
+      }
+
       const existing = await prisma.conversation.findFirst({
         where: {
           type: "direct",
@@ -144,7 +134,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
         return NextResponse.json({ success: true, data: existing, alreadyExists: true });
       }
 
-      // Create new direct conversation
       const conv = await prisma.conversation.create({
         data: {
           type: "direct",
@@ -154,10 +143,10 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
             create: [
               { userId, role, displayName, avatarUrl },
               {
-                userId: recipientId,
+                userId: recipientUser.id,
                 role: recipientRole,
-                displayName: recipientName || recipientId,
-                avatarUrl: recipientAvatar || null,
+                displayName: recipientUser.name || recipientName || recipientUser.id,
+                avatarUrl: recipientUser.avatarUrl || recipientAvatar || null,
               },
             ],
           },
@@ -170,66 +159,60 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
       return NextResponse.json({ success: true, data: conv });
     }
 
-    // Group / Announcement conversation
-    if (type === "group" || type === "announcement") {
-      if (!members || !Array.isArray(members) || members.length === 0) {
-        return NextResponse.json({ success: false, error: "Group members required." }, { status: 400 });
+    if (!members || !Array.isArray(members) || members.length === 0) {
+      return NextResponse.json({ success: false, error: "Group members required." }, { status: 400 });
+    }
+
+    for (const m of members) {
+      if (m.userId !== userId && !canMessage(senderRole, m.role as MessagingRole)) {
+        return NextResponse.json(
+          { success: false, error: `Cannot add role '${m.role}' to this conversation.` },
+          { status: 403 }
+        );
       }
+    }
 
-      // Validate all recipient roles are permitted
-      for (const m of members) {
-        if (m.userId !== userId && !canMessage(senderRole, m.role as MessagingRole)) {
-          return NextResponse.json(
-            { success: false, error: `Cannot add role '${m.role}' to this conversation.` },
-            { status: 403 }
-          );
-        }
-      }
+    const hasCreator = members.some((m: { userId: string }) => m.userId === userId);
+    const allMembers = hasCreator
+      ? members
+      : [{ userId, role, displayName, avatarUrl, isAdmin: true }, ...members];
 
-      // Ensure creator is in members list
-      const hasCreator = members.some((m: { userId: string }) => m.userId === userId);
-      const allMembers = hasCreator
-        ? members
-        : [{ userId, role, displayName, avatarUrl, isAdmin: true }, ...members];
-
-      const conv = await prisma.conversation.create({
-        data: {
-          type,
-          title: title || "Group Conversation",
-          createdBy: userId,
-          createdByRole: role,
-          isAnnouncement: type === "announcement",
-          members: {
-            create: allMembers.map((m: { userId: string; role: string; displayName: string; avatarUrl?: string; isAdmin?: boolean }) => ({
+    const conv = await prisma.conversation.create({
+      data: {
+        type,
+        title: title || "Group Conversation",
+        createdBy: userId,
+        createdByRole: role,
+        isAnnouncement: type === "announcement",
+        members: {
+          create: allMembers.map(
+            (m: { userId: string; role: string; displayName: string; avatarUrl?: string; isAdmin?: boolean }) => ({
               userId: m.userId,
               role: m.role,
               displayName: m.displayName,
               avatarUrl: m.avatarUrl || null,
               isAdmin: m.isAdmin || m.userId === userId,
-            })),
-          },
+            })
+          ),
         },
-        include: {
-          members: { select: { userId: true, displayName: true, role: true, avatarUrl: true, lastReadAt: true } },
-        },
-      });
+      },
+      include: {
+        members: { select: { userId: true, displayName: true, role: true, avatarUrl: true, lastReadAt: true } },
+      },
+    });
 
-      // Add system message for group creation
-      await prisma.message.create({
-        data: {
-          conversationId: conv.id,
-          senderId: userId,
-          senderRole: role,
-          senderName: displayName,
-          content: `${displayName} created "${conv.title}"`,
-          messageType: "system",
-        },
-      });
+    await prisma.message.create({
+      data: {
+        conversationId: conv.id,
+        senderId: userId,
+        senderRole: role,
+        senderName: displayName,
+        content: `${displayName} created "${conv.title}"`,
+        messageType: "system",
+      },
+    });
 
-      return NextResponse.json({ success: true, data: conv });
-    }
-
-    return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 });
+    return NextResponse.json({ success: true, data: conv });
   } catch (error) {
     console.error("[conversations POST]", error);
     return NextResponse.json({ success: false, error: "Failed to create conversation." }, { status: 500 });

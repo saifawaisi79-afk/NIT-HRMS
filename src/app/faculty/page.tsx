@@ -36,8 +36,7 @@ export default function FacultyPage() {
     experienceYears: 5,
     attendanceRate: 95.0,
     status: "Active" as FacultyMember["status"],
-    avatar:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    avatar: "",
     officeRoom: "CS-310",
     specialization: "",
     joiningDate: "2026-08-01",
@@ -90,8 +89,7 @@ export default function FacultyPage() {
       experienceYears: 5,
       attendanceRate: 95.0,
       status: "Active",
-      avatar:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatar: "",
       officeRoom: "CS-310",
       specialization: "",
       joiningDate: "2026-08-01",
@@ -506,7 +504,7 @@ export default function FacultyPage() {
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="faculty@nitraichur.ac.in"
+                  placeholder="faculty@institution.edu"
                   className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs outline-none focus:border-brand-600"
                 />
               </FormField>

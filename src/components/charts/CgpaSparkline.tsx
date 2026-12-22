@@ -18,19 +18,24 @@ export interface GpaPoint {
   cgpa?: number;
 }
 
-const DEFAULT_GPA_DATA: GpaPoint[] = [
-  { semester: "Sem 1", sgpa: 8.62, cgpa: 8.62 },
-  { semester: "Sem 2", sgpa: 8.84, cgpa: 8.73 },
-  { semester: "Sem 3", sgpa: 9.05, cgpa: 8.84 },
-  { semester: "Sem 4", sgpa: 9.16, cgpa: 8.92 },
-];
-
 export const CgpaSparkline: React.FC<{
   data?: GpaPoint[];
   height?: number;
   showAxes?: boolean;
-}> = ({ data = DEFAULT_GPA_DATA, height = 74, showAxes = false }) => {
+}> = ({ data = [], height = 74, showAxes = false }) => {
   const prefersReduced = useReducedMotion();
+
+  if (!data || data.length === 0) {
+    return (
+      <div
+        className="w-full flex items-center justify-center rounded-[10px] border border-dashed border-neutral-200 bg-surface-subtle text-[11px] text-neutral-500 px-3 text-center"
+        style={{ height }}
+      >
+        No published semester grades yet
+      </div>
+    );
+  }
+
   return (
     <div style={{ width: "100%", height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -54,7 +59,7 @@ export const CgpaSparkline: React.FC<{
                 tickLine={false}
               />
               <YAxis
-                domain={[7.5, 10]}
+                domain={[0, 10]}
                 tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
                 axisLine={false}
                 tickLine={false}

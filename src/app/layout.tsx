@@ -1,9 +1,12 @@
 import React from "react";
-import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
-import { DepartmentProvider, PortalType } from "@/context/DepartmentContext";
+import { DepartmentProvider } from "@/context/DepartmentContext";
 import MainLayoutContent from "@/components/layout/MainLayoutContent";
+import { getAuthenticatedSession } from "@/lib/auth-server";
+import { roleToPortal } from "@/lib/roles";
+
+export const dynamic = "force-dynamic";
 
 const geistSans = localFont({
   src: [
@@ -83,13 +86,33 @@ const newsreader = localFont({
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('csex-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else if(t==='light'){document.documentElement.classList.remove('dark');}}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = cookies();
-  const initialPortal = (cookieStore.get("csex_active_portal")?.value as PortalType) || null;
+  const auth = await getAuthenticatedSession().catch(() => null);
+
+  const initialSession = auth
+    ? {
+        user: {
+          id: auth.user.id,
+          loginId: auth.user.loginId,
+          name: auth.user.name,
+          email: auth.user.email,
+          phone: auth.user.phone || "",
+          role: auth.user.role,
+          roles: auth.user.roles,
+          activeRole: auth.user.activeRole,
+          portal: roleToPortal(auth.user.activeRole),
+          mustChangePassword: auth.user.mustChangePassword,
+          avatarUrl: auth.user.avatarUrl || "",
+          officeRoom: auth.user.officeRoom || "",
+          bio: auth.user.bio || "",
+        },
+        scope: auth.scope,
+      }
+    : null;
 
   return (
     <html
@@ -98,15 +121,15 @@ export default function RootLayout({
       className={`h-full ${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}
     >
       <head>
-        <title>CSE Nexus | Computer Science &amp; Engineering Portal — NIT</title>
+        <title>CSE Nexus | Institutional Academic &amp; HRMS Portal</title>
         <meta
           name="description"
-          content="Academic & HRMS platform for Navodaya Institute of Technology CSE Department with Student, Faculty, HOD, Administration, and IT workspaces."
+          content="Role-isolated institutional HRMS and academic portal with Student, Faculty, HOD, Administration, and IT workspaces."
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="h-full font-sans antialiased text-neutral-900 bg-page">
-        <DepartmentProvider initialPortal={initialPortal}>
+        <DepartmentProvider initialSession={initialSession}>
           <MainLayoutContent>{children}</MainLayoutContent>
         </DepartmentProvider>
       </body>

@@ -33,15 +33,24 @@ export default function PlacementsPage() {
     });
   }, [placements, selectedStatus, searchQuery]);
 
+  const openCount = placements.filter((p) => p.status === "Open").length;
+  const maxCtc = placements.length > 0 ? Math.max(...placements.map((p) => p.packageLPA)) : 0;
+  const avgCtc =
+    placements.length > 0
+      ? Number((placements.reduce((s, p) => s + p.packageLPA, 0) / placements.length).toFixed(1))
+      : 0;
+
   return (
     <StaggerGroup className="space-y-6 font-sans text-neutral-800">
       <StaggerItem>
         <PageHeader
           breadcrumbs={[{ label: "Campus" }, { label: "Campus Placements & Drives" }]}
           title="Campus Placements & Recruitment Drives"
-          subtitle="Tier-1 engineering recruitment, package CTC benchmarks, drive schedules, and eligibility status."
-          meta={<Badge variant="brand">2026–27 Graduating Batch</Badge>}
-          actions={<Badge variant="success">Highest Offer: ₹44.0 LPA (Microsoft)</Badge>}
+          subtitle="Engineering recruitment, package CTC benchmarks, drive schedules, and eligibility status."
+          meta={<Badge variant="brand">Campus Placement Cell</Badge>}
+          actions={
+            maxCtc > 0 ? <Badge variant="success">Highest Offer: ₹{maxCtc.toFixed(1)} LPA</Badge> : undefined
+          }
         />
       </StaggerItem>
 
@@ -49,27 +58,27 @@ export default function PlacementsPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             variant="compact"
-            label="Total Placed"
-            value="219 / 236"
-            trend={{ label: "92.6% placement rate", tone: "success" }}
+            label="Active Drives"
+            value={<CountUpNumber value={openCount} />}
+            trend={{ label: `${placements.length} total drives`, tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Highest Package"
-            value={<CountUpNumber value={44.0} decimals={1} prefix="₹" suffix=" LPA" />}
-            trend={{ label: "Microsoft Azure Core", tone: "neutral" }}
+            value={maxCtc > 0 ? <CountUpNumber value={maxCtc} decimals={1} prefix="₹" suffix=" LPA" /> : "-"}
+            trend={{ label: maxCtc > 0 ? "Verified CTC" : "No drives scheduled", tone: "neutral" }}
           />
           <StatCard
             variant="compact"
             label="Average CTC"
-            value={<CountUpNumber value={14.2} decimals={1} prefix="₹" suffix=" LPA" />}
-            trend={{ label: "+18.5% YoY growth", tone: "brand" }}
+            value={avgCtc > 0 ? <CountUpNumber value={avgCtc} decimals={1} prefix="₹" suffix=" LPA" /> : "-"}
+            trend={{ label: "Across listed drives", tone: "brand" }}
           />
           <StatCard
             variant="compact"
-            label="Visiting Companies"
-            value="38 Tier-1/2"
-            trend={{ label: "FAANG, Cisco, Oracle", tone: "neutral" }}
+            label="Participating Companies"
+            value={<CountUpNumber value={placements.length} />}
+            trend={{ label: "Registered recruiters", tone: "neutral" }}
           />
         </div>
       </StaggerItem>

@@ -39,6 +39,12 @@ interface PaletteItem {
 
 const ALL_PAGES: Array<{ name: string; href: string; roles: string[]; keywords: string }> = [
   { name: "Dashboard", href: "/", roles: ["Student", "Faculty", "HOD", "Administration", "IT"], keywords: "home overview" },
+  { name: "Departments Master", href: "/masters/departments", roles: ["Administration"], keywords: "departments hod assign" },
+  { name: "Academic Years Master", href: "/masters/academic-years", roles: ["Administration"], keywords: "sessions odd even" },
+  { name: "Sections & Assignments", href: "/masters/sections", roles: ["Administration", "HOD"], keywords: "sections classes faculty assign" },
+  { name: "Onboard HODs", href: "/onboarding/hods", roles: ["Administration"], keywords: "create hod credentials" },
+  { name: "Onboard Faculty", href: "/onboarding/faculty", roles: ["HOD"], keywords: "create faculty credentials" },
+  { name: "Onboard Students", href: "/onboarding/students", roles: ["Faculty"], keywords: "create student usn credentials" },
   { name: "Subjects & Curriculum", href: "/subjects", roles: ["Student", "Faculty", "HOD", "Administration"], keywords: "courses syllabus" },
   { name: "Attendance", href: "/attendance", roles: ["Student", "Faculty", "HOD", "Administration"], keywords: "presence cutoff heatmap" },
   { name: "Timetable", href: "/timetable", roles: ["Student", "Faculty", "HOD", "Administration"], keywords: "schedule calendar classes" },
@@ -56,7 +62,6 @@ const ALL_PAGES: Array<{ name: string; href: string; roles: string[]; keywords: 
   { name: "Circulars & Notices", href: "/notices", roles: ["Student", "Faculty", "HOD", "Administration"], keywords: "announcements" },
   { name: "Messages", href: "/messages", roles: ["Student", "Faculty", "HOD", "Administration", "IT"], keywords: "chat inbox" },
   { name: "Profile & Settings", href: "/settings", roles: ["Student", "Faculty", "HOD", "Administration", "IT"], keywords: "account preferences theme" },
-  { name: "Design System Showcase", href: "/design", roles: ["Student", "Faculty", "HOD", "Administration", "IT"], keywords: "tokens ui components" },
 ];
 
 export default function GlobalSearchModal({
@@ -67,18 +72,18 @@ export default function GlobalSearchModal({
   const router = useRouter();
   const {
     activePortal,
-    exitPortal,
     isSearchOpen,
     setIsSearchOpen,
     facultyList,
     studentList,
     subjects,
     notices,
+    signOut,
   } = useDepartment();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const portal = activePortal || "HOD";
+  const portal = activePortal || "Student";
 
   const items = useMemo<PaletteItem[]>(() => {
     const q = query.trim().toLowerCase();
@@ -206,20 +211,14 @@ export default function GlobalSearchModal({
         },
       },
       {
-        id: "act-portal",
+        id: "act-signout",
         group: "Quick Actions",
-        label: "Switch Workspace Portal",
-        subtitle: "Return to portal selector",
+        label: "Sign Out of Workspace",
+        subtitle: "End your active session",
         icon: <Home className="w-4 h-4 text-neutral-600" />,
-        onSelect: () => exitPortal(),
-      },
-      {
-        id: "act-design",
-        group: "Quick Actions",
-        label: "Open Design System Preview",
-        subtitle: "Inspect tokens and component library",
-        href: "/design",
-        icon: <Palette className="w-4 h-4 text-brand-700" />,
+        onSelect: () => {
+          void signOut();
+        },
       },
     ];
 
@@ -240,7 +239,7 @@ export default function GlobalSearchModal({
       .forEach((a) => list.push(a));
 
     return list;
-  }, [query, portal, subjects, facultyList, studentList, notices, exitPortal, onOpenShortcuts]);
+  }, [query, portal, subjects, facultyList, studentList, notices, signOut, onOpenShortcuts]);
 
   useEffect(() => {
     setActiveIndex(0);

@@ -25,6 +25,7 @@ import { formatINR } from "@/lib/tokens";
 
 export default function SalaryPage() {
   const {
+    authUser,
     activePortal,
     salaries,
     disburseSalary,
@@ -32,7 +33,7 @@ export default function SalaryPage() {
     showToast,
   } = useDepartment();
 
-  const [selectedMonth, setSelectedMonth] = useState<string>("August 2026");
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [activePayslip, setActivePayslip] = useState<SalaryRecord | null>(null);
@@ -40,13 +41,13 @@ export default function SalaryPage() {
   const facultySalaries = useMemo(
     () =>
       salaries.filter(
-        (s) => s.empId === "CSE-FAC-002" || s.facultyName.toLowerCase().includes("priya")
+        (s) => authUser?.loginId && s.empId === authUser.loginId
       ),
-    [salaries]
+    [salaries, authUser?.loginId]
   );
 
   const currentFacultySalary =
-    facultySalaries.find((s) => s.month === selectedMonth) || facultySalaries[0] || salaries[0];
+    facultySalaries.find((s) => s.month === selectedMonth) || facultySalaries[0] || null;
 
   const filteredSalaries = useMemo(() => {
     const q = searchTerm.toLowerCase();
@@ -230,6 +231,28 @@ export default function SalaryPage() {
       </div>
     </div>
   );
+
+  if (activePortal === "Faculty" && !currentFacultySalary) {
+    return (
+      <StaggerGroup className="space-y-6 font-sans text-neutral-800">
+        <StaggerItem>
+          <PageHeader
+            breadcrumbs={[{ label: "Faculty" }, { label: "Salary & Compensation" }]}
+            title="Salary & Compensation"
+            subtitle="Monthly payroll statements and disbursement history."
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <div className="bento-card p-8 bg-surface text-center space-y-2">
+            <p className="font-serif text-lg text-neutral-900">No payslips generated yet</p>
+            <p className="text-xs text-neutral-500">
+              Your monthly salary slips will appear here once payroll is processed by Administration.
+            </p>
+          </div>
+        </StaggerItem>
+      </StaggerGroup>
+    );
+  }
 
   // Faculty Self-Service Compensation View
   if (activePortal === "Faculty" && currentFacultySalary) {

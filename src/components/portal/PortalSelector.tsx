@@ -3,29 +3,22 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  GraduationCap,
-  UserCheck,
-  Shield,
-  CreditCard,
   ArrowRight,
-  Terminal,
-  Sun,
+  Eye,
+  EyeOff,
+  Lock,
   Moon,
-  Palette,
-  Bell,
+  ShieldCheck,
+  Sun,
+  UserCheck,
 } from "lucide-react";
-import { useDepartment, PortalType } from "@/context/DepartmentContext";
+import { useDepartment } from "@/context/DepartmentContext";
 import { StatusDot } from "@/components/ui/StatusDot";
-import { MOTION_DISTANCES, MOTION_SPRINGS, MOTION_TRANSITIONS } from "@/lib/motion";
-
-const announcements = [
-  "Semester VI examination timetable & CIE-1 schedules published for all sections",
-  "Convocation registration remains open until 30 Sep 2026 via Student Portal",
-  "Faculty teaching workload & AICTE compliance review window open through 20 Oct 2026",
-  "Odd Semester Fee Installment 2 reconciliation updated in Accounts Ledger",
-];
+import { Button } from "@/components/ui/Button";
+import { MOTION_SPRINGS } from "@/lib/motion";
+import { roleToPortal } from "@/lib/roles";
 
 const pillars = [
   {
@@ -41,37 +34,34 @@ const pillars = [
   {
     index: "03",
     title: "Institutional Governance",
-    desc: "Role-isolated operations for faculty payroll, B.Tech admissions, fee receipts, and audit trails.",
+    desc: "Role-isolated operations for hierarchical onboarding, faculty payroll, B.Tech admissions, fee receipts, and audit trails.",
   },
 ];
 
 export default function PortalSelector() {
   const router = useRouter();
   const prefersReduced = useReducedMotion();
-  const { selectPortal, showToast } = useDepartment();
+  const { setSessionFromLogin, showToast } = useDepartment();
 
-  const [tickerIdx, setTickerIdx] = useState(0);
-  const [enteringPortal, setEnteringPortal] = useState<PortalType | null>(null);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [shakeError, setShakeError] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [statusTime, setStatusTime] = useState("10:00");
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"));
-    const now = new Date();
-    setStatusTime(now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
-    const tick = setInterval(() => {
+    const updateClock = () => {
       setStatusTime(
         new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
       );
-    }, 60000);
+    };
+    updateClock();
+    const tick = setInterval(updateClock, 60000);
     return () => clearInterval(tick);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTickerIdx((i) => (i + 1) % announcements.length);
-    }, 5000);
-    return () => clearInterval(interval);
   }, []);
 
   const toggleTheme = () => {
@@ -80,46 +70,80 @@ export default function PortalSelector() {
     setIsDark(next);
     try {
       localStorage.setItem("csex-theme", next ? "dark" : "light");
-    } catch { }
+    } catch {}
   };
 
-  const handleSelect = (portalId: PortalType, portalName: string) => {
-    setEnteringPortal(portalId);
-    selectPortal(portalId);
-    showToast(`${portalName} Ready`, `Entered ${portalName} workspace.`, "success");
-    router.push("/");
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!identifier.trim() || !password) {
+      setErrorMsg("Enter your Login ID (or email) and password.");
+      setShakeError(true);
+      setTimeout(() => setShakeError(false), 350);
+      return;
+    }
 
-  const portals = [
-    {
-      id: "Student" as PortalType,
-      name: "Student Portal",
-      meta: "Saif Awaisi · 1NT23CS042 · Sem V",
-      description: "Attendance calculator, timetable, assignments, grades & fee dues",
-      icon: GraduationCap,
-    },
-    {
-      id: "Faculty" as PortalType,
-      name: "Faculty Portal",
-      meta: "Dr. Priya Sharma · Assoc. Professor",
-      description: "Fast attendance marking, CIE evaluation, mentoring & payslips",
-      icon: UserCheck,
-    },
-    {
-      id: "HOD" as PortalType,
-      name: "HOD Portal",
-      meta: "Dr. Ramesh Kumar · Dept. Head",
-      description: "Department approvals, workload matrix, cohort attendance & NAAC reports",
-      icon: Shield,
-    },
-    {
-      id: "Administration" as PortalType,
-      name: "Administration Portal",
-      meta: "Dean Office & Registrar",
-      description: "Student enrollment, B.Tech admissions, payroll NEFT batches & fee ledger",
-      icon: CreditCard,
-    },
-  ];
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        setErrorMsg(
+          json?.error ||
+            "Invalid login credentials or access temporarily locked."
+        );
+        setShakeError(true);
+        setTimeout(() => setShakeError(false), 350);
+        return;
+      }
+
+      const d = json.data;
+      setSessionFromLogin(
+        {
+          id: d.id,
+          loginId: d.loginId,
+          name: d.name,
+          email: d.email,
+          phone: "",
+          role: d.role,
+          roles: d.roles,
+          activeRole: d.activeRole,
+          portal: roleToPortal(d.activeRole),
+          mustChangePassword: d.mustChangePassword,
+          avatarUrl: "",
+          officeRoom: "",
+          bio: "",
+        },
+        null
+      );
+
+      if (d.mustChangePassword) {
+        showToast(
+          "Password Update Required",
+          "Set a personal password to activate your account.",
+          "info"
+        );
+        router.push("/change-password");
+      } else {
+        showToast("Signed In", `Welcome, ${d.name}.`, "success");
+        const nextParam =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("next")
+            : null;
+        router.push(nextParam && nextParam.startsWith("/") ? nextParam : "/");
+      }
+      router.refresh();
+    } catch {
+      setErrorMsg("Network error connecting to authentication service.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-page text-neutral-900 relative overflow-hidden hero-mesh hero-grain flex flex-col justify-between">
@@ -132,20 +156,17 @@ export default function PortalSelector() {
           <div>
             <p className="text-sm font-semibold text-neutral-900 tracking-tight">CSE Nexus</p>
             <p className="text-[11px] text-neutral-500">
-              Navodaya Institute of Technology, Raichur
+              Institutional Academic &amp; HRMS Platform
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <StatusDot label="All Services Operational" variant="success" className="hidden sm:inline-flex" />
-          <Link
-            href="/design"
-            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[6px] bg-surface shadow-card text-xs font-medium text-neutral-700 hover:text-brand-700 transition-colors"
-          >
-            <Palette className="w-3.5 h-3.5" />
-            <span>Design System</span>
-          </Link>
+          <StatusDot
+            label="Authentication Enforced"
+            variant="success"
+            className="hidden sm:inline-flex"
+          />
           <button
             type="button"
             onClick={toggleTheme}
@@ -157,32 +178,21 @@ export default function PortalSelector() {
         </div>
       </header>
 
-      {/* Subtle Campus Bulletin Strip */}
+      {/* Subtle Institutional Security Strip */}
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 my-2">
         <div className="rounded-[10px] bg-surface/80 backdrop-blur-sm px-3.5 py-2 shadow-card flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Bell className="w-3.5 h-3.5 text-brand-700 shrink-0" strokeWidth={1.75} />
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-700 shrink-0" strokeWidth={1.75} />
             <span className="font-mono text-[10px] uppercase tracking-wider text-brand-700 font-semibold shrink-0">
-              Bulletin
+              Access Notice
             </span>
             <span className="text-neutral-300 shrink-0">|</span>
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={tickerIdx}
-                  initial={prefersReduced ? false : { opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, y: -5 }}
-                  transition={MOTION_TRANSITIONS.fastEnter}
-                  className="text-neutral-700 truncate"
-                >
-                  {announcements[tickerIdx]}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+            <p className="text-neutral-700 truncate">
+              Accounts are provisioned hierarchically by Administration, Department HODs, and assigned Faculty.
+            </p>
           </div>
           <span className="font-mono text-[11px] text-neutral-400 tabular-nums shrink-0">
-            0{tickerIdx + 1}/0{announcements.length}
+            {statusTime} IST
           </span>
         </div>
       </div>
@@ -193,7 +203,7 @@ export default function PortalSelector() {
         <div className="lg:col-span-6 space-y-6">
           <div className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.08em] text-accent-700">
             <span className="w-5 h-[1.5px] bg-accent-500" />
-            <span>Department of Computer Science &amp; Engineering</span>
+            <span>Institutional Campus Portal</span>
           </div>
 
           <h1 className="hero-title text-neutral-900">
@@ -207,7 +217,7 @@ export default function PortalSelector() {
             and everyday phone access.
           </p>
 
-          {/* Architectural Typographic Rule Strip (no repeated stat boxes) */}
+          {/* Architectural Typographic Rule Strip */}
           <div className="border-y border-border-subtle py-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <p className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">5</p>
@@ -239,96 +249,134 @@ export default function PortalSelector() {
           </div>
         </div>
 
-        {/* Right: Elevated Portal Launcher */}
+        {/* Right: Elevated Authentication Panel */}
         <div className="lg:col-span-6 flex justify-center lg:justify-end">
-          <div className="w-full max-w-[500px] rounded-[18px] bg-surface shadow-bento border border-border-subtle p-5 sm:p-7 space-y-5">
+          <motion.div
+            animate={
+              shakeError && !prefersReduced
+                ? { x: [-6, 6, -4, 4, 0] }
+                : { x: 0 }
+            }
+            transition={{ duration: 0.28 }}
+            className="w-full max-w-[460px] rounded-[18px] bg-surface shadow-bento border border-border-subtle p-5 sm:p-7 space-y-5"
+          >
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-border-subtle">
               <div>
                 <span className="overline-label">Workspace Access</span>
                 <h2 className="font-serif text-2xl font-medium text-neutral-900 mt-0.5">
-                  Select Portal
+                  Sign in to Portal
                 </h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Choose an active role context for Academic Year 2026–27
+                  Enter your institutional Login ID or registered email address
                 </p>
               </div>
-              <span className="font-mono text-[11px] text-brand-700 bg-brand-50 px-2 py-1 rounded-[5px]">
-                Direct Entry
+              <span className="font-mono text-[11px] text-brand-700 bg-brand-50 px-2 py-1 rounded-[5px] flex items-center gap-1">
+                <Lock className="w-3 h-3" />
+                Verified
               </span>
             </div>
 
-            <div className="space-y-2">
-              {portals.map((portal) => {
-                const Icon = portal.icon;
-                const isEntering = enteringPortal === portal.id;
-                return (
-                  <motion.button
-                    key={portal.id}
-                    type="button"
-                    whileHover={prefersReduced ? undefined : { y: -1.5 }}
-                    whileTap={prefersReduced ? undefined : { scale: MOTION_DISTANCES.pressScale }}
-                    transition={MOTION_SPRINGS.snappy}
-                    onClick={() => handleSelect(portal.id, portal.name)}
-                    className={`w-full text-left p-3.5 rounded-[12px] bg-surface-subtle hover:bg-surface border transition-[background-color,border-color,box-shadow] duration-150 flex items-center justify-between gap-3 group focus-visible:outline-none focus-ring ${
-                      isEntering
-                        ? "border-brand-500 bg-surface shadow-elevated"
-                        : "border-transparent hover:border-brand-500/40 hover:shadow-card"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-[8px] bg-surface shadow-card text-neutral-600 group-hover:text-brand-700 group-hover:bg-brand-50 flex items-center justify-center shrink-0 transition-colors duration-150 mt-0.5">
-                        <Icon strokeWidth={1.6} className="w-4 h-4 transition-transform duration-150 group-hover:scale-105" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-2 flex-wrap">
-                          <span className="text-[13px] font-semibold text-neutral-900 group-hover:text-brand-700 transition-colors">
-                            {portal.name}
-                          </span>
-                          <span className="font-mono text-[10px] text-neutral-400">
-                            {portal.meta}
-                          </span>
-                        </div>
-                        <p className="text-xs text-neutral-500 mt-0.5 leading-snug">
-                          {portal.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <ArrowRight
-                      strokeWidth={1.75}
-                      className="w-4 h-4 text-neutral-400 group-hover:text-brand-700 group-hover:translate-x-1 transition-all duration-150 shrink-0"
-                    />
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => handleSelect("IT", "IT Console")}
-                className="inline-flex items-center gap-1.5 text-neutral-600 hover:text-brand-700 font-medium transition-colors"
+            {errorMsg && (
+              <div
+                role="alert"
+                className="p-3 rounded-[10px] bg-danger-bg border border-danger-border text-danger text-xs font-medium"
               >
-                <Terminal strokeWidth={1.6} className="w-3.5 h-3.5" />
-                <span>IT Infrastructure Console →</span>
-              </button>
-              <span className="font-mono text-[11px] text-neutral-400 tabular-nums">
-                {statusTime} IST
-              </span>
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="login-identifier"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-600"
+                >
+                  Login ID or Email
+                </label>
+                <div className="relative">
+                  <UserCheck className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="login-identifier"
+                    name="identifier"
+                    type="text"
+                    autoComplete="username"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="Login ID or email address"
+                    className="w-full h-10 pl-9 pr-3 text-xs text-neutral-900 bg-surface border border-neutral-300 rounded-[8px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="login-password"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-600"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-[11px] text-brand-700 hover:underline font-medium"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full h-10 pl-9 pr-10 text-xs text-neutral-900 bg-surface border border-neutral-300 rounded-[8px] outline-none focus:border-brand-600 focus:shadow-[var(--focus-ring)] placeholder:text-neutral-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-700 rounded focus-visible:outline-none focus-ring"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full h-10 justify-center text-xs"
+                loading={submitting}
+              >
+                <span>{submitting ? "Signing in..." : "Sign In"}</span>
+                {!submitting && <ArrowRight className="w-3.5 h-3.5 ml-1" />}
+              </Button>
+            </form>
+
+            <div className="pt-3 border-t border-border-subtle space-y-1.5 text-[11px] text-neutral-500">
+              <p>
+                You will be routed automatically to your authorized portal dashboard after authentication.
+              </p>
+              <p className="font-mono text-[10px] text-neutral-400">
+                First-time users are prompted to set a personal password before workspace entry.
+              </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Bottom Institutional Footer */}
       <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-[11px] text-neutral-500">
-        <span>CSE Nexus · Navodaya Institute of Technology, Raichur</span>
+        <span>CSE Nexus · Institutional Campus Platform</span>
         <div className="flex items-center gap-4">
-          <StatusDot label="API Gateway" variant="success" />
+          <StatusDot label="Session Auth" variant="success" />
           <StatusDot label="MongoDB Atlas" variant="success" />
-          <Link href="/design" className="hover:text-neutral-900 underline underline-offset-2 sm:hidden">
-            Design System
-          </Link>
         </div>
       </footer>
     </div>

@@ -2,19 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAnyRole } from "@/lib/api-auth";
 
-/**
- * GET /api/messages/unread-count
- * Returns total unread message count across all conversations for the current user.
- * Lightweight endpoint polled every 5 seconds to update the badge.
- */
-export const GET = requireAnyRole(async (req: NextRequest, role) => {
+export const GET = requireAnyRole(async (_req: NextRequest, _role, auth) => {
   try {
-    const userId = req.headers.get("x-user-id");
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required." }, { status: 400 });
-    }
-
-    // Get all conversations user is a member of with lastReadAt
+    const userId = auth.user.id;
     const memberships = await prisma.conversationMember.findMany({
       where: { userId },
       select: { conversationId: true, lastReadAt: true },
@@ -24,7 +14,6 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
       return NextResponse.json({ success: true, data: { total: 0, byConversation: {} } });
     }
 
-    // Count unread messages per conversation
     const counts = await Promise.all(
       memberships.map(async (m) => {
         const count = await prisma.message.count({

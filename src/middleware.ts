@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifySessionJwt, SESSION_COOKIE_NAME } from "@/lib/session";
+import { roleToPortal } from "@/lib/roles";
 
-/**
- * Next.js Edge Middleware — Route Protection
- *
- * Reads the `csex_active_portal` cookie to determine which portal
- * is currently active, and enforces route-level access control.
- *
- * Cookie is set by DepartmentContext when a portal is selected.
- * When real authentication is added, replace cookie check with JWT verification.
- */
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/unauthorized",
+];
 
-const PUBLIC_PATHS = ["/", "/login", "/unauthorized"];
-
-/** Pages that require a portal to be selected */
 const PROTECTED_PATHS = [
+  "/change-password",
+  "/masters",
+  "/onboarding",
   "/students",
   "/faculty",
   "/attendance",
@@ -40,11 +40,12 @@ const PROTECTED_PATHS = [
   "/salary",
 ];
 
-/**
- * Route → minimum allowed roles
- * Any role NOT in this list will receive 403 when accessing that path.
- */
 const ROUTE_ROLE_MAP: Record<string, string[]> = {
+  "/masters/sections": ["Administration", "HOD"],
+  "/masters": ["Administration"],
+  "/onboarding/hods": ["Administration"],
+  "/onboarding/faculty": ["HOD"],
+  "/onboarding/students": ["Faculty"],
   "/students": ["HOD", "Administration", "IT"],
   "/faculty": ["Faculty", "HOD", "Administration", "IT"],
   "/fees": ["Student", "HOD", "Administration"],
@@ -71,10 +72,17 @@ const ROUTE_ROLE_MAP: Record<string, string[]> = {
   "/messages": ["Student", "Faculty", "HOD", "Administration", "IT"],
 };
 
-export function middleware(req: NextRequest) {
+function applySecurityHeaders(res: NextResponse): NextResponse {
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return res;
+}
+
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Skip Next.js internals and static files
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
@@ -84,45 +92,62 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const activePortal = req.cookies.get("csex_active_portal")?.value;
-
-  // If on public path, allow through
-  if (PUBLIC_PATHS.includes(pathname)) {
-    return NextResponse.next();
+  // Gate dev-only showcase pages in production
+  if (
+    process.env.NODE_ENV === "production" &&
+    (pathname.startsWith("/motion-playground") || pathname.startsWith("/design"))
+  ) {
+    return applySecurityHeaders(NextResponse.redirect(new URL("/", req.url)));
   }
 
-  // If no portal selected and accessing a protected path → redirect to home (portal selector)
+  const rawToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const session = rawToken ? await verifySessionJwt(rawToken) : null;
+
   const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
-  if (isProtected && !activePortal) {
-    return NextResponse.redirect(new URL("/", req.url));
+
+  if (!session) {
+    if (isProtected) {
+      const loginUrl = new URL("/login", req.url);
+      loginUrl.searchParams.set("next", pathname);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+    return applySecurityHeaders(NextResponse.next());
   }
 
-  // Check route-level role permissions
-  if (activePortal && isProtected) {
-    const matchedRoute = Object.keys(ROUTE_ROLE_MAP).find((route) =>
-      pathname.startsWith(route)
-    );
+  // Force immediate password rotation before visiting any authenticated route
+  if (session.mcp && pathname !== "/change-password") {
+    return applySecurityHeaders(NextResponse.redirect(new URL("/change-password", req.url)));
+  }
+
+  if (!session.mcp && pathname === "/change-password") {
+    return applySecurityHeaders(NextResponse.redirect(new URL("/", req.url)));
+  }
+
+  if (pathname === "/login") {
+    return applySecurityHeaders(NextResponse.redirect(new URL("/", req.url)));
+  }
+
+  if (PUBLIC_PATHS.includes(pathname)) {
+    return applySecurityHeaders(NextResponse.next());
+  }
+
+  if (isProtected) {
+    const portalRole = roleToPortal(session.activeRole);
+    const matchedRoute = Object.keys(ROUTE_ROLE_MAP)
+      .sort((a, b) => b.length - a.length)
+      .find((route) => pathname.startsWith(route));
 
     if (matchedRoute) {
       const allowedRoles = ROUTE_ROLE_MAP[matchedRoute];
-      if (!allowedRoles.includes(activePortal)) {
-        return NextResponse.redirect(new URL("/unauthorized", req.url));
+      if (!allowedRoles.includes(portalRole)) {
+        return applySecurityHeaders(NextResponse.redirect(new URL("/unauthorized", req.url)));
       }
     }
   }
 
-  return NextResponse.next();
+  return applySecurityHeaders(NextResponse.next());
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths EXCEPT:
-     * - _next/static
-     * - _next/image
-     * - favicon.ico
-     * - api routes (handled by api-auth.ts independently)
-     */
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

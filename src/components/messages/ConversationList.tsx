@@ -46,35 +46,18 @@ export default function ConversationList({
   onNewConversation,
   refreshTrigger,
 }: ConversationListProps) {
-  const { activePortal, currentUser } = useDepartment();
+  const { currentUser } = useDepartment();
   const [conversations, setConversations] = useState<ConversationPreview[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "unread" | "direct" | "group">("all");
 
-  const userId = buildUserId(activePortal || "Faculty", currentUser.name);
-
-  function buildUserId(role: string, name: string): string {
-    const roleKey = role.toLowerCase();
-    const nameKey = name.toLowerCase().replace(/\s+/g, "-");
-    // Use consistent IDs matching the demo data
-    if (role === "Student") return "student-1NT23CS042";
-    if (role === "Faculty") return "faculty-CSE-FAC-001";
-    if (role === "HOD") return "hod-HOD-CSE-001";
-    if (role === "Administration") return "administration-ADMIN-001";
-    if (role === "IT") return "it-IT-001";
-    return `${roleKey}-${nameKey}`;
-  }
+  const userId = currentUser.id;
 
   const fetchConversations = useCallback(async () => {
+    if (!userId) return;
     try {
-      const res = await fetch("/api/messages/conversations", {
-        headers: {
-          "x-portal-role": activePortal || "Faculty",
-          "x-user-id": userId,
-          "x-user-name": currentUser.name,
-        },
-      });
+      const res = await fetch("/api/messages/conversations");
       if (!res.ok) return;
       const data = await res.json();
       if (data.success) setConversations(data.data);
@@ -83,7 +66,7 @@ export default function ConversationList({
     } finally {
       setLoading(false);
     }
-  }, [activePortal, userId, currentUser.name]);
+  }, [userId]);
 
   useEffect(() => {
     fetchConversations();

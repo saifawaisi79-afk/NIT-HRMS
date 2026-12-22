@@ -23,16 +23,16 @@ export default function ProjectsPage() {
 
   const [formData, setFormData] = useState({
     title: "",
-    team: "Aarav Sharma, Rohan Verma",
-    teamUsns: "1NT23CS001, 1NT23CS003",
-    guide: "Dr. Ramesh Kumar (Professor & HOD)",
+    team: "",
+    teamUsns: "",
+    guide: "",
     domain: "Artificial Intelligence",
-    techStack: "PyTorch, Next.js, FastAPI",
+    techStack: "",
     abstract: "",
     status: "Development" as ProjectItem["status"],
-    githubUrl: "https://github.com/nit-cse/project",
-    demoUrl: "https://demo.nitcampus.ac.in",
-    progressPercent: 50,
+    githubUrl: "",
+    demoUrl: "",
+    progressPercent: 0,
   });
 
   const domains = [

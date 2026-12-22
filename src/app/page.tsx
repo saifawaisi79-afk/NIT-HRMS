@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useDepartment } from "@/context/DepartmentContext";
 import PortalSelector from "@/components/portal/PortalSelector";
 import StudentDashboard from "@/components/dashboards/StudentDashboard";
@@ -10,14 +11,23 @@ import AdminDashboard from "@/components/dashboards/AdminDashboard";
 import ITDashboard from "@/components/dashboards/ITDashboard";
 
 export default function DashboardPage() {
-  const { activePortal } = useDepartment();
+  const router = useRouter();
+  const { authUser, activePortal } = useDepartment();
 
-  // If no portal is selected, display the initial Portal Selector screen
-  if (!activePortal) {
+  useEffect(() => {
+    if (authUser?.mustChangePassword) {
+      router.replace("/change-password");
+    }
+  }, [authUser?.mustChangePassword, router]);
+
+  if (!authUser || !activePortal) {
     return <PortalSelector />;
   }
 
-  // Render role-specific portal dashboard
+  if (authUser.mustChangePassword) {
+    return null;
+  }
+
   switch (activePortal) {
     case "Student":
       return <StudentDashboard />;

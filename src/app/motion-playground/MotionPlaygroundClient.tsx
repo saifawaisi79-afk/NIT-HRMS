@@ -41,9 +41,9 @@ import {
 } from "@/lib/motion";
 
 const INITIAL_QUEUE = [
-  { id: "q1", title: "On-Duty Leave · Dr. Priya Sharma", meta: "18–19 Sep 2026" },
-  { id: "q2", title: "Medical Slip · Saif Awaisi (1NT23CS042)", meta: "CS502 Concession" },
-  { id: "q3", title: "Workshop Duty · Prof. Ananya Roy", meta: "22 Sep 2026" },
+  { id: "q1", title: "On-Duty Leave · Faculty Applicant", meta: "Sample Dates" },
+  { id: "q2", title: "Medical Slip · Student Applicant", meta: "Attendance Concession" },
+  { id: "q3", title: "Workshop Duty · Department Staff", meta: "Scheduled Event" },
 ];
 
 export default function MotionPlaygroundClient() {
@@ -52,7 +52,7 @@ export default function MotionPlaygroundClient() {
 
   const [demoLoading, setDemoLoading] = useState(false);
   const [asyncResult, setAsyncResult] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [fieldVal, setFieldVal] = useState("1NT23CS042");
+  const [fieldVal, setFieldVal] = useState("SAMPLE-001");
   const [fieldErr, setFieldErr] = useState<string | undefined>(undefined);
   const [switchVal, setSwitchVal] = useState(true);
   const [tabId, setTabId] = useState("buttons");
@@ -203,7 +203,7 @@ export default function MotionPlaygroundClient() {
                 <Button
                   size="xs"
                   variant="secondary"
-                  onClick={() => setFieldErr("Invalid USN format (expected e.g. 1NT23CS042)")}
+                  onClick={() => setFieldErr("Invalid identifier format")}
                 >
                   Trigger Error Shake
                 </Button>
@@ -211,7 +211,7 @@ export default function MotionPlaygroundClient() {
                   size="xs"
                   variant="ghost"
                   onClick={() => {
-                    setFieldVal("1NT23CS042");
+                    setFieldVal("SAMPLE-001");
                     setFieldErr(undefined);
                   }}
                 >

@@ -10,7 +10,9 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
+    "db:reset-clean": "node prisma/seed.js --clean",
     "db:generate": "prisma generate",
+    "test": "vitest run",
     "test:e2e": "node scripts/e2e-test-suite.mjs && node scripts/verify-ui-dom.mjs"
   },
   "dependencies": {
@@ -18,18 +20,22 @@
     "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/newsreader": "^5.3.1",
     "@prisma/client": "^5.20.0",
+    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "framer-motion": "^15.0.2",
     "geist": "^1.9.2",
+    "jose": "^6.3.1",
     "lucide-react": "^0.446.0",
     "next": "14.2.15",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.12.7",
-    "tailwind-merge": "^2.5.2"
+    "tailwind-merge": "^2.5.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.16.10",
     "@types/react": "^18.3.10",
     "@types/react-dom": "^18.3.0",
@@ -37,6 +43,7 @@
     "postcss": "^8.4.47",
     "prisma": "^5.20.0",
     "tailwindcss": "^3.4.13",
-    "typescript": "^5.6.2"
+    "typescript": "^5.6.2",
+    "vitest": "^2.1.9"
   }
 }

@@ -35,9 +35,13 @@ import {
   Menu,
   X,
   ArrowLeftRight,
+  CalendarRange,
+  Layers,
+  ShieldPlus,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { Avatar } from "@/components/ui/Avatar";
+import { roleDisplayLabel } from "@/lib/roles";
 
 interface NavItem {
   name: string;
@@ -66,50 +70,45 @@ export default function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
-  const { activePortal, currentRole, currentUser, exitPortal } = useDepartment();
+  const {
+    authUser,
+    activePortal,
+    currentUser,
+    department,
+    assignments,
+    fees,
+    leaves,
+    signOut,
+    switchActiveRole,
+  } = useDepartment();
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
 
-  function buildUserId(role: string): string {
-    if (role === "Student") return "student-1NT23CS042";
-    if (role === "Faculty") return "faculty-CSE-FAC-001";
-    if (role === "HOD") return "hod-HOD-CSE-001";
-    if (role === "Administration") return "administration-ADMIN-001";
-    if (role === "IT") return "it-IT-001";
-    return `unknown-${role}`;
-  }
-
   useEffect(() => {
-    if (!activePortal) return;
+    if (!authUser || authUser.mustChangePassword) return;
     const fetchUnread = async () => {
       try {
-        const res = await fetch("/api/messages/unread-count", {
-          headers: {
-            "x-portal-role": activePortal,
-            "x-user-id": buildUserId(activePortal),
-            "x-user-name": currentUser.name,
-          },
-        });
+        const res = await fetch("/api/messages/unread-count");
+        if (!res.ok) return;
         const data = await res.json();
-        if (data.success) setUnreadMsgCount(data.data.total);
+        if (data.success) setUnreadMsgCount(data.data.total || 0);
       } catch {}
     };
     fetchUnread();
-    const interval = setInterval(fetchUnread, 5000);
+    const interval = setInterval(fetchUnread, 10000);
     return () => clearInterval(interval);
-  }, [activePortal, currentUser.name]);
+  }, [authUser]);
 
-  const portal =
-    activePortal ||
-    (currentRole === "Student"
-      ? "Student"
-      : currentRole === "Faculty"
-        ? "Faculty"
-        : currentRole === "Super Admin"
-          ? "Administration"
-          : "HOD");
+  const portal = activePortal || "Student";
 
   const msgBadge =
     unreadMsgCount > 0 ? (unreadMsgCount > 9 ? "9+" : String(unreadMsgCount)) : undefined;
+  const pendingLeavesCount = leaves.filter((l) => l.status === "Pending").length;
+  const pendingLeavesBadge = pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined;
+  const dueFeesCount = fees.filter((f) => f.pendingAmount > 0).length;
+  const dueFeesBadge = dueFeesCount > 0 ? String(dueFeesCount) : undefined;
+  const activeAssignmentsCount = assignments.filter((a) => a.status === "Active").length;
+  const activeAssignmentsBadge =
+    activeAssignmentsCount > 0 ? String(activeAssignmentsCount) : undefined;
 
   const getNavigationSections = (): NavSection[] => {
     if (portal === "Student") {
@@ -126,7 +125,7 @@ export default function Sidebar({
         {
           title: "Learning",
           items: [
-            { name: "Assignments", href: "/assignments", icon: ClipboardList, badge: "2" },
+            { name: "Assignments", href: "/assignments", icon: ClipboardList, badge: activeAssignmentsBadge },
             { name: "Study Materials", href: "/notes", icon: FolderDown },
             { name: "Capstone Projects", href: "/projects", icon: BookOpen },
           ],
@@ -141,7 +140,7 @@ export default function Sidebar({
         {
           title: "Finance",
           items: [
-            { name: "Fees & Payments", href: "/fees", icon: Wallet, badge: "1" },
+            { name: "Fees & Payments", href: "/fees", icon: Wallet, badge: dueFeesBadge },
           ],
         },
         {
@@ -165,6 +164,7 @@ export default function Sidebar({
           title: "Academics",
           items: [
             { name: "Dashboard", href: "/", icon: LayoutDashboard },
+            { name: "Onboard Students", href: "/onboarding/students", icon: UserPlus },
             { name: "My Classes", href: "/timetable", icon: CalendarDays },
             { name: "Attendance Register", href: "/attendance", icon: CalendarCheck },
             { name: "Assigned Subjects", href: "/subjects", icon: BookOpen },
@@ -173,7 +173,7 @@ export default function Sidebar({
         {
           title: "Learning & Exams",
           items: [
-            { name: "Assignments Queue", href: "/assignments", icon: ClipboardList, badge: "14" },
+            { name: "Assignments Queue", href: "/assignments", icon: ClipboardList, badge: activeAssignmentsBadge },
             { name: "Study Materials", href: "/notes", icon: FolderDown },
             { name: "CIE & Marks Entry", href: "/exams", icon: FilePenLine },
             { name: "Student Projects", href: "/projects", icon: BookOpen },
@@ -183,9 +183,9 @@ export default function Sidebar({
           title: "Faculty & Campus",
           items: [
             { name: "Teaching Workload", href: "/workload", icon: Clock },
-            { name: "Student Mentoring", href: "/mentoring", icon: UserCheck, badge: "4" },
+            { name: "Student Mentoring", href: "/mentoring", icon: UserCheck },
             { name: "Salary & Payslips", href: "/salary", icon: CreditCard },
-            { name: "Leave Applications", href: "/leaves", icon: CalendarOff, badge: "1" },
+            { name: "Leave Applications", href: "/leaves", icon: CalendarOff, badge: pendingLeavesBadge },
             { name: "Faculty Directory", href: "/faculty", icon: Users },
             { name: "Department Reports", href: "/reports", icon: BarChart3 },
             { name: "Notices & Events", href: "/notices", icon: BellRing },
@@ -199,9 +199,18 @@ export default function Sidebar({
     if (portal === "Administration") {
       return [
         {
-          title: "Institutional Core",
+          title: "Masters & Onboarding",
           items: [
             { name: "Admin Dashboard", href: "/", icon: LayoutDashboard },
+            { name: "Departments", href: "/masters/departments", icon: Building2 },
+            { name: "Academic Years", href: "/masters/academic-years", icon: CalendarRange },
+            { name: "Sections & Assignments", href: "/masters/sections", icon: Layers },
+            { name: "Onboard HODs", href: "/onboarding/hods", icon: ShieldPlus },
+          ],
+        },
+        {
+          title: "Institutional Core",
+          items: [
             { name: "Student Registry", href: "/students", icon: GraduationCap },
             { name: "Faculty Registry", href: "/faculty", icon: Users },
             { name: "Curriculum Setup", href: "/subjects", icon: BookOpen },
@@ -211,17 +220,12 @@ export default function Sidebar({
           ],
         },
         {
-          title: "Finance & Admissions",
+          title: "Finance & Governance",
           items: [
-            { name: "Fee Management", href: "/fees", icon: Wallet, badge: "5" },
+            { name: "Fee Management", href: "/fees", icon: Wallet, badge: dueFeesBadge },
             { name: "Payroll & Salaries", href: "/salary", icon: CreditCard },
-            { name: "B.Tech Admissions", href: "/admissions", icon: UserPlus, badge: "4" },
-            { name: "Leave Sanctions", href: "/leaves", icon: CalendarOff },
-          ],
-        },
-        {
-          title: "Governance & Campus",
-          items: [
+            { name: "Admissions", href: "/admissions", icon: UserPlus },
+            { name: "Leave Sanctions", href: "/leaves", icon: CalendarOff, badge: pendingLeavesBadge },
             { name: "Accreditation Reports", href: "/reports", icon: BarChart3 },
             { name: "Documents Vault", href: "/documents", icon: FolderDown },
             { name: "Placements", href: "/placements", icon: Briefcase },
@@ -229,7 +233,7 @@ export default function Sidebar({
             { name: "College Events", href: "/events", icon: Calendar },
             { name: "Audit Trail", href: "/audit-logs", icon: ScrollText },
             { name: "Messages", href: "/messages", icon: MessageSquare, badge: msgBadge },
-            { name: "Settings", href: "/settings", icon: Settings },
+            { name: "Settings & ID Formats", href: "/settings", icon: Settings },
           ],
         },
       ];
@@ -252,15 +256,17 @@ export default function Sidebar({
       ];
     }
 
-    // Default: HOD Portal
+    // HOD Portal
     return [
       {
-        title: "Academics",
+        title: "Department & Onboarding",
         items: [
           { name: "HOD Dashboard", href: "/", icon: LayoutDashboard },
+          { name: "Onboard Faculty", href: "/onboarding/faculty", icon: UserPlus },
+          { name: "Sections & Faculty", href: "/masters/sections", icon: Layers },
           { name: "Faculty Registry", href: "/faculty", icon: Users },
           { name: "Student Directory", href: "/students", icon: GraduationCap },
-          { name: "Attendance Monitor", href: "/attendance", icon: CalendarCheck, badge: "4" },
+          { name: "Attendance Monitor", href: "/attendance", icon: CalendarCheck },
           { name: "Timetable Matrix", href: "/timetable", icon: CalendarDays },
           { name: "Curriculum & Courses", href: "/subjects", icon: BookOpen },
         ],
@@ -270,7 +276,7 @@ export default function Sidebar({
         items: [
           { name: "Examinations & CIE", href: "/exams", icon: FilePenLine },
           { name: "Semester Results", href: "/results", icon: BarChart3 },
-          { name: "Assignments Ledger", href: "/assignments", icon: ClipboardList, badge: "3" },
+          { name: "Assignments Ledger", href: "/assignments", icon: ClipboardList, badge: activeAssignmentsBadge },
           { name: "Faculty Workload", href: "/workload", icon: Clock },
           { name: "Student Mentoring", href: "/mentoring", icon: UserCheck },
           { name: "Study Repository", href: "/notes", icon: FolderDown },
@@ -279,9 +285,9 @@ export default function Sidebar({
       {
         title: "Finance & Campus",
         items: [
-          { name: "Fee Clearance", href: "/fees", icon: Wallet, badge: "6" },
+          { name: "Fee Clearance", href: "/fees", icon: Wallet, badge: dueFeesBadge },
           { name: "Faculty Payroll", href: "/salary", icon: CreditCard },
-          { name: "Leave Approvals", href: "/leaves", icon: CalendarOff, badge: "5" },
+          { name: "Leave Approvals", href: "/leaves", icon: CalendarOff, badge: pendingLeavesBadge },
           { name: "Placement Drives", href: "/placements", icon: Briefcase },
           { name: "Capstone Projects", href: "/projects", icon: Building2 },
           { name: "NBA / NAAC Reports", href: "/reports", icon: BarChart3 },
@@ -294,6 +300,10 @@ export default function Sidebar({
   };
 
   const navigationSections = getNavigationSections();
+  const hasMultipleRoles = (authUser?.roles?.length || 0) > 1;
+  const nextAltRole = hasMultipleRoles
+    ? authUser!.roles.find((r) => r !== authUser!.activeRole)
+    : undefined;
 
   const renderSidebarContent = (isCollapsedDesktop: boolean) => (
     <div className="flex flex-col h-full bg-sidebar-bg text-sidebar-text border-r border-sidebar-border">
@@ -309,7 +319,7 @@ export default function Sidebar({
           className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-ring rounded-[6px]"
         >
           <div className="w-8 h-8 rounded-[8px] bg-brand-600 text-white flex items-center justify-center font-serif font-semibold text-sm shrink-0 tracking-tight">
-            N
+            {department.shortName?.slice(0, 1) || "N"}
           </div>
           {!isCollapsedDesktop && (
             <div className="min-w-0">
@@ -317,13 +327,12 @@ export default function Sidebar({
                 CSE Nexus
               </p>
               <p className="text-[10px] font-mono text-sidebar-label uppercase tracking-wider truncate">
-                {portal} • Odd 2026
+                {portal} · {department.academicYear || "Active"}
               </p>
             </div>
           )}
         </Link>
 
-        {/* Desktop Collapse Button */}
         {onToggleCollapse && !mobileOpen && (
           <button
             type="button"
@@ -338,7 +347,6 @@ export default function Sidebar({
           </button>
         )}
 
-        {/* Mobile Close Button */}
         {mobileOpen && setMobileOpen && (
           <button
             type="button"
@@ -351,7 +359,6 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Expand trigger when collapsed on desktop */}
       {isCollapsedDesktop && onToggleCollapse && (
         <div className="hidden lg:flex justify-center py-2 border-b border-sidebar-border">
           <button
@@ -383,7 +390,7 @@ export default function Sidebar({
                 const Icon = item.icon;
                 return (
                   <Link
-                    key={item.name}
+                    key={item.href + item.name}
                     href={item.href}
                     title={isCollapsedDesktop ? item.name : undefined}
                     onClick={() => setMobileOpen && setMobileOpen(false)}
@@ -439,7 +446,7 @@ export default function Sidebar({
         ))}
       </div>
 
-      {/* Footer User & Portal Switch */}
+      {/* Footer Authenticated User & Sign Out */}
       <div className="p-2.5 border-t border-sidebar-border bg-sidebar-surface space-y-1.5">
         {!isCollapsedDesktop ? (
           <>
@@ -453,41 +460,48 @@ export default function Sidebar({
               />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-white truncate">{currentUser.name}</p>
-                <p className="text-[10px] text-sidebar-label truncate">{currentUser.designation}</p>
+                <p className="text-[10px] font-mono text-sidebar-label truncate">
+                  {currentUser.loginId || currentUser.designation}
+                </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className={hasMultipleRoles ? "grid grid-cols-2 gap-1.5" : ""}>
+              {hasMultipleRoles && nextAltRole && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void switchActiveRole(nextAltRole);
+                    setMobileOpen && setMobileOpen(false);
+                  }}
+                  className="flex items-center justify-center gap-1.5 h-8 rounded-[6px] border border-sidebar-border bg-sidebar-hover hover:bg-sidebar-active-bg text-[11px] font-medium text-sidebar-text hover:text-white transition-colors"
+                >
+                  <ArrowLeftRight className="w-3 h-3" />
+                  <span>{roleDisplayLabel(nextAltRole)}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
-                  exitPortal();
                   setMobileOpen && setMobileOpen(false);
+                  void signOut();
                 }}
-                className="flex items-center justify-center gap-1.5 h-8 rounded-[6px] border border-sidebar-border bg-sidebar-hover hover:bg-sidebar-active-bg text-[11px] font-medium text-sidebar-text hover:text-white transition-colors"
-              >
-                <ArrowLeftRight className="w-3 h-3" />
-                <span>Switch Role</span>
-              </button>
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen && setMobileOpen(false)}
-                className="flex items-center justify-center gap-1.5 h-8 rounded-[6px] border border-sidebar-border hover:bg-sidebar-hover text-[11px] font-medium text-sidebar-text hover:text-white transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 h-8 rounded-[6px] border border-sidebar-border hover:bg-sidebar-hover text-[11px] font-medium text-sidebar-text hover:text-white transition-colors"
               >
                 <LogOut className="w-3 h-3" />
                 <span>Sign Out</span>
-              </Link>
+              </button>
             </div>
           </>
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <button
               type="button"
-              onClick={exitPortal}
-              title="Switch Workspace"
-              aria-label="Switch Workspace"
+              onClick={() => void signOut()}
+              title="Sign Out"
+              aria-label="Sign Out"
               className="w-9 h-9 rounded-[6px] flex items-center justify-center text-sidebar-text hover:text-white hover:bg-sidebar-hover transition-colors"
             >
-              <ArrowLeftRight className="w-4 h-4" />
+              <LogOut className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -495,7 +509,6 @@ export default function Sidebar({
     </div>
   );
 
-  // Mobile Bottom Bar items (role-aware 4 primary shortcuts + Menu)
   const bottomTabs: NavItem[] =
     portal === "Student"
       ? [
@@ -507,8 +520,8 @@ export default function Sidebar({
       : portal === "Faculty"
         ? [
             { name: "Home", href: "/", icon: LayoutDashboard },
+            { name: "Students", href: "/onboarding/students", icon: UserPlus },
             { name: "Attendance", href: "/attendance", icon: CalendarCheck },
-            { name: "Classes", href: "/timetable", icon: CalendarDays },
             { name: "Messages", href: "/messages", icon: MessageSquare },
           ]
         : portal === "IT"
@@ -518,16 +531,22 @@ export default function Sidebar({
               { name: "Students", href: "/students", icon: GraduationCap },
               { name: "Messages", href: "/messages", icon: MessageSquare },
             ]
-          : [
-              { name: "Home", href: "/", icon: LayoutDashboard },
-              { name: "Students", href: "/students", icon: GraduationCap },
-              { name: "Attendance", href: "/attendance", icon: CalendarCheck },
-              { name: "Messages", href: "/messages", icon: MessageSquare },
-            ];
+          : portal === "Administration"
+            ? [
+                { name: "Home", href: "/", icon: LayoutDashboard },
+                { name: "Masters", href: "/masters/departments", icon: Building2 },
+                { name: "HODs", href: "/onboarding/hods", icon: ShieldPlus },
+                { name: "Audit", href: "/audit-logs", icon: ScrollText },
+              ]
+            : [
+                { name: "Home", href: "/", icon: LayoutDashboard },
+                { name: "Faculty", href: "/onboarding/faculty", icon: UserPlus },
+                { name: "Attendance", href: "/attendance", icon: CalendarCheck },
+                { name: "Messages", href: "/messages", icon: MessageSquare },
+              ];
 
   return (
     <>
-      {/* Mobile Backdrop */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -541,7 +560,6 @@ export default function Sidebar({
         )}
       </AnimatePresence>
 
-      {/* Desktop Fixed Rail + Mobile Slide-in Sheet */}
       <aside
         className={`fixed top-0 bottom-0 left-0 z-50 transition-all duration-200 ease-out lg:translate-x-0 ${
           collapsed ? "lg:w-[68px]" : "lg:w-64"
@@ -550,7 +568,6 @@ export default function Sidebar({
         {renderSidebarContent(collapsed && !mobileOpen)}
       </aside>
 
-      {/* Mobile Bottom Tab Bar (>= 44px touch targets) */}
       <nav
         data-mobile-nav="true"
         aria-label="Mobile quick navigation"

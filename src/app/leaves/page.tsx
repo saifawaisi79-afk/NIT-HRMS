@@ -20,7 +20,7 @@ import { formatShortDate } from "@/lib/tokens";
 import { isValidDateRange } from "@/lib/validation";
 
 export default function LeavesPage() {
-  const { leaves, applyLeave, updateLeaveStatus, activePortal, showToast } = useDepartment();
+  const { authUser, leaves, applyLeave, updateLeaveStatus, activePortal, showToast } = useDepartment();
   const [leaveToReject, setLeaveToReject] = useState<LeaveItem | null>(null);
 
   const [activeFilter, setActiveFilter] = useState<string>("All");
@@ -29,18 +29,17 @@ export default function LeavesPage() {
   const [dateError, setDateError] = useState<string | undefined>(undefined);
 
   const isStudentPortal = activePortal === "Student";
+  const todayIso = new Date().toISOString().slice(0, 10);
   const [formData, setFormData] = useState({
     applicantType: (isStudentPortal ? "Student" : "Faculty") as "Faculty" | "Student",
-    applicantName: isStudentPortal ? "Saif Awaisi" : "Dr. Priya Sharma",
-    applicantId: isStudentPortal ? "student-1NT23CS042" : "fac-2",
-    applicantRoleOrUsn: isStudentPortal ? "1NT23CS042" : "Professor",
-    avatar: isStudentPortal
-      ? "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-      : "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    applicantName: authUser?.name || "",
+    applicantId: authUser?.id || "",
+    applicantRoleOrUsn: authUser?.loginId || "",
+    avatar: authUser?.avatarUrl || "",
     leaveType: "Casual Leave" as LeaveItem["leaveType"],
-    startDate: "2026-09-18",
-    endDate: "2026-09-19",
-    days: 2,
+    startDate: todayIso,
+    endDate: todayIso,
+    days: 1,
     reason: "",
   });
 

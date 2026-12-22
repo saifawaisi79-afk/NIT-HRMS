@@ -42,13 +42,13 @@ export default function NotesPage() {
 
   const [formData, setFormData] = useState({
     title: "",
-    subjectCode: "CS501",
-    subjectName: "Database Management Systems",
+    subjectCode: subjects[0]?.code || "",
+    subjectName: subjects[0]?.name || "",
     semester: 5,
     module: 1,
     fileType: "PDF" as StudyMaterialItem["fileType"],
-    fileSize: "3.5 MB",
-    facultyName: "Dr. Priya Sharma",
+    fileSize: "",
+    facultyName: "",
     downloadUrl: "#",
   });
 
@@ -74,13 +74,13 @@ export default function NotesPage() {
     setIsAddModalOpen(false);
     setFormData({
       title: "",
-      subjectCode: "CS501",
-      subjectName: "Database Management Systems",
+      subjectCode: subjects[0]?.code || "",
+      subjectName: subjects[0]?.name || "",
       semester: 5,
       module: 1,
       fileType: "PDF",
-      fileSize: "3.5 MB",
-      facultyName: "Dr. Priya Sharma",
+      fileSize: "",
+      facultyName: "",
       downloadUrl: "#",
     });
   };

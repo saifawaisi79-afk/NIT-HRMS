@@ -141,12 +141,12 @@ export default function DesignSystemPage() {
         <StaggerItem className="lg:col-span-7 bento-card p-6 hero-mesh space-y-5">
           <span className="overline-label block">Typography Hierarchy</span>
           <div className="space-y-3">
-            <h2 className="hero-title">Good morning, Saif Awaisi.</h2>
+            <h2 className="hero-title">Good morning, Scholar.</h2>
             <p className="page-title text-neutral-800">Section Header in Newsreader Editorial Serif</p>
             <p className="text-[13px] text-neutral-600 leading-relaxed max-w-xl">
-              Body copy uses Geist Sans (`400`/`500`) at readable line-height, while technical USNs like{" "}
-              <span className="font-mono text-xs font-medium text-neutral-900">1NT23CS042</span> and course codes{" "}
-              <span className="font-mono text-xs text-neutral-700">CS502</span> render in Geist Mono with tabular numerals.
+              Body copy uses Geist Sans (`400`/`500`) at readable line-height, while identifiers like{" "}
+              <span className="font-mono text-xs font-medium text-neutral-900">ID-001</span> and course codes{" "}
+              <span className="font-mono text-xs text-neutral-700">SUB101</span> render in Geist Mono with tabular numerals.
             </p>
             <div className="flex flex-wrap items-baseline gap-6 pt-2">
               <div>
@@ -283,9 +283,9 @@ export default function DesignSystemPage() {
               <h3 className="text-sm font-semibold text-neutral-900 mb-3">Schedule Timeline</h3>
               <Timeline
                 items={[
-                  { id: "1", time: "09:00 AM", title: "Data Structures & Algorithms", meta: "CS301", subtitle: "Prof. Ananya Roy • CS-201", status: "Completed", variant: "success" },
-                  { id: "2", time: "11:15 AM", title: "Computer Networks", meta: "CS503", subtitle: "Prof. Amit Deshmukh • CS-201", isCurrent: true },
-                  { id: "3", time: "02:00 PM", title: "OS & Networks Lab", meta: "CS505L", subtitle: "Prof. Rajesh K. • Lab 3", status: "Upcoming", variant: "neutral" },
+                  { id: "1", time: "09:00 AM", title: "Algorithms & Systems", meta: "SUB101", subtitle: "Instructor A • Room 201", status: "Completed", variant: "success" },
+                  { id: "2", time: "11:15 AM", title: "Systems Architecture", meta: "SUB102", subtitle: "Instructor B • Room 202", isCurrent: true },
+                  { id: "3", time: "02:00 PM", title: "Systems Lab", meta: "SUB103L", subtitle: "Instructor C • Lab 3", status: "Upcoming", variant: "neutral" },
                 ]}
               />
             </div>
@@ -327,8 +327,8 @@ export default function DesignSystemPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FormField label="Student USN" htmlFor="design-usn" required hint="Format: 1NT23CS042">
-              <Input id="design-usn" defaultValue="1NT23CS042" className="font-mono" />
+            <FormField label="Identifier Sample" htmlFor="design-usn" required hint="Pattern: {COLLEGE}{YY}{DEPT}{SEQ}">
+              <Input id="design-usn" defaultValue="SAMPLE-ID-001" className="font-mono" />
             </FormField>
             <FormField label="Invalid Input Example" htmlFor="design-err" error="Marks must be between 0 and 100">
               <Input id="design-err" defaultValue="112" error="Marks must be between 0 and 100" />

@@ -10,7 +10,6 @@ import {
   ChevronDown,
   LogOut,
   CheckCheck,
-  Home,
   User,
   Settings,
   Menu,
@@ -18,7 +17,7 @@ import {
   Moon,
   MessageSquare,
   Keyboard,
-  Palette,
+  ShieldAlert,
 } from "lucide-react";
 import { useDepartment } from "@/context/DepartmentContext";
 import { StatusDot } from "@/components/ui/StatusDot";
@@ -26,6 +25,12 @@ import { MOTION_SPRINGS, POPOVER_VARIANTS } from "@/lib/motion";
 
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Overview",
+  "/masters/departments": "Departments Master",
+  "/masters/academic-years": "Academic Years",
+  "/masters/sections": "Sections & Assignments",
+  "/onboarding/hods": "Onboard HODs",
+  "/onboarding/faculty": "Onboard Faculty",
+  "/onboarding/students": "Onboard Students",
   "/students": "Student Directory",
   "/faculty": "Faculty Registry",
   "/attendance": "Attendance",
@@ -50,7 +55,6 @@ const ROUTE_TITLES: Record<string, string> = {
   "/messages": "Messages",
   "/settings": "Profile & Settings",
   "/salary": "Salary & Payroll",
-  "/design": "Design System",
 };
 
 export interface TopbarProps {
@@ -69,13 +73,15 @@ export default function Topbar({
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
   const {
+    authUser,
     activePortal,
-    exitPortal,
-    currentRole,
+    department,
     currentUser,
     notifications,
     markNotificationsAsRead,
     setIsSearchOpen,
+    signOut,
+    signOutAll,
   } = useDepartment();
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -101,34 +107,20 @@ export default function Topbar({
     } catch {}
   };
 
-  function buildUserIdForTopbar(role: string | null): string {
-    if (role === "Student") return "student-1NT23CS042";
-    if (role === "Faculty") return "faculty-CSE-FAC-001";
-    if (role === "HOD") return "hod-HOD-CSE-001";
-    if (role === "Administration") return "administration-ADMIN-001";
-    if (role === "IT") return "it-IT-001";
-    return "unknown";
-  }
-
   useEffect(() => {
-    if (!activePortal) return;
+    if (!authUser || authUser.mustChangePassword) return;
     const fetchUnread = async () => {
       try {
-        const res = await fetch("/api/messages/unread-count", {
-          headers: {
-            "x-portal-role": activePortal,
-            "x-user-id": buildUserIdForTopbar(activePortal),
-            "x-user-name": currentUser.name,
-          },
-        });
+        const res = await fetch("/api/messages/unread-count");
+        if (!res.ok) return;
         const data = await res.json();
-        if (data.success) setUnreadMsgCount(data.data.total);
+        if (data.success) setUnreadMsgCount(data.data.total || 0);
       } catch {}
     };
     fetchUnread();
-    const interval = setInterval(fetchUnread, 5000);
+    const interval = setInterval(fetchUnread, 10000);
     return () => clearInterval(interval);
-  }, [activePortal, currentUser.name]);
+  }, [authUser]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -168,18 +160,21 @@ export default function Topbar({
     }
     prevUnreadRef.current = unreadCount;
   }, [unreadCount, prefersReduced]);
-  const initials =
-    currentRole === "HOD"
-      ? "RK"
-      : currentRole === "Faculty"
-        ? "PS"
-        : currentRole === "Student"
-          ? "SA"
-          : "AD";
 
-  const baseRoute = "/" + (pathname.split("/")[1] || "");
-  const pageTitle = ROUTE_TITLES[baseRoute] || (pathname.startsWith("/subjects/") ? "Subject Details" : "Workspace");
-  const portal = activePortal ?? "HOD";
+  const initials = currentUser.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() || "")
+    .join("") || "U";
+
+  const matchedTitle =
+    Object.keys(ROUTE_TITLES)
+      .sort((a, b) => b.length - a.length)
+      .find((r) => pathname === r || (r !== "/" && pathname.startsWith(r))) || "/";
+
+  const pageTitle = ROUTE_TITLES[matchedTitle] || (pathname.startsWith("/subjects/") ? "Subject Details" : "Workspace");
+  const portal = activePortal || "Workspace";
 
   return (
     <header
@@ -188,7 +183,6 @@ export default function Topbar({
       }`}
     >
       <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
-        {/* LEFT: Mobile brand trigger OR Desktop context breadcrumb */}
         <div className="flex items-center gap-2.5 min-w-0">
           {onOpenMobileMenu && (
             <button
@@ -209,8 +203,12 @@ export default function Topbar({
               <span className="font-medium text-neutral-700">{portal} Workspace</span>
               <span className="text-neutral-300">/</span>
               <span className="font-medium text-neutral-900">{pageTitle}</span>
-              <span className="text-neutral-300">•</span>
-              <StatusDot label="Odd Sem 2026–27" variant="brand" size="sm" />
+              <span className="text-neutral-300">·</span>
+              <StatusDot
+                label={department.currentSemester || "Active Session"}
+                variant="brand"
+                size="sm"
+              />
               <AnimatePresence>
                 {chordPending && (
                   <motion.span
@@ -227,7 +225,6 @@ export default function Topbar({
           </div>
         </div>
 
-        {/* RIGHT: Slim Utility Controls (Command Palette, Shortcuts, Theme, Messages, Bell, Profile) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
@@ -346,23 +343,31 @@ export default function Topbar({
                   >
                     <div className="flex items-center justify-between pb-2 border-b border-border-subtle mb-2 px-1.5">
                       <span className="font-semibold text-neutral-900">Notifications</span>
-                      <button
-                        type="button"
-                        onClick={markNotificationsAsRead}
-                        className="text-[11px] text-brand-700 font-medium hover:underline flex items-center gap-1"
-                      >
-                        <CheckCheck strokeWidth={1.5} className="w-3 h-3" />
-                        Mark all read
-                      </button>
+                      {notifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={markNotificationsAsRead}
+                          className="text-[11px] text-brand-700 font-medium hover:underline flex items-center gap-1"
+                        >
+                          <CheckCheck strokeWidth={1.5} className="w-3 h-3" />
+                          Mark all read
+                        </button>
+                      )}
                     </div>
-                    <div className="space-y-1 max-h-64 overflow-y-auto">
-                      {notifications.map((n) => (
-                        <div key={n.id} className="p-2.5 rounded-[8px] bg-surface-subtle border border-border-subtle">
-                          <p className="font-medium text-neutral-900 text-xs">{n.title}</p>
-                          <p className="text-[11px] text-neutral-500 mt-0.5 leading-relaxed">{n.message}</p>
-                        </div>
-                      ))}
-                    </div>
+                    {notifications.length === 0 ? (
+                      <p className="py-6 text-center text-[11px] text-neutral-500">
+                        No notifications at this time.
+                      </p>
+                    ) : (
+                      <div className="space-y-1 max-h-64 overflow-y-auto">
+                        {notifications.map((n) => (
+                          <div key={n.id} className="p-2.5 rounded-[8px] bg-surface-subtle border border-border-subtle">
+                            <p className="font-medium text-neutral-900 text-xs">{n.title}</p>
+                            <p className="text-[11px] text-neutral-500 mt-0.5 leading-relaxed">{n.message}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </motion.div>
                 </>
               )}
@@ -413,62 +418,57 @@ export default function Topbar({
                   style={{ transformOrigin: "top right" }}
                   className="absolute right-0 top-full pt-1.5 w-60 z-50 text-xs"
                 >
-                <div className="p-1.5 bg-surface rounded-[12px] shadow-popover border border-neutral-200">
-                  <div className="px-2.5 py-2 border-b border-border-subtle mb-1">
-                    <p className="font-semibold text-neutral-900 truncate">{currentUser.name}</p>
-                    <p className="text-[11px] text-neutral-500 truncate">{currentUser.designation}</p>
+                  <div className="p-1.5 bg-surface rounded-[12px] shadow-popover border border-neutral-200">
+                    <div className="px-2.5 py-2 border-b border-border-subtle mb-1">
+                      <p className="font-semibold text-neutral-900 truncate">{currentUser.name}</p>
+                      <p className="font-mono text-[10px] text-neutral-500 truncate">{currentUser.loginId}</p>
+                      <p className="text-[11px] text-neutral-500 truncate">{currentUser.role}</p>
+                    </div>
+
+                    <Link
+                      href="/settings"
+                      onClick={() => setShowProfileMenu(false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors"
+                    >
+                      <User strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                      <span>My Profile &amp; Preferences</span>
+                    </Link>
+
+                    <Link
+                      href="/settings"
+                      onClick={() => setShowProfileMenu(false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors"
+                    >
+                      <Settings strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                      <span>Account Settings</span>
+                    </Link>
+
+                    <div className="my-1 border-t border-border-subtle" />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowProfileMenu(false);
+                        void signOutAll();
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors text-left"
+                    >
+                      <ShieldAlert strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
+                      <span>Sign Out All Devices</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowProfileMenu(false);
+                        void signOut();
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-danger hover:bg-danger-bg font-medium transition-colors text-left"
+                    >
+                      <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
-
-                  <Link
-                    href="/settings"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors"
-                  >
-                    <User strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>My Profile &amp; Preferences</span>
-                  </Link>
-
-                  <Link
-                    href="/settings"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors"
-                  >
-                    <Settings strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>Account Settings</span>
-                  </Link>
-
-                  <Link
-                    href="/design"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors"
-                  >
-                    <Palette strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>Design System Showcase</span>
-                  </Link>
-
-                  <div className="my-1 border-t border-border-subtle" />
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      exitPortal();
-                      setShowProfileMenu(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-neutral-700 hover:bg-surface-subtle hover:text-neutral-900 transition-colors text-left"
-                  >
-                    <Home strokeWidth={1.5} className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>Switch Workspace Portal</span>
-                  </button>
-
-                  <Link
-                    href="/login"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-danger hover:bg-danger-bg font-medium transition-colors"
-                  >
-                    <LogOut strokeWidth={1.5} className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </Link>
-                </div>
                 </motion.div>
               )}
             </AnimatePresence>

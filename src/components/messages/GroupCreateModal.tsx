@@ -45,21 +45,12 @@ export default function GroupCreateModal({
   const search = useCallback(async (q: string) => {
     setSearching(true);
     try {
-      const res = await fetch(
-        `/api/messages/users/search?q=${encodeURIComponent(q)}`,
-        {
-          headers: {
-            "x-portal-role": activePortal || "Faculty",
-            "x-user-id": currentUserId,
-            "x-user-name": currentUser.name,
-          },
-        }
-      );
+      const res = await fetch(`/api/messages/users/search?q=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (data.success) setResults(data.data);
     } catch {}
     finally { setSearching(false); }
-  }, [activePortal, currentUserId, currentUser.name]);
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => search(query), 250);
@@ -94,10 +85,6 @@ export default function GroupCreateModal({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-portal-role": activePortal || "Faculty",
-          "x-user-id": currentUserId,
-          "x-user-name": currentUser.name,
-          "x-user-avatar": currentUser.avatar || "",
         },
         body: JSON.stringify({
           type: mode,

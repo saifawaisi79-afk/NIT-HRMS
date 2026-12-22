@@ -4,38 +4,24 @@ import { requireAnyRole } from "@/lib/api-auth";
 
 const PAGE_SIZE = 30;
 
-/**
- * GET /api/messages/conversations/[id]/messages
- * Returns paginated messages for a conversation.
- * Security: Only members can access. Soft-deleted messages hidden.
- * Supports cursor-based pagination via ?before=<messageId>
- */
-export const GET = requireAnyRole(async (req: NextRequest, role) => {
+export const GET = requireAnyRole(async (req: NextRequest, _role, auth) => {
   try {
-    const userId = req.headers.get("x-user-id");
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required." }, { status: 400 });
-    }
-
+    const userId = auth.user.id;
     const segments = req.nextUrl.pathname.split("/");
-    const convId = segments.at(-2); // .../conversations/[id]/messages
+    const convId = segments.at(-2);
     if (!convId) {
       return NextResponse.json({ success: false, error: "Conversation ID required." }, { status: 400 });
     }
 
-    // SECURITY: verify membership
     const member = await prisma.conversationMember.findFirst({
       where: { conversationId: convId, userId },
     });
 
     if (!member) {
-      return NextResponse.json(
-        { success: false, error: "Access denied." },
-        { status: 403 }
-      );
+      return NextResponse.json({ success: false, error: "Access denied." }, { status: 403 });
     }
 
-    const before = req.nextUrl.searchParams.get("before"); // cursor
+    const before = req.nextUrl.searchParams.get("before");
 
     const messages = await prisma.message.findMany({
       where: {
@@ -52,7 +38,6 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
       },
     });
 
-    // Reverse to chronological order for display
     const ordered = messages.reverse();
     const hasMore = messages.length === PAGE_SIZE;
     const nextCursor = hasMore ? ordered[0]?.createdAt?.toISOString() ?? null : null;
@@ -69,20 +54,11 @@ export const GET = requireAnyRole(async (req: NextRequest, role) => {
   }
 });
 
-/**
- * POST /api/messages/conversations/[id]/messages
- * Send a new message. Only conversation members can send.
- * For announcements: only admins/creators can post.
- */
-export const POST = requireAnyRole(async (req: NextRequest, role) => {
+export const POST = requireAnyRole(async (req: NextRequest, role, auth) => {
   try {
-    const userId = req.headers.get("x-user-id");
-    const displayName = req.headers.get("x-user-name") || "User";
-    const avatarUrl = req.headers.get("x-user-avatar") || null;
-
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required." }, { status: 400 });
-    }
+    const userId = auth.user.id;
+    const displayName = auth.user.name;
+    const avatarUrl = auth.user.avatarUrl || null;
 
     const segments = req.nextUrl.pathname.split("/");
     const convId = segments.at(-2);
@@ -90,7 +66,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
       return NextResponse.json({ success: false, error: "Conversation ID required." }, { status: 400 });
     }
 
-    // SECURITY: verify membership
     const member = await prisma.conversationMember.findFirst({
       where: { conversationId: convId, userId },
       include: { conversation: { select: { isAnnouncement: true, type: true } } },
@@ -100,7 +75,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
       return NextResponse.json({ success: false, error: "Access denied." }, { status: 403 });
     }
 
-    // Announcement: only admins can post
     if (member.conversation.isAnnouncement && !member.isAdmin) {
       return NextResponse.json(
         { success: false, error: "Only admins can post in announcement channels." },
@@ -108,8 +82,8 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
       );
     }
 
-    const body = await req.json();
-    const { content, replyToId, messageType } = body;
+    const body = await req.json().catch(() => null);
+    const { content, replyToId, messageType } = body || {};
 
     if (!content || typeof content !== "string" || content.trim().length === 0) {
       return NextResponse.json({ success: false, error: "Message content is required." }, { status: 400 });
@@ -119,7 +93,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
       return NextResponse.json({ success: false, error: "Message too long (max 5000 chars)." }, { status: 400 });
     }
 
-    // If replying, get preview of replied message
     let replyToPreview: string | null = null;
     if (replyToId) {
       const replyTarget = await prisma.message.findFirst({
@@ -132,8 +105,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
     }
 
     const now = new Date();
-
-    // Create message + update conversation in a transaction
     const [message] = await prisma.$transaction([
       prisma.message.create({
         data: {
@@ -159,7 +130,6 @@ export const POST = requireAnyRole(async (req: NextRequest, role) => {
           updatedAt: now,
         },
       }),
-      // Mark as read for sender automatically
       prisma.conversationMember.update({
         where: { conversationId_userId: { conversationId: convId, userId } },
         data: { lastReadAt: now },

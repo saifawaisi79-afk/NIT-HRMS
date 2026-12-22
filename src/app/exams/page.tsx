@@ -26,51 +26,19 @@ import { getGradeBadge } from "@/lib/utils";
 import { formatShortDate } from "@/lib/tokens";
 import { MOTION_TRANSITIONS } from "@/lib/motion";
 
-const UPCOMING_EXAMS = [
-  {
-    code: "CS501",
-    subject: "Database Management Systems",
-    exam: "CIE-1 Internal",
-    date: "2026-10-12",
-    time: "09:30 AM – 11:00 AM",
-    room: "Examination Hall B-204",
-    seat: "Row 3 · Seat 14",
-    attendanceOk: true,
-  },
-  {
-    code: "CS502",
-    subject: "Operating Systems Principles",
-    exam: "CIE-1 Internal",
-    date: "2026-10-14",
-    time: "09:30 AM – 11:00 AM",
-    room: "Examination Hall B-204",
-    seat: "Row 3 · Seat 14",
-    attendanceOk: true,
-  },
-  {
-    code: "CS503",
-    subject: "Computer Networks & Security",
-    exam: "CIE-1 Internal",
-    date: "2026-10-16",
-    time: "09:30 AM – 11:00 AM",
-    room: "Examination Hall A-102",
-    seat: "Row 1 · Seat 08",
-    attendanceOk: true,
-  },
-  {
-    code: "CS301",
-    subject: "Data Structures & Algorithms",
-    exam: "CIE-1 Internal",
-    date: "2026-10-18",
-    time: "02:00 PM – 03:30 PM",
-    room: "CSE Block Lab-1",
-    seat: "Terminal 22",
-    attendanceOk: true,
-  },
-];
+const UPCOMING_EXAMS: Array<{
+  code: string;
+  subject: string;
+  exam: string;
+  date: string;
+  time: string;
+  room: string;
+  seat: string;
+  attendanceOk: boolean;
+}> = [];
 
 export default function ExamsPage() {
-  const { studentList, subjects, activePortal, showToast } = useDepartment();
+  const { authUser, department, studentList, subjects, activePortal, showToast } = useDepartment();
 
   const prefersReduced = useReducedMotion();
   const [modeTab, setModeTab] = useState<string>(
@@ -163,6 +131,11 @@ export default function ExamsPage() {
       ? (results.reduce((acc, r) => acc + r.total, 0) / results.length).toFixed(1)
       : "0";
 
+  const topResult = useMemo(() => {
+    if (results.length === 0) return null;
+    return results.reduce((best, r) => (r.total > best.total ? r : best), results[0]);
+  }, [results]);
+
   const handleSaveMarks = () => {
     showToast("Marks Published", `Updated marks evaluation for ${selectedSubject} (${activeExamTab}).`);
   };
@@ -216,65 +189,38 @@ export default function ExamsPage() {
           transition={MOTION_TRANSITIONS.enter}
           className="space-y-5"
         >
-          {/* Exam Countdown Hero Strip */}
-          <div className="bento-card p-5 bg-surface-raised hero-mesh flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs">
-                <StatusDot variant="brand" pulse label="Upcoming CIE-1 Assessment Window" />
-              </div>
-              <h2 className="text-lg font-serif font-medium text-neutral-900">
-                First paper: CS501 Database Management Systems on 12 Oct 2026
-              </h2>
-              <p className="text-xs text-neutral-600">
-                Carry your institutional ID card and signed admission ticket 15 minutes prior to
-                seating.
+          {UPCOMING_EXAMS.length === 0 ? (
+            <div className="bento-card p-8 bg-surface text-center space-y-2">
+              <p className="font-serif text-lg text-neutral-900">No examinations scheduled</p>
+              <p className="text-xs text-neutral-500">
+                Upcoming assessment timetables and hall tickets will appear here once published by the Exam Cell.
               </p>
             </div>
-            <Button variant="primary" size="sm" icon={Printer} onClick={() => setHallTicketOpen(true)}>
-              Download Hall Ticket
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {UPCOMING_EXAMS.map((ex) => (
-              <div
-                key={ex.code}
-                className="bento-card p-5 bg-surface flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      href={`/subjects/${ex.code}`}
-                      className="font-mono text-xs font-semibold text-brand-700 hover:underline"
-                    >
-                      {ex.code}
-                    </Link>
-                    <h3 className="text-base font-serif font-medium text-neutral-900 mt-0.5">
-                      {ex.subject}
-                    </h3>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {UPCOMING_EXAMS.map((ex) => (
+                <div
+                  key={ex.code}
+                  className="bento-card p-5 bg-surface flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Link
+                        href={`/subjects/${ex.code}`}
+                        className="font-mono text-xs font-semibold text-brand-700 hover:underline"
+                      >
+                        {ex.code}
+                      </Link>
+                      <h3 className="text-base font-serif font-medium text-neutral-900 mt-0.5">
+                        {ex.subject}
+                      </h3>
+                    </div>
+                    <StatusDot variant="success" label="Eligible (>=75%)" />
                   </div>
-                  <StatusDot variant="success" label="Eligible (>=75%)" />
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border-subtle text-xs text-neutral-600 tabular-nums">
-                  <p className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>{formatShortDate(ex.date)}</span>
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>{ex.time}</span>
-                  </p>
-                  <p className="flex items-center gap-1.5 col-span-2">
-                    <MapPin className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>
-                      {ex.room} · <strong className="text-neutral-800">{ex.seat}</strong>
-                    </span>
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </motion.div>
       ) : (
         <motion.div
@@ -306,8 +252,11 @@ export default function ExamsPage() {
             <StatCard
               variant="compact"
               label="Highest Score"
-              value="98 / 100"
-              trend={{ label: "Ananya Patel (1NT23CS002)", tone: "brand" }}
+              value={topResult ? `${topResult.total} / 100` : "-"}
+              trend={{
+                label: topResult ? `${topResult.student.name} (${topResult.student.usn})` : "No scores recorded",
+                tone: "brand",
+              }}
             />
             <StatCard
               variant="compact"
@@ -487,15 +436,15 @@ export default function ExamsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-neutral-50 p-3 rounded-[8px] border border-neutral-200">
             <div>
               <p className="text-[10px] uppercase text-neutral-500">Candidate Name</p>
-              <p className="font-semibold">Saif Awaisi</p>
+              <p className="font-semibold">{authUser?.name || "-"}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase text-neutral-500">USN</p>
-              <p className="font-mono font-semibold">1NT23CS042</p>
+              <p className="text-[10px] uppercase text-neutral-500">Login ID / USN</p>
+              <p className="font-mono font-semibold">{authUser?.loginId || "-"}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase text-neutral-500">Program / Section</p>
-              <p className="font-semibold">CSE · Sem V (Sec A)</p>
+              <p className="text-[10px] uppercase text-neutral-500">Program / Session</p>
+              <p className="font-semibold">{department.code} · {department.academicYear}</p>
             </div>
           </div>
 

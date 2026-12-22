@@ -86,13 +86,7 @@ export default function MessageThread({
   const fetchMessages = useCallback(async (cursor?: string, append = false) => {
     try {
       const url = `/api/messages/conversations/${conversationId}/messages${cursor ? `?before=${encodeURIComponent(cursor)}` : ""}`;
-      const res = await fetch(url, {
-        headers: {
-          "x-portal-role": activePortal || "Faculty",
-          "x-user-id": currentUserId,
-          "x-user-name": currentUser.name,
-        },
-      });
+      const res = await fetch(url);
       if (!res.ok) return;
       const data = await res.json();
       if (data.success) {
@@ -141,11 +135,6 @@ export default function MessageThread({
       try {
         await fetch(`/api/messages/conversations/${conversationId}/read`, {
           method: "PATCH",
-          headers: {
-            "x-portal-role": activePortal || "Faculty",
-            "x-user-id": currentUserId,
-            "x-user-name": currentUser.name,
-          },
         });
         onMessageSent(); // Trigger unread count refresh in parent
       } catch {}
@@ -176,9 +165,6 @@ export default function MessageThread({
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-portal-role": activePortal || "Faculty",
-          "x-user-id": currentUserId,
-          "x-user-name": currentUser.name,
         },
         body: JSON.stringify({ content: editContent }),
       });
@@ -198,11 +184,6 @@ export default function MessageThread({
     try {
       const res = await fetch(`/api/messages/${msgId}`, {
         method: "DELETE",
-        headers: {
-          "x-portal-role": activePortal || "Faculty",
-          "x-user-id": currentUserId,
-          "x-user-name": currentUser.name,
-        },
       });
       const data = await res.json();
       if (data.success) {

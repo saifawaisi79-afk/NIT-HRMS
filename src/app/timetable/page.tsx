@@ -29,26 +29,32 @@ import { FormField } from "@/components/ui/FormField";
 import { TimetableGrid } from "@/components/charts/TimetableGrid";
 
 export default function TimetablePage() {
-  const { timetable, addTimetableSlot, deleteTimetableSlot, subjects, facultyList, activePortal, showToast } =
-    useDepartment();
+  const {
+    department,
+    timetable,
+    addTimetableSlot,
+    deleteTimetableSlot,
+    subjects,
+    facultyList,
+    activePortal,
+    showToast,
+  } = useDepartment();
 
-  const [activeViewMode, setActiveViewMode] = useState<string>("interactive");
   const [selectedSlot, setSelectedSlot] = useState<TimetableEntry | null>(null);
-  const [selectedSemester, setSelectedSemester] = useState<number>(6);
+  const [selectedSemester, setSelectedSemester] = useState<number>(5);
   const [selectedSection, setSelectedSection] = useState<string>("A");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [conflictError, setConflictError] = useState<string | null>(null);
 
-  // Form for adding slot
   const [formData, setFormData] = useState({
     day: "Monday" as TimetableEntry["day"],
     period: 1,
     timeSlot: "09:00 AM - 09:50 AM",
-    subjectCode: "18CS63",
-    subjectName: "WT (Web Technology)",
-    facultyName: "Prof. Shazia",
+    subjectCode: subjects[0]?.code || "",
+    subjectName: subjects[0]?.name || "",
+    facultyName: facultyList[0]?.name || "",
     room: "CS-201",
-    semester: 6,
+    semester: 5,
     section: "A" as "A" | "B" | "C",
     type: "Lecture" as "Lecture" | "Lab" | "Tutorial",
   });
@@ -101,8 +107,8 @@ export default function TimetablePage() {
       <PageHeader
         breadcrumbs={[{ label: "Academics" }, { label: "Timetable Matrix", href: "/timetable" }]}
         title="Department Timetable Matrix"
-        subtitle="Navodaya Institute of Technology Raichur · Department of Computer Science & Engineering (W.E.F: 04/04/2022)"
-        meta={<Badge variant="brand">Odd &amp; Even Master Schedule</Badge>}
+        subtitle={`${department.name} · ${department.currentSemester}`}
+        meta={<Badge variant="brand">Schedule Matrix</Badge>}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handlePrint} icon={Printer}>
@@ -122,302 +128,7 @@ export default function TimetablePage() {
         }
       />
 
-      <Tabs
-        items={[
-          { id: "interactive", label: "Interactive Weekly Grid", icon: Layers },
-          { id: "official", label: "NIT Official Master Document (Sem 6 & 8)", icon: Building },
-        ]}
-        activeId={activeViewMode}
-        onChange={setActiveViewMode}
-        layoutId="timetable-view-tabs"
-      />
-
-      {/* VIEW 1: NIT RAICHUR OFFICIAL MASTER DOCUMENT */}
-      {activeViewMode === "official" && (
-        <div className="bg-surface rounded-[10px] border border-neutral-200 p-6 lg:p-8 space-y-6 text-neutral-900 print:border-none print:p-0">
-          {/* Header */}
-          <div className="text-center border-b-2 border-neutral-900 pb-4">
-            <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-neutral-900 font-serif">
-              Navodaya Institute of Technology
-            </h2>
-            <p className="text-[11px] text-neutral-600 font-medium">
-              Approved by AICTE Delhi | Affiliated to VTU Belagavi | Accredited with NAAC &apos;A&apos; Grade
-            </p>
-            <p className="text-[10px] text-neutral-500">
-              Mantralayam Road, Navodaya Nagar, Raichur, Karnataka - 584 103
-            </p>
-
-            <div className="mt-3 pt-2.5 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between text-xs font-semibold uppercase">
-              <span className="text-neutral-800 tracking-wider">
-                DEPARTMENT OF COMPUTER SCIENCE &amp; ENGINEERING
-              </span>
-              <span className="text-brand-700 font-mono">
-                TIME TABLE FOR EVEN SEMESTER 2021-2022 • W.E.F: 04/04/2022
-              </span>
-            </div>
-          </div>
-
-          {/* Master Timetable Grid */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-center text-xs border border-neutral-300 border-collapse">
-              <thead>
-                <tr className="bg-neutral-100 font-semibold border-b border-neutral-300 text-[11px] text-neutral-800">
-                  <th className="py-2.5 px-3 border border-neutral-300 w-24">DAY</th>
-                  <th className="py-2.5 px-2 border border-neutral-300 w-12">SEM</th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">09:00–09:50</th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">09:50–10:40</th>
-                  <th className="py-2.5 px-1 border border-neutral-300 bg-neutral-100 text-[10px] w-14 font-semibold">
-                    BREAK<br /><span className="font-mono font-normal text-[9px] text-neutral-500">10:40–11:00</span>
-                  </th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">11:00–11:50</th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">11:50–12:40</th>
-                  <th className="py-2.5 px-1 border border-neutral-300 bg-neutral-100 text-[10px] w-14 font-semibold">
-                    LUNCH<br /><span className="font-mono font-normal text-[9px] text-neutral-500">12:40–01:40</span>
-                  </th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">01:40–02:30</th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">02:30–03:20</th>
-                  <th className="py-2.5 px-1 border border-neutral-300 bg-neutral-100 text-[10px] w-14 font-semibold">
-                    BREAK<br /><span className="font-mono font-normal text-[9px] text-neutral-500">03:20–03:40</span>
-                  </th>
-                  <th className="py-2.5 px-2 border border-neutral-300 min-w-[88px] font-mono">03:40–04:30</th>
-                </tr>
-              </thead>
-              <tbody className="font-medium text-[11px] text-neutral-800">
-                {/* MONDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    MONDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">WT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD</td>
-                  <td rowSpan={12} className="border border-neutral-300 bg-surface-subtle text-[10px] font-semibold text-neutral-400 p-1">
-                    BREAK
-                  </td>
-                  <td className="p-2 border border-neutral-300 font-semibold">APTITUDE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">CG</td>
-                  <td rowSpan={12} className="border border-neutral-300 bg-surface-subtle text-[10px] font-semibold text-neutral-400 p-1">
-                    LUNCH
-                  </td>
-                  <td className="p-2 border border-neutral-300 font-semibold">JAVA &amp; J2EE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">CG</td>
-                  <td rowSpan={12} className="border border-neutral-300 bg-surface-subtle text-[10px] font-semibold text-neutral-400 p-1">
-                    BREAK
-                  </td>
-                  <td className="p-2 border border-neutral-300 font-medium text-neutral-600 bg-surface-subtle">SPORTS</td>
-                </tr>
-                <tr className="border-b-2 border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">IOT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td colSpan={2} className="p-2 border border-neutral-300 bg-surface-subtle font-semibold text-neutral-800">
-                    SEMINAR
-                  </td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    PROJECT WORK
-                  </td>
-                </tr>
-
-                {/* TUESDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    TUESDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">18CVXXX</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">WT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">JAVA &amp; J2EE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">CG(T)</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD(T)</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">18CVXXX</td>
-                  <td className="p-2 border border-neutral-300 font-medium text-neutral-600 bg-surface-subtle">LIBRARY</td>
-                </tr>
-                <tr className="border-b-2 border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">IOT</td>
-                  <td colSpan={2} className="p-2 border border-neutral-300 bg-surface-subtle font-semibold text-neutral-800">
-                    APTITUDE
-                  </td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    PROJECT WORK
-                  </td>
-                </tr>
-
-                {/* WEDNESDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    WEDNESDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">JAVA &amp; J2EE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">CG</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">PC</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    MAD (B1) / CG (B2) LAB
-                  </td>
-                </tr>
-                <tr className="border-b-2 border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">IOT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td colSpan={2} className="p-2 border border-neutral-300 bg-surface-subtle font-semibold text-neutral-800">
-                    SEMINAR
-                  </td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    PROJECT WORK
-                  </td>
-                </tr>
-
-                {/* THURSDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    THURSDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">WT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">18CVXXX</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">JAVA &amp; J2EE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    CG (B1) / SS&amp;OS (B2) LAB
-                  </td>
-                </tr>
-                <tr className="border-b-2 border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">APTITUDE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">LIBRARY</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    PROJECT WORK
-                  </td>
-                </tr>
-
-                {/* FRIDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    FRIDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">CG</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">18CVXXX</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">WT(T)</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    SS&amp;OS (B1) / MAD (B2) LAB
-                  </td>
-                </tr>
-                <tr className="border-b-2 border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td colSpan={2} className="p-2 border border-neutral-300 bg-surface-subtle font-semibold text-neutral-800">
-                    SEMINAR
-                  </td>
-                  <td className="p-2 border border-neutral-300 font-semibold">IOT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">NSD</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-brand-50 font-semibold text-brand-700">
-                    PROJECT WORK
-                  </td>
-                </tr>
-
-                {/* SATURDAY */}
-                <tr>
-                  <td rowSpan={2} className="py-3 px-3 font-semibold uppercase tracking-wider bg-neutral-50 border border-neutral-300 text-neutral-900">
-                    SATURDAY
-                  </td>
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">6</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">SSWCD</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">JAVA &amp; J2EE</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">WT</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">18CVXXX</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-neutral-50 text-neutral-500 font-mono text-[10px]">
-                    Afternoon Departmental Review / Half Day
-                  </td>
-                </tr>
-                <tr className="border-b border-neutral-300">
-                  <td className="py-2 border border-neutral-300 font-mono font-semibold bg-neutral-100">8</td>
-                  <td className="p-2 border border-neutral-300 font-semibold">IOT</td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-surface-subtle font-semibold text-neutral-800">
-                    SEMINAR
-                  </td>
-                  <td colSpan={3} className="p-2 border border-neutral-300 bg-neutral-50 text-neutral-500 font-mono text-[10px]">
-                    Major Project Evaluation
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Subject & Faculty Assignment Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-4 border-t border-neutral-200 text-xs">
-            <div className="border border-neutral-200 rounded-[10px] overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-neutral-100 border-b border-neutral-200 text-neutral-900 font-semibold text-xs uppercase tracking-[0.06em] flex items-center justify-between">
-                <span>6th Semester (Even Sem 2021-2022)</span>
-                <span className="text-brand-700 text-[11px] font-mono">CSE SECTION A</span>
-              </div>
-              <table className="w-full text-left text-xs">
-                <tbody className="divide-y divide-neutral-200">
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900 w-1/2">18CS61 - SSW &amp; CD</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Shanthi</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CS62 - CG</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Siva Kumar Reddy</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CS63 - WT</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Shazia</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CS644 - JAVA &amp; J2EE</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Vijay Kumar Yadav</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CVXXX</td>
-                    <td className="p-2.5 text-neutral-700">Core Faculty</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CSL66 - SSW LAB</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Shanthi / Prof. Supriya</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="border border-neutral-200 rounded-[10px] overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-neutral-100 border-b border-neutral-200 text-neutral-900 font-semibold text-xs uppercase tracking-[0.06em] flex items-center justify-between">
-                <span>8th Semester (Even Sem 2021-2022)</span>
-                <span className="text-success text-[11px] font-mono">FINAL YEAR BATCH</span>
-              </div>
-              <table className="w-full text-left text-xs">
-                <tbody className="divide-y divide-neutral-200">
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900 w-1/2">18CS81 - IOT</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Siva Kumar Reddy</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">18CS824 - NSD</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Minhaz Fatima</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">17CS84 - INTERNSHIP</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Shazia</td>
-                  </tr>
-                  <tr className="hover:bg-neutral-50">
-                    <td className="p-2.5 font-mono font-semibold text-neutral-900">17CSP85 - PROJECT PHASE-II</td>
-                    <td className="p-2.5 text-neutral-700">Prof. Minhaz Fatima</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* VIEW 2: INTERACTIVE SCHEDULER */}
-      {activeViewMode === "interactive" && (
+      {true && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-surface rounded-[14px] shadow-card">
             <div className="flex flex-wrap items-center gap-3">

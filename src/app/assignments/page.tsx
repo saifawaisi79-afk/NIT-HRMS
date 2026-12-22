@@ -32,6 +32,7 @@ type GroupBucket = "Due Soon" | "Submitted" | "Graded";
 
 export default function AssignmentsPage() {
   const {
+    authUser,
     assignments: contextAssignments,
     subjects,
     studentList,
@@ -56,13 +57,13 @@ export default function AssignmentsPage() {
 
   const [formData, setFormData] = useState({
     title: "",
-    subjectCode: "CS501",
-    subjectName: "Database Management Systems",
-    facultyName: "Dr. Priya Sharma",
-    dueDate: "2026-09-25",
+    subjectCode: subjects[0]?.code || "",
+    subjectName: subjects[0]?.name || "",
+    facultyName: authUser?.name || "",
+    dueDate: new Date().toISOString().slice(0, 10),
     maxMarks: 20,
     submittedCount: 0,
-    totalStudents: 62,
+    totalStudents: studentList.length,
     status: "Active" as AssignmentItem["status"],
     description: "",
   });
@@ -74,17 +75,17 @@ export default function AssignmentsPage() {
       { ...formData, id: `asg-${Date.now()}` },
       ...prev,
     ]);
-    showToast("Assignment Published", `${formData.title} added to ${formData.subjectCode}.`);
+    showToast("Assignment Published", `${formData.title} added.`);
     setIsAddModalOpen(false);
     setFormData({
       title: "",
-      subjectCode: "CS501",
-      subjectName: "Database Management Systems",
-      facultyName: "Dr. Priya Sharma",
-      dueDate: "2026-09-25",
+      subjectCode: subjects[0]?.code || "",
+      subjectName: subjects[0]?.name || "",
+      facultyName: authUser?.name || "",
+      dueDate: new Date().toISOString().slice(0, 10),
       maxMarks: 20,
       submittedCount: 0,
-      totalStudents: 62,
+      totalStudents: studentList.length,
       status: "Active",
       description: "",
     });
@@ -366,7 +367,7 @@ export default function AssignmentsPage() {
                       required
                       value={submissionLink}
                       onChange={(e) => setSubmissionLink(e.target.value)}
-                      placeholder="https://github.com/1nt23cs042/dbms-lab-3"
+                      placeholder="https://github.com/username/repository"
                       className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[8px] text-xs font-mono focus:border-brand-600 focus:shadow-[var(--focus-ring)] outline-none"
                     />
                   </FormField>

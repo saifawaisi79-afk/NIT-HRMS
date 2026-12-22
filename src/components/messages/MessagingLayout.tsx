@@ -53,20 +53,10 @@ interface MessageData {
   readBy: Array<{ userId: string; readAt: string }>;
 }
 
-// Build stable userId from portal context
-function buildUserId(role: string): string {
-  if (role === "Student") return "student-1NT23CS042";
-  if (role === "Faculty") return "faculty-CSE-FAC-001";
-  if (role === "HOD") return "hod-HOD-CSE-001";
-  if (role === "Administration") return "administration-ADMIN-001";
-  if (role === "IT") return "it-IT-001";
-  return `unknown-${role}`;
-}
-
 export default function MessagingLayout() {
-  const { activePortal, currentUser } = useDepartment();
-  const currentUserId = buildUserId(activePortal || "Faculty");
-  const roleType = (activePortal || "Faculty") as MessagingRole;
+  const { activePortal, authUser, currentUser } = useDepartment();
+  const currentUserId = authUser?.id || currentUser.id;
+  const roleType = (activePortal || "Student") as MessagingRole;
 
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
   const [conversation, setConversation] = useState<ConversationInfo | null>(null);
@@ -88,13 +78,7 @@ export default function MessagingLayout() {
     }
     const load = async () => {
       try {
-        const res = await fetch(`/api/messages/conversations/${selectedConvId}`, {
-          headers: {
-            "x-portal-role": activePortal || "Faculty",
-            "x-user-id": currentUserId,
-            "x-user-name": currentUser.name,
-          },
-        });
+        const res = await fetch(`/api/messages/conversations/${selectedConvId}`);
         const data = await res.json();
         if (data.success) setConversation(data.data);
       } catch {}

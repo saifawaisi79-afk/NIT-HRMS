@@ -1,46 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/api-auth";
+import { z } from "zod";
 
-/**
- * GET /api/leaves
- * - Student: can only see their own leaves (scoped by applicantId in real auth)
- * - Faculty: can only see their own leaves
- * - HOD: sees all department leaves (students + faculty)
- * - Admin: sees all leaves
- *
- * NOTE: In a real auth system, for Student/Faculty roles we'd extract
- * the applicantId from the verified JWT and filter server-side.
- * In this demo, students and faculty receive their own subset.
- */
+const createLeaveSchema = z.object({
+  leaveType: z.string().min(2),
+  startDate: z.string().min(4),
+  endDate: z.string().min(4),
+  reason: z.string().trim().min(5, "Please describe the reason for leave.").max(500),
+});
+
+const patchLeaveSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(["Approved", "Rejected", "Pending"]),
+  remarks: z.string().max(300).optional(),
+});
+
 export const GET = requireRole(
   ["Student", "Faculty", "HOD", "Administration"],
-  async (req, role) => {
+  async (_req: NextRequest, role, auth) => {
     try {
-      // HOD and Admin get everything
-      if (role === "HOD" || role === "Administration") {
+      if (role === "Administration") {
+        const leaves = await prisma.leaveRequest.findMany({ orderBy: { appliedAt: "desc" } });
+        return NextResponse.json({ success: true, data: leaves, role });
+      }
+      if (role === "HOD") {
         const leaves = await prisma.leaveRequest.findMany({
+          where: { departmentId: auth.scope.departmentId || "__none__" },
           orderBy: { appliedAt: "desc" },
         });
         return NextResponse.json({ success: true, data: leaves, role });
       }
-
-      // Student: return only student-type leaves
-      if (role === "Student") {
-        const leaves = await prisma.leaveRequest.findMany({
-          where: { applicantType: "STUDENT" },
-          orderBy: { appliedAt: "desc" },
-        });
-        return NextResponse.json({ success: true, data: leaves, role });
-      }
-
-      // Faculty: return only faculty-type leaves
       const leaves = await prisma.leaveRequest.findMany({
-        where: { applicantType: "FACULTY" },
+        where: { applicantUserId: auth.user.id },
         orderBy: { appliedAt: "desc" },
       });
       return NextResponse.json({ success: true, data: leaves, role });
-    } catch (error) {
+    } catch {
       return NextResponse.json(
         { success: false, error: "Failed to fetch leaves" },
         { status: 500 }
@@ -49,38 +45,48 @@ export const GET = requireRole(
   }
 );
 
-/**
- * POST /api/leaves
- * Students and Faculty can submit leave applications.
- * HOD and Admin can also submit (for their own leaves).
- */
 export const POST = requireRole(
   ["Student", "Faculty", "HOD", "Administration"],
-  async (req, role) => {
+  async (req: NextRequest, role, auth) => {
     try {
-      const body = await req.json();
+      const body = await req.json().catch(() => null);
+      const parsed = createLeaveSchema.safeParse(body);
+      if (!parsed.success) {
+        return NextResponse.json(
+          { success: false, error: parsed.error.issues[0]?.message || "Invalid leave application." },
+          { status: 400 }
+        );
+      }
 
-      // Enforce applicantType to match the caller's role
-      // Prevents a Student from submitting a FACULTY leave etc.
-      let enforcedType = body.applicantType;
-      if (role === "Student") enforcedType = "STUDENT";
-      if (role === "Faculty") enforcedType = "FACULTY";
+      const start = new Date(parsed.data.startDate);
+      const end = new Date(parsed.data.endDate);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+        return NextResponse.json(
+          { success: false, error: "End date must be on or after start date." },
+          { status: 400 }
+        );
+      }
+
+      const daysCount = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
+      const applicantType = role === "Student" ? "STUDENT" : role === "Faculty" ? "FACULTY" : role.toUpperCase();
 
       const newLeave = await prisma.leaveRequest.create({
         data: {
-          applicantType: enforcedType || "FACULTY",
-          applicantName: body.applicantName,
-          applicantId: body.applicantId,
-          leaveType: body.leaveType,
-          startDate: body.startDate,
-          endDate: body.endDate,
-          daysCount: Number(body.daysCount) || 1,
-          reason: body.reason,
+          applicantType,
+          applicantName: auth.user.name,
+          applicantId: auth.scope.studentUsn || auth.scope.facultyEmpId || auth.user.loginId,
+          applicantUserId: auth.user.id,
+          departmentId: auth.scope.departmentId,
+          leaveType: parsed.data.leaveType,
+          startDate: parsed.data.startDate,
+          endDate: parsed.data.endDate,
+          daysCount,
+          reason: parsed.data.reason,
           status: "Pending",
         },
       });
-      return NextResponse.json({ success: true, data: newLeave });
-    } catch (error) {
+      return NextResponse.json({ success: true, data: newLeave }, { status: 201 });
+    } catch {
       return NextResponse.json(
         { success: false, error: "Failed to submit leave" },
         { status: 500 }
@@ -89,24 +95,44 @@ export const POST = requireRole(
   }
 );
 
-/**
- * PATCH /api/leaves
- * Only HOD and Administration can approve/reject leave requests.
- * Students and Faculty CANNOT approve leave (including their own).
- */
-export const PATCH = requireRole(["HOD", "Administration"], async (req, role) => {
+export const PATCH = requireRole(["HOD", "Administration"], async (req: NextRequest, role, auth) => {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    const parsed = patchLeaveSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, error: "Invalid leave update." }, { status: 400 });
+    }
+
+    const existing = await prisma.leaveRequest.findUnique({ where: { id: parsed.data.id } });
+    if (!existing) {
+      return NextResponse.json({ success: false, error: "Leave request not found." }, { status: 404 });
+    }
+
+    if (existing.applicantUserId === auth.user.id) {
+      return NextResponse.json(
+        { success: false, error: "You cannot approve or reject your own leave request." },
+        { status: 403 }
+      );
+    }
+
+    if (role === "HOD" && existing.departmentId !== auth.scope.departmentId) {
+      return NextResponse.json(
+        { success: false, error: "HOD can only review leave requests inside their department." },
+        { status: 403 }
+      );
+    }
+
     const updated = await prisma.leaveRequest.update({
-      where: { id: body.id },
+      where: { id: existing.id },
       data: {
-        status: body.status,
-        adminRemarks: body.remarks || `${body.status} by ${role}`,
+        status: parsed.data.status,
+        adminRemarks: parsed.data.remarks || `${parsed.data.status} by ${auth.user.name}`,
+        reviewedById: auth.user.id,
         reviewedAt: new Date(),
       },
     });
     return NextResponse.json({ success: true, data: updated });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, error: "Failed to update leave status" },
       { status: 500 }

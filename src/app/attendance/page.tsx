@@ -28,45 +28,12 @@ import { AttendanceHeatmap } from "@/components/charts/AttendanceHeatmap";
 import { ATTENDANCE_RULES } from "@/lib/constants";
 import { isValidAttendanceDate } from "@/lib/validation";
 
-const STUDENT_COURSES: CourseAttendanceItem[] = [
-  {
-    code: "CS501",
-    name: "Database Management Systems",
-    faculty: "Dr. Priya Sharma",
-    attended: 27,
-    classesHeld: 32,
-    percentage: 84.4,
-  },
-  {
-    code: "CS502",
-    name: "Operating Systems Principles",
-    faculty: "Dr. Ramesh Kumar",
-    attended: 25,
-    classesHeld: 33,
-    percentage: 75.8,
-  },
-  {
-    code: "CS503",
-    name: "Computer Networks & Security",
-    faculty: "Prof. Ananya Roy",
-    attended: 28,
-    classesHeld: 30,
-    percentage: 93.3,
-  },
-  {
-    code: "CS301",
-    name: "Data Structures & Algorithms",
-    faculty: "Prof. Ananya Roy",
-    attended: 31,
-    classesHeld: 34,
-    percentage: 91.2,
-  },
-];
-
 export default function AttendancePage() {
   const {
+    authUser,
     activePortal,
     studentList,
+    studentAttendance,
     subjects,
     attendanceRecords,
     markAttendance,
@@ -76,8 +43,10 @@ export default function AttendancePage() {
 
   const [selectedSemester, setSelectedSemester] = useState<number>(5);
   const [selectedSection, setSelectedSection] = useState<string>("A");
-  const [selectedSubject, setSelectedSubject] = useState<string>("CS501");
-  const [selectedDate, setSelectedDate] = useState<string>("2026-09-04");
+  const [selectedSubject, setSelectedSubject] = useState<string>(subjects[0]?.code || "");
+  const [selectedDate, setSelectedDate] = useState<string>(
+    new Date().toISOString().slice(0, 10)
+  );
   const [searchFilter, setSearchFilter] = useState<string>("");
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [sweepingWave, setSweepingWave] = useState(false);
@@ -201,9 +170,33 @@ export default function AttendancePage() {
 
   // Student Self-Service Attendance View
   if (activePortal === "Student") {
-    const totalAttended = STUDENT_COURSES.reduce((a, c) => a + c.attended, 0);
-    const totalHeld = STUDENT_COURSES.reduce((a, c) => a + c.classesHeld, 0);
-    const overallPct = Number(((totalAttended / totalHeld) * 100).toFixed(1));
+    const groupedMap = new Map<
+      string,
+      { code: string; name: string; faculty: string; attended: number; classesHeld: number }
+    >();
+    for (const rec of studentAttendance) {
+      const item = groupedMap.get(rec.subjectCode) || {
+        code: rec.subjectCode,
+        name: rec.subjectName,
+        faculty: rec.facultyName,
+        attended: 0,
+        classesHeld: 0,
+      };
+      item.classesHeld += 1;
+      if (rec.status === "Present" || rec.status === "On Duty" || rec.status === "Late") {
+        item.attended += 1;
+      }
+      groupedMap.set(rec.subjectCode, item);
+    }
+    const studentCourses: CourseAttendanceItem[] = Array.from(groupedMap.values()).map((c) => ({
+      ...c,
+      percentage: c.classesHeld > 0 ? Number(((c.attended / c.classesHeld) * 100).toFixed(1)) : 0,
+    }));
+
+    const totalAttended = studentCourses.reduce((a, c) => a + c.attended, 0);
+    const totalHeld = studentCourses.reduce((a, c) => a + c.classesHeld, 0);
+    const overallPct = totalHeld > 0 ? Number(((totalAttended / totalHeld) * 100).toFixed(1)) : 0;
+    const shortageCourse = studentCourses.find((c) => c.percentage < ATTENDANCE_RULES.cutoff);
 
     return (
       <StaggerGroup className="space-y-6 font-sans">
@@ -211,8 +204,12 @@ export default function AttendancePage() {
           <PageHeader
             breadcrumbs={[{ label: "Academics" }, { label: "My Attendance" }]}
             title="Attendance Record & Shortage Monitor"
-            subtitle="Live per-subject attendance, 16-week daily session heatmap, and safe-miss simulator."
-            meta={<span className="font-mono text-xs text-neutral-600">USN: 1NT23CS042 · Sem 5 (A)</span>}
+            subtitle="Live per-subject attendance, daily session log, and safe-miss simulator."
+            meta={
+              <span className="font-mono text-xs text-neutral-600">
+                USN: {authUser?.loginId || "-"}
+              </span>
+            }
             actions={
               <Link href="/leaves">
                 <Button variant="primary" size="sm" icon={FileText}>
@@ -223,31 +220,29 @@ export default function AttendancePage() {
           />
         </StaggerItem>
 
-        <StaggerItem>
-          <InlineCallout
-            id="student-attendance-cs502"
-            severity="warning"
-            title="CS502 Operating Systems Principles at 75.8% (0.8% buffer)"
-            metric="25 / 33 lectures"
-            description={
-              <span>
-                Attend the next <strong>2 lectures</strong> to stabilize above{" "}
-                {ATTENDANCE_RULES.cutoff}%. Missing the next lecture drops your standing to{" "}
-                <strong className="font-mono">73.5%</strong>.
-              </span>
-            }
-            actionLabel="Apply On-Duty Leave"
-            actionHref="/leaves"
-          />
-        </StaggerItem>
+        {shortageCourse && (
+          <StaggerItem>
+            <InlineCallout
+              id={`student-attendance-${shortageCourse.code}`}
+              severity="warning"
+              title={`${shortageCourse.code} ${shortageCourse.name} at ${shortageCourse.percentage}%`}
+              metric={`${shortageCourse.attended} / ${shortageCourse.classesHeld} lectures`}
+              description={`Standing is below the mandatory ${ATTENDANCE_RULES.cutoff}% institutional cutoff.`}
+              actionLabel="Apply On-Duty Leave"
+              actionHref="/leaves"
+            />
+          </StaggerItem>
+        )}
 
         <StaggerItem>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* Overall Radial Card */}
             <div className="lg:col-span-5 bento-card bg-surface p-6 flex flex-col items-center justify-center gap-4">
               <div className="w-full flex items-center justify-between">
                 <span className="overline-label">Aggregate Standing</span>
-                <StatusDot variant="success" label="CIE-1 Eligible" />
+                <StatusDot
+                  variant={overallPct >= ATTENDANCE_RULES.cutoff ? "success" : "neutral"}
+                  label={totalHeld > 0 ? (overallPct >= 75 ? "CIE Eligible" : "Below Cutoff") : "No sessions"}
+                />
               </div>
               <AttendanceRadial
                 percentage={overallPct}
@@ -257,12 +252,11 @@ export default function AttendancePage() {
                 strokeWidth={13}
               />
               <p className="text-xs text-neutral-500 text-center max-w-xs leading-relaxed">
-                Combined across 4 registered courses in Odd Semester 2026–27 (mandatory VTU threshold:{" "}
+                Combined across {studentCourses.length} registered course(s) (threshold:{" "}
                 {ATTENDANCE_RULES.cutoff}%).
               </p>
             </div>
 
-            {/* Interactive Attendance Calculator */}
             <div className="lg:col-span-7 bento-card bg-surface p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -275,7 +269,13 @@ export default function AttendancePage() {
                 </div>
                 <Badge variant="brand">75% Cutoff Line</Badge>
               </div>
-              <AttendanceCalculator courses={STUDENT_COURSES} interactive linkSubjects />
+              {studentCourses.length === 0 ? (
+                <p className="text-xs text-neutral-500 py-8 text-center">
+                  No attendance sessions recorded yet for your account.
+                </p>
+              ) : (
+                <AttendanceCalculator courses={studentCourses} interactive linkSubjects />
+              )}
             </div>
           </div>
         </StaggerItem>
@@ -284,10 +284,10 @@ export default function AttendancePage() {
           <div className="bento-card bg-surface p-5 sm:p-6 space-y-3">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">
-                16-week daily session heatmap
+                Daily session heatmap
               </h2>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Hover over any instructional day to inspect lectures attended vs scheduled
+                Inspect lectures attended vs scheduled across instructional days
               </p>
             </div>
             <AttendanceHeatmap />

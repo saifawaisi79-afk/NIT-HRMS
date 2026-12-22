@@ -39,10 +39,10 @@ export default function SubjectsPage() {
     credits: 4,
     semester: 5,
     type: "Theory" as SubjectCourse["type"],
-    facultyName: "Dr. Priya Sharma",
-    facultyId: "fac-2",
+    facultyName: "",
+    facultyId: "",
     syllabusCompletion: 0,
-    enrolledStudentsCount: 186,
+    enrolledStudentsCount: 0,
     description: "",
   });
 
@@ -70,10 +70,10 @@ export default function SubjectsPage() {
       credits: 4,
       semester: 5,
       type: "Theory",
-      facultyName: "Dr. Priya Sharma",
-      facultyId: "fac-2",
+      facultyName: "",
+      facultyId: "",
       syllabusCompletion: 0,
-      enrolledStudentsCount: 186,
+      enrolledStudentsCount: 0,
       description: "",
     });
   };

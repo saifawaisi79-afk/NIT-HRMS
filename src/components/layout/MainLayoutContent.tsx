@@ -124,10 +124,13 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
 
   const isStandalone =
     pathname === "/login" ||
+    pathname === "/change-password" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
     pathname === "/design" ||
     pathname === "/motion-playground" ||
     pathname === "/unauthorized" ||
-    (!activePortal && pathname === "/");
+    !activePortal;
 
   if (isStandalone) {
     return (

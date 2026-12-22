@@ -54,14 +54,13 @@ export default function StudentsPage() {
     backlogs: 0,
     attendanceRate: 90.0,
     status: "Active" as "Active" | "At Risk",
-    avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
-    dob: "2004-05-15",
+    avatar: "",
+    dob: "",
     parentName: "",
     parentPhone: "",
-    address: "Raichur, Karnataka",
+    address: "",
   });
 
-  const [viewMode, setViewMode] = useState<string>("directory");
   const [idCardStudent, setIdCardStudent] = useState<StudentRecord | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -103,18 +102,18 @@ export default function StudentsPage() {
       email: "",
       phone: "",
       gender: "Male",
-      year: 4,
-      semester: 8,
+      year: 1,
+      semester: 1,
       section: "A",
-      cgpa: 8.5,
+      cgpa: 0,
       backlogs: 0,
-      attendanceRate: 90.0,
+      attendanceRate: 0,
       status: "Active",
-      avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
-      dob: "2001-05-15",
+      avatar: "",
+      dob: "",
       parentName: "",
       parentPhone: "",
-      address: "Raichur, Karnataka",
+      address: "",
     });
   };
 
@@ -247,19 +246,10 @@ export default function StudentsPage() {
       <PageHeader
         breadcrumbs={[{ label: "Academics" }, { label: "Students", href: "/students" }]}
         title="Student Directory & Academic Roll"
-        subtitle="Department of Computer Science & Engineering · Official Training & Placement Register"
-        meta={<Badge variant="brand">NIT Raichur CSE</Badge>}
+        subtitle="Department student roster, section assignments, attendance standing, and ID card printing."
+        meta={<Badge variant="brand">Academic Directory</Badge>}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Tabs
-              items={[
-                { id: "directory", label: "Interactive Directory" },
-                { id: "training_sheet", label: "Official T&P Batch-1 Sheet", icon: FileText },
-              ]}
-              activeId={viewMode}
-              onChange={setViewMode}
-              layoutId="students-view-tabs"
-            />
             <Button
               variant="secondary"
               size="sm"
@@ -268,33 +258,8 @@ export default function StudentsPage() {
             >
               Attendance Sheet
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setIsAddModalOpen(true)}
-              icon={Plus}
-            >
-              Enrol Student
-            </Button>
           </div>
         }
-      />
-
-      <InlineCallout
-        severity="info"
-        title="Academic Year 2021-22 | Batch - 1 Soft Skill Training"
-        metric="38 Registered"
-        description={
-          <span>
-            Training Schedule: <strong className="text-neutral-900">18.04.22 to 30.04.22</strong> ·{" "}
-            USN Range <span className="font-mono">3NA18CS001</span> to{" "}
-            <span className="font-mono">3NA19CS401</span>
-          </span>
-        }
-        actionLabel={
-          viewMode === "training_sheet" ? "Viewing Official Document" : "View Official Document"
-        }
-        onAction={() => setViewMode("training_sheet")}
       />
 
       {/* Metrics Row */}
@@ -303,7 +268,7 @@ export default function StudentsPage() {
           variant="compact"
           label="Total Enrolled"
           value={totalCount}
-          trend={{ label: "Batch-1", tone: "neutral" }}
+          trend={{ label: "Directory", tone: "neutral" }}
         />
         <StatCard
           variant="compact"
@@ -346,123 +311,7 @@ export default function StudentsPage() {
         />
       </div>
 
-      {/* Official Training Sheet Mode */}
-      {viewMode === "training_sheet" ? (
-        <div className="bg-surface rounded-[10px] border border-neutral-300 p-6 md:p-8 max-w-4xl mx-auto print:m-0 print:p-2 print:border-none">
-          {/* Action bar for print */}
-          <div className="flex items-center justify-between pb-4 border-b border-neutral-200 mb-6 print:hidden">
-            <div>
-              <p className="font-semibold text-neutral-900 text-sm">Official Record Archive</p>
-              <p className="text-xs text-neutral-500">Format matches Training &amp; Placement Cell hardcopy archive</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => window.print()}
-                leftIcon={<Printer className="w-3.5 h-3.5" />}
-              >
-                Print Batch Record
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setViewMode("directory")}
-              >
-                Return to Directory
-              </Button>
-            </div>
-          </div>
-
-          {/* Official Document Header */}
-          <div className="text-center font-serif text-neutral-900 space-y-1 mb-6 pb-2 border-b-2 border-neutral-900">
-            <h2 className="text-sm sm:text-base font-bold tracking-wider uppercase">
-              NET'S
-            </h2>
-            <h1 className="text-base sm:text-lg font-black tracking-wide uppercase">
-              NAVODAYA INSTITUTE OF TECHNOLOGY RAICHUR
-            </h1>
-            <h3 className="text-xs sm:text-sm font-bold">
-              Training &amp; Placement Cell
-            </h3>
-            <h4 className="text-xs font-bold tracking-wide uppercase">
-              ACADEMIC YEAR 2021-22
-            </h4>
-            <h4 className="text-xs font-extrabold tracking-wide">
-              Batch - 1
-            </h4>
-            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider underline underline-offset-4">
-              Soft skill Training
-            </h4>
-            <h5 className="text-xs font-extrabold">
-              18.04.22 to 30.04.22
-            </h5>
-          </div>
-
-          {/* Search bar inside sheet for quick verification */}
-          <div className="mb-4 print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search USN or Name in Batch 1..."
-                className="w-full h-9 pl-8 pr-3 text-xs bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
-              />
-            </div>
-            <span className="text-xs text-neutral-500 tabular-nums">
-              Showing {filteredStudents.length} of {studentList.length} Students
-            </span>
-          </div>
-
-          {/* Authentic Document Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border-2 border-neutral-900 text-left font-serif text-xs">
-              <thead>
-                <tr className="border-b-2 border-neutral-900 bg-neutral-100 text-neutral-900 font-bold text-center">
-                  <th className="border-r-2 border-neutral-900 py-2 px-3 w-16">S.NO</th>
-                  <th className="border-r-2 border-neutral-900 py-2 px-4 w-36">USN</th>
-                  <th className="border-r-2 border-neutral-900 py-2 px-6 text-left">NAME OF THE STUDENT</th>
-                  <th className="py-2 px-6 w-24">Dept.</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-300">
-                {filteredStudents.map((s, idx) => (
-                  <tr
-                    key={s.id}
-                    onClick={() => setSelectedStudent(s)}
-                    className="hover:bg-neutral-50 transition cursor-pointer"
-                  >
-                    <td className="border-r-2 border-neutral-900 py-1.5 px-3 text-center font-semibold text-neutral-800 tabular-nums">
-                      {idx + 1}
-                    </td>
-                    <td className="border-r-2 border-neutral-900 py-1.5 px-4 font-mono font-semibold text-neutral-900 whitespace-nowrap">
-                      {s.usn}
-                    </td>
-                    <td className="border-r-2 border-neutral-900 py-1.5 px-6 font-semibold uppercase tracking-wide text-neutral-900">
-                      {s.name}
-                    </td>
-                    <td className="py-1.5 px-6 text-center font-semibold text-neutral-900">
-                      CSE
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Document Footer Signatures */}
-          <div className="mt-12 pt-8 flex items-end justify-between text-xs font-serif font-semibold text-neutral-900">
-            <div className="text-center">
-              <p className="border-t border-neutral-900 pt-1 w-44">T&amp;P Officer</p>
-            </div>
-            <div className="text-center">
-              <p className="border-t border-neutral-900 pt-1 w-44">Principal / Director</p>
-            </div>
-          </div>
-        </div>
-      ) : (
+      {true && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <Tabs
@@ -647,36 +496,21 @@ export default function StudentsPage() {
             </div>
 
             <div>
-              <h4 className="overline-label mb-2">Subject Attendance Breakdown</h4>
+              <h4 className="overline-label mb-2">Enrollment Summary</h4>
               <div className="divide-y divide-border-subtle rounded-[10px] border border-border-subtle bg-surface overflow-hidden">
                 <div className="p-3 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-neutral-800">
-                      CS501: Database Management Systems
+                      Semester {selectedStudent.semester} · Section {selectedStudent.section}
                     </p>
                     <p className="text-[11px] text-neutral-500">
-                      Dr. Priya Sharma · 38/40 classes attended
+                      CGPA: {selectedStudent.cgpa} · Backlogs: {selectedStudent.backlogs}
                     </p>
                   </div>
-                  <StatusDot variant="success" label="95.0%" />
-                </div>
-                <div className="p-3 flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-neutral-800">CS502: Operating Systems</p>
-                    <p className="text-[11px] text-neutral-500">
-                      Dr. Anand K. Rao · 36/40 classes attended
-                    </p>
-                  </div>
-                  <StatusDot variant="success" label="90.0%" />
-                </div>
-                <div className="p-3 flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-neutral-800">CS503: Computer Networks</p>
-                    <p className="text-[11px] text-neutral-500">
-                      Dr. Meenakshi S. · 35/38 classes attended
-                    </p>
-                  </div>
-                  <StatusDot variant="success" label="92.1%" />
+                  <StatusDot
+                    variant={selectedStudent.attendanceRate >= 75 ? "success" : "danger"}
+                    label={`${selectedStudent.attendanceRate}%`}
+                  />
                 </div>
               </div>
             </div>
@@ -687,17 +521,17 @@ export default function StudentsPage() {
                 <div className="p-3 rounded-[10px] border border-border-subtle bg-surface">
                   <p className="text-[11px] text-neutral-500">Parent / Guardian</p>
                   <p className="font-semibold text-neutral-800">
-                    {selectedStudent.parentName || "Sunil Sharma"}
+                    {selectedStudent.parentName || "Not provided"}
                   </p>
                   <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">
-                    {selectedStudent.parentPhone || "+91 94480 12000"}
+                    {selectedStudent.parentPhone || "-"}
                   </p>
                 </div>
                 <div className="p-3 rounded-[10px] border border-border-subtle bg-surface">
                   <p className="text-[11px] text-neutral-500">Residential Address</p>
-                  <p className="font-semibold text-neutral-800">{selectedStudent.address}</p>
+                  <p className="font-semibold text-neutral-800">{selectedStudent.address || "Not provided"}</p>
                   <p className="text-[11px] text-neutral-600 tabular-nums mt-0.5">
-                    Mobile: {selectedStudent.phone}
+                    Mobile: {selectedStudent.phone || "-"}
                   </p>
                 </div>
               </div>
@@ -713,33 +547,29 @@ export default function StudentsPage() {
           student={{
             name: idCardStudent.name,
             usn: idCardStudent.usn,
-            program: "B.Tech Computer Science & Engineering",
+            program: "B.Tech Program",
             semester: `Semester ${idCardStudent.semester}`,
             section: `Section ${idCardStudent.section}`,
-            academicYear: "2026–27",
+            academicYear: "Active Session",
             avatar: idCardStudent.avatar,
           }}
         />
       )}
 
-      {sheetOpen && (
+      {sheetOpen && (selectedStudent || studentList[0]) && (
         <AttendanceSheetModal
           isOpen
           onClose={() => setSheetOpen(false)}
           student={{
-            name: (selectedStudent || studentList[0])?.name || "Saif Awaisi",
-            usn: (selectedStudent || studentList[0])?.usn || "1NT23CS042",
-            program: "B.Tech Computer Science & Engineering",
-            semester: `Semester ${(selectedStudent || studentList[0])?.semester || 5}`,
-            section: `Section ${(selectedStudent || studentList[0])?.section || "A"}`,
-            academicYear: "2026–27",
+            name: (selectedStudent || studentList[0]).name,
+            usn: (selectedStudent || studentList[0]).usn,
+            program: "B.Tech Program",
+            semester: `Semester ${(selectedStudent || studentList[0]).semester}`,
+            section: `Section ${(selectedStudent || studentList[0]).section}`,
+            academicYear: "Active Session",
           }}
-          courses={[
-            { code: "CS501", name: "Database Management Systems", attended: 38, classesHeld: 40, percentage: 95.0 },
-            { code: "CS502", name: "Operating Systems", attended: 36, classesHeld: 40, percentage: 90.0 },
-            { code: "CS503", name: "Computer Networks", attended: 35, classesHeld: 38, percentage: 92.1 },
-          ]}
-          overallPct={(selectedStudent || studentList[0])?.attendanceRate || 92.4}
+          courses={[]}
+          overallPct={(selectedStudent || studentList[0]).attendanceRate}
         />
       )}
 
@@ -760,7 +590,7 @@ export default function StudentsPage() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Diya Patel"
+                  placeholder="Student full name"
                   className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>
@@ -772,7 +602,7 @@ export default function StudentsPage() {
                   required
                   value={formData.usn}
                   onChange={(e) => setFormData({ ...formData, usn: e.target.value.toUpperCase() })}
-                  placeholder="1NT23CS045"
+                  placeholder="USN / Roll Number"
                   className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>
@@ -830,7 +660,7 @@ export default function StudentsPage() {
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="student@nitcampus.ac.in"
+                  placeholder="student@institution.edu"
                   className="w-full h-9 px-3 bg-surface text-neutral-900 border border-neutral-300 rounded-[6px] text-xs focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                 />
               </div>

@@ -64,10 +64,6 @@ export default function MessageInput({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-portal-role": activePortal,
-          "x-user-id": currentUserId,
-          "x-user-name": currentUserName,
-          "x-user-avatar": currentUserAvatar || "",
         },
         body: JSON.stringify({
           content: trimmed,

@@ -271,12 +271,12 @@ export default function SubjectDetailPage() {
               <div className="space-y-1.5 pt-2 border-t border-border-subtle text-xs text-neutral-600">
                 <p className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-neutral-400" />
-                  <span>{instructor?.officeRoom || "Visvesvaraya Block, CSE Wing"}</span>
+                  <span>{instructor?.officeRoom || "Unassigned"}</span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-neutral-400" />
                   <span className="font-mono text-[11px] truncate">
-                    {instructor?.email || "faculty@nitraichur.ac.in"}
+                    {instructor?.email || "Not listed"}
                   </span>
                 </p>
               </div>

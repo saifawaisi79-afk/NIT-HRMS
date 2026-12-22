@@ -45,10 +45,13 @@ import { FacultyMember } from "@/lib/data/cse-demo-data";
 export default function HODDashboard() {
   const prefersReduced = useReducedMotion();
   const {
+    authUser,
     department,
     facultyList,
     studentList,
     leaves,
+    fees,
+    salaries,
     updateLeaveStatus,
     workload,
   } = useDepartment();
@@ -81,19 +84,21 @@ export default function HODDashboard() {
       const prev = map.get(s.semester) || { total: 0, count: 0 };
       map.set(s.semester, { total: prev.total + s.attendanceRate, count: prev.count + 1 });
     });
-    const entries = Array.from(map.entries())
+    return Array.from(map.entries())
       .sort(([a], [b]) => a - b)
       .map(([sem, stats]) => ({
         semester: `Sem ${sem}`,
         avg: Number((stats.total / Math.max(stats.count, 1)).toFixed(1)),
       }));
-    if (entries.length > 0) return entries;
-    return [
-      { semester: "Sem 3", avg: 86.2 },
-      { semester: "Sem 5", avg: 82.8 },
-      { semester: "Sem 7", avg: 78.4 },
-    ];
   }, [studentList]);
+
+  const totalPayroll = salaries.reduce((sum, s) => sum + s.netSalary, 0);
+  const disbursedPayroll = salaries.filter((s) => s.status === "Disbursed").length;
+  const totalFeeAssessment = fees.reduce((sum, f) => sum + f.totalFee, 0);
+  const totalFeePaid = fees.reduce((sum, f) => sum + f.paidAmount, 0);
+  const feeClearancePct =
+    totalFeeAssessment > 0 ? Number(((totalFeePaid / totalFeeAssessment) * 100).toFixed(1)) : 0;
+  const clearedFeeStudents = fees.filter((f) => f.pendingAmount <= 0).length;
 
   const facultyColumns: DataTableColumn<FacultyMember>[] = [
     {
@@ -189,12 +194,12 @@ export default function HODDashboard() {
                 <StatusDot variant="brand" pulse label="Head of Department" />
                 <span className="text-neutral-300">·</span>
                 <span className="font-mono text-[11px] text-neutral-500">
-                  {department.code} · {department.academicYear} (Odd Sem)
+                  {department.code} · {department.academicYear}
                 </span>
               </div>
               <h1 className="hero-title">Department Executive Console</h1>
               <p className="text-sm text-neutral-600 leading-relaxed">
-                Dr. Ramesh Kumar · Professor &amp; Head of Computer Science &amp; Engineering.{" "}
+                {authUser?.name || department.hod.name} · {department.name}.{" "}
                 <span className="font-medium text-neutral-800">
                   {pendingLeaves.length} leave sanction{pendingLeaves.length === 1 ? "" : "s"}
                 </span>{" "}
@@ -207,14 +212,14 @@ export default function HODDashboard() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link href="/timetable">
-                <Button variant="secondary" size="sm" icon={CalendarDays}>
-                  Timetable Matrix
+              <Link href="/onboarding/faculty">
+                <Button variant="secondary" size="sm" icon={Users}>
+                  Onboard Faculty
                 </Button>
               </Link>
               <Link href="/reports">
                 <Button variant="primary" size="sm" icon={BarChart3}>
-                  NBA / NAAC Audit Reports
+                  Department Reports
                 </Button>
               </Link>
             </div>
@@ -231,95 +236,115 @@ export default function HODDashboard() {
               <div>
                 <span className="overline-label block">Student Attendance Avg</span>
                 <div className="stat-hero mt-1">
-                  <CountUpNumber value={department.avgAttendance} decimals={1} suffix="%" />
+                  {studentList.length > 0 ? (
+                    <CountUpNumber value={department.avgAttendance} decimals={1} suffix="%" />
+                  ) : (
+                    "-"
+                  )}
                 </div>
-                <p className="text-xs text-success font-medium mt-0.5">
-                  Target &gt;80% achieved across cohorts
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {studentList.length > 0
+                    ? `Across ${studentList.length} department student(s)`
+                    : "No department student cohorts yet"}
                 </p>
               </div>
-              <StatusDot variant="success" label="AICTE 75% norm" />
+              <StatusDot variant="neutral" label="AICTE 75% norm" />
             </div>
 
             <div className="h-[132px] w-full pt-1">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={cohortAttendance} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--neutral-200)" />
-                  <XAxis
-                    dataKey="semester"
-                    tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    domain={[50, 100]}
-                    tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <ReferenceLine
-                    y={BUSINESS_RULES.attendance.cutoff}
-                    stroke="var(--danger)"
-                    strokeDasharray="3 3"
-                    strokeOpacity={0.7}
-                  />
-                  <RechartsTooltip
-                    cursor={{ fill: "var(--brand-50)", opacity: 0.4 }}
-                    contentStyle={{
-                      backgroundColor: "var(--surface-raised)",
-                      borderColor: "var(--border-subtle)",
-                      borderRadius: "10px",
-                      fontSize: "12px",
-                      boxShadow: "var(--shadow-floating)",
-                    }}
-                    formatter={(val: unknown) => [`${val}%`, "Cohort Mean"]}
-                  />
-                  <Bar
-                    dataKey="avg"
-                    radius={[5, 5, 0, 0]}
-                    maxBarSize={36}
-                    isAnimationActive={!prefersReduced}
-                    animationDuration={680}
-                    animationEasing="ease-out"
-                  >
-                    {cohortAttendance.map((entry) => (
-                      <Cell
-                        key={entry.semester}
-                        fill={
-                          entry.avg >= 85
-                            ? "var(--brand-600)"
-                            : entry.avg >= 75
-                              ? "var(--warning)"
-                              : "var(--danger)"
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              {cohortAttendance.length === 0 ? (
+                <div className="h-full rounded-[10px] border border-dashed border-neutral-200 bg-surface-subtle flex items-center justify-center text-xs text-neutral-500 px-3 text-center">
+                  No semester attendance data available yet
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={cohortAttendance} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--neutral-200)" />
+                    <XAxis
+                      dataKey="semester"
+                      tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      domain={[50, 100]}
+                      tick={{ fontSize: 11, fill: "var(--neutral-500)" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <ReferenceLine
+                      y={BUSINESS_RULES.attendance.cutoff}
+                      stroke="var(--danger)"
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.7}
+                    />
+                    <RechartsTooltip
+                      cursor={{ fill: "var(--brand-50)", opacity: 0.4 }}
+                      contentStyle={{
+                        backgroundColor: "var(--surface-raised)",
+                        borderColor: "var(--border-subtle)",
+                        borderRadius: "10px",
+                        fontSize: "12px",
+                        boxShadow: "var(--shadow-floating)",
+                      }}
+                      formatter={(val: unknown) => [`${val}%`, "Cohort Mean"]}
+                    />
+                    <Bar
+                      dataKey="avg"
+                      radius={[5, 5, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={!prefersReduced}
+                      animationDuration={680}
+                      animationEasing="ease-out"
+                    >
+                      {cohortAttendance.map((entry) => (
+                        <Cell
+                          key={entry.semester}
+                          fill={
+                            entry.avg >= 85
+                              ? "var(--brand-600)"
+                              : entry.avg >= 75
+                                ? "var(--warning)"
+                                : "var(--danger)"
+                          }
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </div>
 
-          {/* Right Governance Grid (2x2 varied cards) */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <StatCard
               variant="compact"
               label="Department Students"
-              value={<CountUpNumber value={department.totalStudents} suffix=" Enrolled" />}
-              trend={{ label: "Faculty ratio 1:22", tone: "neutral" }}
+              value={<CountUpNumber value={studentList.length} />}
+              trend={{
+                label: studentList.length > 0 ? "Active department roster" : "Faculty onboard students",
+                tone: "neutral",
+              }}
               icon={<Users className="w-4 h-4" strokeWidth={1.6} />}
             />
             <StatCard
               variant="compact"
               label="Faculty Strength"
-              value={<CountUpNumber value={department.totalFaculty} suffix=" Faculty" />}
-              trend={{ label: "32 of 34 present today", tone: "success" }}
+              value={<CountUpNumber value={facultyList.length} />}
+              trend={{
+                label: facultyList.length > 0 ? "Department teaching staff" : "Add first faculty member",
+                tone: facultyList.length > 0 ? "success" : "neutral",
+              }}
               icon={<UserCheck className="w-4 h-4" strokeWidth={1.6} />}
             />
             <StatCard
               variant="actionable"
-              label="Faculty Payroll"
-              value="₹58.4L / mo"
-              trend={{ label: "34 faculty · 32 disbursed", tone: "neutral" }}
+              label="Department Payroll"
+              value={salaries.length > 0 ? `₹${totalPayroll.toLocaleString("en-IN")}` : "₹0"}
+              trend={{
+                label: salaries.length > 0 ? `${disbursedPayroll} of ${salaries.length} disbursed` : "No payroll cycles",
+                tone: "neutral",
+              }}
               icon={<CreditCard className="w-4 h-4" strokeWidth={1.6} />}
               action={
                 <Link href="/salary">
@@ -332,8 +357,11 @@ export default function HODDashboard() {
             <StatCard
               variant="actionable"
               label="Student Fee Clearance"
-              value={<CountUpNumber value={84.4} decimals={1} suffix="%" />}
-              trend={{ label: "631 / 748 cleared for CIE-1", tone: "success" }}
+              value={fees.length > 0 ? <CountUpNumber value={feeClearancePct} decimals={1} suffix="%" /> : "-"}
+              trend={{
+                label: fees.length > 0 ? `${clearedFeeStudents} / ${fees.length} cleared` : "No fee records",
+                tone: fees.length > 0 ? "success" : "neutral",
+              }}
               icon={<Receipt className="w-4 h-4" strokeWidth={1.6} />}
               action={
                 <Link href="/fees">

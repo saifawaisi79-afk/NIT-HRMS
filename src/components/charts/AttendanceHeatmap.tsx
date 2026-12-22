@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MOTION_EASINGS } from "@/lib/motion";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type AttendanceDayStatus = "full" | "partial" | "absent" | "duty" | "holiday";
 
@@ -14,46 +15,7 @@ export interface HeatmapDay {
   status: AttendanceDayStatus;
 }
 
-const WEEK_COUNT = 16;
 const DAYS_PER_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function generateDeterministicSemesterHeatmap(): HeatmapDay[] {
-  const days: HeatmapDay[] = [];
-  const start = new Date("2026-07-20"); // Odd Sem start (Monday)
-  for (let w = 0; w < WEEK_COUNT; w++) {
-    for (let d = 0; d < 6; d++) {
-      const curr = new Date(start);
-      curr.setDate(start.getDate() + w * 7 + d);
-      const iso = curr.toISOString().slice(0, 10);
-      const label = curr.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-      const seed = (w * 7 + d * 3 + 5) % 19;
-      let status: AttendanceDayStatus = "full";
-      let attended = 4;
-      const total = 4;
-
-      if ((w === 3 && d === 4) || (w === 11 && d === 2)) {
-        status = "holiday";
-        attended = 0;
-      } else if (seed === 4 || seed === 15) {
-        status = "absent";
-        attended = 1;
-      } else if (seed === 7 || seed === 12) {
-        status = "partial";
-        attended = 3;
-      } else if (seed === 9) {
-        status = "duty";
-        attended = 4;
-      }
-
-      days.push({ date: iso, label, attended, total, status });
-    }
-  }
-  return days;
-}
 
 const cellColor: Record<AttendanceDayStatus, string> = {
   full: "bg-brand-600",
@@ -71,24 +33,38 @@ const statusText: Record<AttendanceDayStatus, string> = {
   holiday: "Academic holiday",
 };
 
-export const AttendanceHeatmap: React.FC<{ className?: string }> = ({ className = "" }) => {
+export const AttendanceHeatmap: React.FC<{
+  className?: string;
+  days?: HeatmapDay[];
+}> = ({ className = "", days = [] }) => {
   const prefersReduced = useReducedMotion();
-  const cells = useMemo(() => generateDeterministicSemesterHeatmap(), []);
   const [hovered, setHovered] = useState<HeatmapDay | null>(null);
 
   const weeks: HeatmapDay[][] = useMemo(() => {
+    if (!days || days.length === 0) return [];
     const grouped: HeatmapDay[][] = [];
-    for (let w = 0; w < WEEK_COUNT; w++) {
-      grouped.push(cells.slice(w * 6, w * 6 + 6));
+    for (let i = 0; i < days.length; i += 6) {
+      grouped.push(days.slice(i, i + 6));
     }
     return grouped;
-  }, [cells]);
+  }, [days]);
+
+  if (weeks.length === 0) {
+    return (
+      <div className={className}>
+        <EmptyState
+          title="No attendance logs recorded"
+          description="Daily attendance activity will render on this grid as sessions are marked."
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={`space-y-3 ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-neutral-900">16-Week Semester Attendance Log</h3>
+          <h3 className="text-sm font-semibold text-neutral-900">Semester Attendance Log</h3>
           <p className="text-xs text-neutral-500">
             {hovered
               ? `${hovered.label} — ${statusText[hovered.status]} (${hovered.status === "holiday" ? "No sessions" : `${hovered.attended}/${hovered.total} periods`})`

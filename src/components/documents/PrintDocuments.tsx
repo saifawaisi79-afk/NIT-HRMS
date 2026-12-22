@@ -67,14 +67,17 @@ export const StudentIdCardModal: React.FC<{
 
           {/* Identity Body */}
           <div className="p-5 flex gap-4 items-start bg-[#FDFCF9]">
-            <img
-              src={
-                student.avatar ||
-                "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-              }
-              alt={student.name}
-              className="w-20 h-24 rounded-[8px] object-cover border border-neutral-300 shrink-0"
-            />
+            {student.avatar ? (
+              <img
+                src={student.avatar}
+                alt={student.name}
+                className="w-20 h-24 rounded-[8px] object-cover border border-neutral-300 shrink-0"
+              />
+            ) : (
+              <div className="w-20 h-24 rounded-[8px] border border-neutral-300 bg-[#EAF4F2] text-[#0B4F4A] flex items-center justify-center font-serif text-2xl font-semibold shrink-0">
+                {student.name.slice(0, 2).toUpperCase() || "ID"}
+              </div>
+            )}
             <div className="min-w-0 flex-1 space-y-1.5">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-medium">
@@ -224,8 +227,8 @@ export const AttendanceSheetModal: React.FC<{
         <div className="pt-4 border-t border-neutral-200 flex items-end justify-between text-[11px] text-neutral-600">
           <span>Verified electronically via CSE Nexus Attendance Register</span>
           <div className="text-right">
-            <p className="font-semibold text-neutral-900">Dr. Ramesh Kumar</p>
-            <p>Head of Department, CSE</p>
+            <p className="font-semibold text-neutral-900">Head of Department</p>
+            <p>Institutional Academic Authority</p>
           </div>
         </div>
       </div>

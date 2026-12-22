@@ -34,5 +34,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# SQLite database journal
+# SQLite database journal & local dev DB files
+prisma/*.db
 prisma/*.db-journal
