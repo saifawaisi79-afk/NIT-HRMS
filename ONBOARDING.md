@@ -60,6 +60,10 @@ Login IDs are generated sequentially via MongoDB `findAndModify` (`$inc: { seq: 
   - Enforces `.csv` extension/MIME, 512 KB max size, 200 rows max per batch.
   - `?mode=preview` executes dry-run schema, duplicate email/phone, and scope validation row-by-row.
   - `?mode=commit` provisions valid rows atomically and returns one-time credentials downloaded as formula-injection-safe CSV (`= + - @` prefixed with `'`) or printed via slip view.
+- **Two-Step Portal Access (`Select Portal` → `Login Form`):**
+  - The landing screen presents all 5 role portals (`Student`, `Faculty`, `HOD`, `Administration`, `IT Infrastructure Console`) cleanly without dummy names.
+  - Clicking any portal opens its dedicated Sign-In form (`Login ID or Email` + `Password`) and validates role membership for that portal.
+  - **Setup Mode (`SystemSettings.requireAuth = false`):** Active initially so Administration can enter via Direct Entry (`POST /api/auth/direct-entry`) to create departments, academic years, sections, and generate initial HOD/Faculty/Student credentials immediately. Once initial users are onboarded, click **Enforce Regular Authentication** on the Administration Dashboard or toggle it in **Settings → ID Formats & Policy** (`requireAuth = true`) to disable Direct Entry permanently across all portals and APIs.
 - **Authentication & Sessions:**
   - `httpOnly`, `sameSite=lax`, `secure` (in production) HMAC-SHA256 JWT (`csex_session`) linked to MongoDB `Session` + `User.tokenVersion`.
   - Password change, admin reset, credential regeneration, or deactivation increments `tokenVersion` and revokes active `Session` documents immediately.

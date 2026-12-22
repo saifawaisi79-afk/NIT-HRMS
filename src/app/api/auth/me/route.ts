@@ -18,8 +18,11 @@ export const GET = withAuth(
         hodIdFormat: true,
         minPasswordLength: true,
         emailEnabled: true,
+        requireAuth: true,
       },
     });
+
+    const requireAuth = Boolean(settings?.requireAuth);
 
     return NextResponse.json({
       success: true,
@@ -29,6 +32,9 @@ export const GET = withAuth(
           portal: roleToPortal(auth.user.activeRole),
         },
         scope: auth.scope,
+        requireAuth,
+        setupMode: !requireAuth,
+        isSetupSession: auth.sessionId === "setup-session",
         settings: settings || {
           institutionName: "Navodaya Institute of Technology",
           shortName: "NIT",
@@ -39,6 +45,7 @@ export const GET = withAuth(
           hodIdFormat: "NIT-{DEPT}-H-{SEQ:3}",
           minPasswordLength: 10,
           emailEnabled: false,
+          requireAuth: false,
         },
       },
     });

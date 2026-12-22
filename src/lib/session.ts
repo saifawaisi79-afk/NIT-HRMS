@@ -3,6 +3,7 @@ import { jwtVerify } from "jose/jwt/verify";
 import type { DbRole } from "@/lib/roles";
 
 export const SESSION_COOKIE_NAME = "csex_session";
+export const SETUP_PORTAL_COOKIE = "csex_setup_portal";
 export const LEGACY_PORTAL_COOKIE = "csex_active_portal";
 export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 

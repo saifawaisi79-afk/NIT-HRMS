@@ -24,8 +24,15 @@ import { InlineCallout } from "@/components/ui/InlineCallout";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 
 export default function SettingsPage() {
-  const { authUser, department, currentUser, currentRole, refreshWorkspace, showToast } =
-    useDepartment();
+  const {
+    authUser,
+    department,
+    currentUser,
+    currentRole,
+    setRequireAuth,
+    refreshWorkspace,
+    showToast,
+  } = useDepartment();
 
   const [activeTab, setActiveTab] = useState("profile");
   const [isDark, setIsDark] = useState(false);
@@ -74,6 +81,8 @@ export default function SettingsPage() {
     lockoutMinutes: 15,
     emailEnabled: false,
     smtpConfigured: false,
+    requireAuth: false,
+    authSecretConfigured: true,
   });
   const [savingSys, setSavingSys] = useState(false);
 
@@ -96,10 +105,12 @@ export default function SettingsPage() {
             lockoutMinutes: res.data.lockoutMinutes ?? 15,
             emailEnabled: Boolean(res.data.emailEnabled),
             smtpConfigured: Boolean(res.data.smtpConfigured),
+            requireAuth: Boolean(res.data.requireAuth),
+            authSecretConfigured: res.data.authSecretConfigured !== false,
           }));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const toggleTheme = (nextDark: boolean) => {
@@ -107,7 +118,7 @@ export default function SettingsPage() {
     document.documentElement.classList.toggle("dark", nextDark);
     try {
       localStorage.setItem("csex-theme", nextDark ? "dark" : "light");
-    } catch {}
+    } catch { }
     showToast("Appearance Updated", nextDark ? "Dark mode enabled." : "Light mode enabled.");
   };
 
@@ -148,6 +159,7 @@ export default function SettingsPage() {
         showToast("Update Failed", json?.error || "Could not save configuration.", "error");
         return;
       }
+      setRequireAuth(Boolean(sysForm.requireAuth));
       await refreshWorkspace();
       showToast("Settings Saved", "Institutional ID formats and security policy updated.");
     } catch {
@@ -331,11 +343,10 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => toggleTheme(false)}
-                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 ${
-                    !isDark
-                      ? "border-brand-600 bg-brand-50/70 text-brand-800"
-                      : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
-                  }`}
+                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 ${!isDark
+                    ? "border-brand-600 bg-brand-50/70 text-brand-800"
+                    : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
+                    }`}
                 >
                   <Sun className="w-4 h-4" />
                   <p className="text-xs font-semibold">Editorial Light</p>
@@ -343,11 +354,10 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => toggleTheme(true)}
-                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 ${
-                    isDark
-                      ? "border-brand-600 bg-brand-50/70 text-brand-800"
-                      : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
-                  }`}
+                  className={`p-4 rounded-[12px] border text-left space-y-2 transition-all duration-150 ${isDark
+                    ? "border-brand-600 bg-brand-50/70 text-brand-800"
+                    : "border-border-subtle bg-surface-subtle text-neutral-700 hover:bg-row-hover"
+                    }`}
                 >
                   <Moon className="w-4 h-4" />
                   <p className="text-xs font-semibold">Deep Pine Dark</p>
@@ -485,6 +495,26 @@ export default function SettingsPage() {
                   className="w-full h-9 px-3 border border-neutral-300 rounded-[8px] font-mono bg-surface"
                 />
               </FormField>
+            </div>
+
+            <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle flex items-center justify-between gap-3">
+              <div>
+                <p className="font-medium text-neutral-900">Enforce Regular Login Authentication</p>
+                <p className="text-[11px] text-neutral-500">
+                  {sysForm.requireAuth
+                    ? "Enabled — selecting any portal requires Login ID and password."
+                    : sysForm.authSecretConfigured
+                      ? "Disabled (Setup Mode) — Direct Entry allowed for initial onboarding. Turn on once credentials are issued."
+                      : "Set a 32+ char AUTH_SECRET env variable in Vercel before enabling regular login enforcement."}
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={sysForm.requireAuth}
+                disabled={!sysForm.authSecretConfigured && !sysForm.requireAuth}
+                onChange={(e) => setSysForm({ ...sysForm, requireAuth: e.target.checked })}
+                className="w-4 h-4 accent-brand-700"
+              />
             </div>
 
             <div className="p-3 rounded-[10px] bg-surface-subtle border border-border-subtle flex items-center justify-between gap-3">

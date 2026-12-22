@@ -282,9 +282,10 @@ model SystemSettings {
   hodIdFormat      String   @default("NIT-{DEPT}-H-{SEQ:3}")
   minPasswordLength Int     @default(10)
   maxLoginAttempts Int      @default(5)
-  lockoutMinutes   Int      @default(15)
-  emailEnabled     Boolean  @default(false)
-  updatedById      String?
+  lockoutMinutes    Int      @default(15)
+  emailEnabled      Boolean  @default(false)
+  requireAuth       Boolean  @default(false)
+  updatedById       String?
   updatedAt        DateTime @updatedAt
 }
 

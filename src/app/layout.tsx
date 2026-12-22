@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { DepartmentProvider } from "@/context/DepartmentContext";
 import MainLayoutContent from "@/components/layout/MainLayoutContent";
-import { getAuthenticatedSession } from "@/lib/auth-server";
+import { getAuthenticatedSession, getEffectiveSystemSettings } from "@/lib/auth-server";
 import { roleToPortal } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +91,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const auth = await getAuthenticatedSession().catch(() => null);
+  const [auth, settings] = await Promise.all([
+    getAuthenticatedSession().catch(() => null),
+    getEffectiveSystemSettings().catch(() => null),
+  ]);
 
   const initialSession = auth
     ? {
@@ -111,8 +114,11 @@ export default async function RootLayout({
           bio: auth.user.bio || "",
         },
         scope: auth.scope,
+        isSetupSession: auth.sessionId === "setup-session",
       }
     : null;
+
+  const initialRequireAuth = Boolean(settings?.requireAuth);
 
   return (
     <html
@@ -129,7 +135,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="h-full font-sans antialiased text-neutral-900 bg-page">
-        <DepartmentProvider initialSession={initialSession}>
+        <DepartmentProvider initialSession={initialSession} initialRequireAuth={initialRequireAuth}>
           <MainLayoutContent>{children}</MainLayoutContent>
         </DepartmentProvider>
       </body>

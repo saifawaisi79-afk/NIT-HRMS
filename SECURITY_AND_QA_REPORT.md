@@ -6,19 +6,20 @@
 | :--- | :--- | :--- | :--- |
 | TypeScript check | `npx tsc --noEmit` | **Passed (exit 0)** | Full repo after final source edit |
 | Unit / Security tests | `npm test` (`vitest run`) | **11 / 11 passed** | `tests/security-and-onboarding.test.ts` (hierarchy matrix, CSPRNG temp password policy, bcrypt hashing, audit sanitization, opaque token digest, CSV formula-injection neutralization & quoted parsing, ID templates, JWT tamper rejection) |
-| Production build | `prisma generate && next build` | **Passed (exit 0)** | 68/68 routes + Edge Middleware compiled cleanly with zero Edge/compile warnings |
-| Live E2E + Concurrency | `node scripts/verify-onboarding-e2e.mjs` | **48 / 48 passed** | Executed against live production server (`next start`) connected to MongoDB Atlas (`database` cleaned via `node prisma/seed.js --clean` before & after run) |
-| Headless Browser Walkthrough | Headless Chrome CDP (`1440x900` & `390x844`) | **10 / 10 views verified** | Zero runtime console errors (`[]`), zero uncaught page errors (`[]`), zero horizontal page overflow (`scrollWidth === innerWidth`), zero leftover dummy identities (`Saif Awaisi`, `Priya Sharma`, `Ramesh Kumar`, `Direct Entry`) |
+| Production build | `prisma generate && next build` | **Passed (exit 0)** | 69/69 routes + Edge Middleware compiled cleanly with zero Edge/compile warnings |
+| Live E2E + Concurrency | `node scripts/verify-onboarding-e2e.mjs` | **54 / 54 passed** | Executed against live production server (`next start`) connected to MongoDB Atlas (Setup Mode Direct Entry, Locking `requireAuth=true`, Forged Cookie Rejection, Cross-Portal Guard, 48 core chain/anti-IDOR/concurrency/CSV checks; cleaned via `node prisma/seed.js --clean` before & after) |
+| Headless Browser Walkthrough | Headless Chrome CDP (`1440x900` & `390x844`) | **12 / 12 views verified** | Verified 1-click Direct Entry (`Setup Mode`), Portal Cards → Login Form transition, and all 5 role portals with zero console errors (`[]`), zero page errors (`[]`), and zero horizontal overflow (`scrollWidth === innerWidth`) |
 | ESLint (`npm run lint`) | `next lint` | **Not run (interactive setup prompt)** | `eslint` / `.eslintrc` is not installed in `devDependencies` (not added to preserve dependency discipline) |
 
 ---
 
-## 2. Live E2E Chain & Negative Security Path Results (`48 / 48 Passed`)
+## 2. Live E2E Chain & Negative Security Path Results (`54 / 54 Passed`)
 
 Verified sequentially against MongoDB Atlas in `scripts/verify-onboarding-e2e.mjs`:
 
+0. **Setup Mode Direct Entry & Auth Mode Endpoint (2/2):** `/api/system/auth-mode` reports `setupMode: true` initially; `POST /api/auth/direct-entry` enters Administration cleanly while open onboarding mode is active.
 1. **Unauthenticated & Spoofed-Header Rejection (8/8):** All protected endpoints (`/api/workspace`, `/api/onboarding/hods`, `/api/masters/departments`, `/api/students`, `/api/faculty`, `/api/audit-logs`, `/api/messages/conversations`) return `401` even when forged `x-portal-role` and `x-user-id` headers are sent; unauthenticated page requests to `/onboarding/hods` redirect (`307`) to `/login`.
-2. **Bootstrap Admin Auth & Forced Password Rotation (6/6):** Generic `401` on invalid credentials (no user-enumeration hint), `mustChangePassword: true` API block (`403 PASSWORD_CHANGE_REQUIRED`), reuse rejection (`400`), successful initial rotation (`200`), and immediate invalidation of prior JWT session (`401` on `/api/auth/me`).
+2. **Bootstrap Admin Auth, Portal Matching, Rotation & Auth Lock (10/10):** Rejects mismatched portal sign-in (`403`), generic `401` on invalid credentials, `mustChangePassword: true` API block (`403 PASSWORD_CHANGE_REQUIRED`), reuse rejection (`400`), successful initial rotation (`200`), immediate invalidation of prior JWT session (`401` on `/api/auth/me`), toggling `PATCH /api/settings` `requireAuth: true`, blocking `POST /api/auth/direct-entry` (`403`), and ignoring forged `csex_setup_portal` cookies (`401`).
 3. **Administration Masters (3/3):** Created `CSE` and `ECE` departments, active Academic Year `2026-27`, and Sections `V-A` & `V-B`.
 4. **Admin → HOD Onboarding & Hierarchy Guard (3/3):** Provisioned `NIT-CSE-H-001` atomically, blocked second active HOD for the same department (`409`), and blocked `ADMIN` from calling `/api/onboarding/faculty` directly (`403`).
 5. **HOD Login, Anti-IDOR & Parallel ID Concurrency (8/8):** Rotated HOD password, blocked cross-department tampered `departmentId` (`ECE`) payload (`403`), blocked upward HOD creation (`403`), onboarded `NIT-CSE-F-001` assigned to `V-A`, rejected duplicate email (`409`), executed **4 parallel `POST /api/onboarding/faculty` calls** producing **4 collision-free sequential IDs**, and blocked soft-deactivating faculty bound to active section assignments (`409`).

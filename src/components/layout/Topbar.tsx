@@ -75,6 +75,7 @@ export default function Topbar({
   const {
     authUser,
     activePortal,
+    requireAuth,
     department,
     currentUser,
     notifications,
@@ -209,6 +210,9 @@ export default function Topbar({
                 variant="brand"
                 size="sm"
               />
+              {!requireAuth && (
+                <StatusDot label="Setup Mode" variant="warning" size="sm" />
+              )}
               <AnimatePresence>
                 {chordPending && (
                   <motion.span

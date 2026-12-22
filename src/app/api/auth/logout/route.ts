@@ -18,13 +18,15 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await getAuthenticatedSession(req);
     if (auth) {
-      await prisma.session.update({
-        where: { id: auth.sessionId },
-        data: { revokedAt: new Date() },
-      });
+      if (auth.sessionId !== "setup-session") {
+        await prisma.session.update({
+          where: { id: auth.sessionId },
+          data: { revokedAt: new Date() },
+        });
+      }
 
       await writeAuditLog({
-        actorUserId: auth.user.id,
+        actorUserId: auth.user.id.startsWith("setup-") ? null : auth.user.id,
         actorLoginId: auth.user.loginId,
         actorName: auth.user.name,
         actorRole: auth.user.activeRole,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySessionJwt, SESSION_COOKIE_NAME } from "@/lib/session";
-import { roleToPortal } from "@/lib/roles";
+import { verifySessionJwt, SESSION_COOKIE_NAME, SETUP_PORTAL_COOKIE } from "@/lib/session";
+import { PORTAL_TYPES, roleToPortal, type PortalType } from "@/lib/roles";
 
 const PUBLIC_PATHS = [
   "/",
@@ -102,15 +102,41 @@ export async function middleware(req: NextRequest) {
 
   const rawToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = rawToken ? await verifySessionJwt(rawToken) : null;
+  const setupPortalCookie = req.cookies.get(SETUP_PORTAL_COOKIE)?.value;
+  const validSetupPortal =
+    setupPortalCookie && PORTAL_TYPES.includes(setupPortalCookie as PortalType)
+      ? (setupPortalCookie as PortalType)
+      : null;
 
   const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!session) {
+  if (!session && !validSetupPortal) {
     if (isProtected) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("next", pathname);
       return applySecurityHeaders(NextResponse.redirect(loginUrl));
     }
+    return applySecurityHeaders(NextResponse.next());
+  }
+
+  // Note: If only csex_setup_portal cookie is present, Node SSR + API routes still verify
+  // SystemSettings.requireAuth === false in MongoDB before trusting it.
+  if (!session && validSetupPortal) {
+    if (pathname === "/login") {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/", req.url)));
+    }
+    if (isProtected) {
+      const matchedRoute = Object.keys(ROUTE_ROLE_MAP)
+        .sort((a, b) => b.length - a.length)
+        .find((route) => pathname.startsWith(route));
+      if (matchedRoute && !ROUTE_ROLE_MAP[matchedRoute].includes(validSetupPortal)) {
+        return applySecurityHeaders(NextResponse.redirect(new URL("/unauthorized", req.url)));
+      }
+    }
+    return applySecurityHeaders(NextResponse.next());
+  }
+
+  if (!session) {
     return applySecurityHeaders(NextResponse.next());
   }
 

@@ -10,6 +10,7 @@ export function normalizeIndianPhone(phone: string): string {
 export const loginSchema = z.object({
   identifier: z.string().trim().min(2, "Login ID or email is required."),
   password: z.string().min(1, "Password is required."),
+  portal: z.enum(["Student", "Faculty", "HOD", "Administration", "IT"]).optional(),
 });
 
 export const changePasswordSchema = z
@@ -133,12 +134,14 @@ export const updateSettingsSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9]{2,6}$/, "College code must be 2-6 uppercase alphanumeric chars."),
-  studentIdFormat: z.string().trim().min(5).max(60),
-  facultyIdFormat: z.string().trim().min(5).max(60),
-  hodIdFormat: z.string().trim().min(5).max(60),
-  minPasswordLength: z.coerce.number().int().min(8).max(32).default(10),
-  maxLoginAttempts: z.coerce.number().int().min(3).max(15).default(5),
-  lockoutMinutes: z.coerce.number().int().min(5).max(120).default(15),
-  emailEnabled: z.boolean().default(false),
+    .regex(/^[A-Z0-9]{2,6}$/, "College code must be 2-6 uppercase alphanumeric chars.")
+    .optional(),
+  studentIdFormat: z.string().trim().min(5).max(60).optional(),
+  facultyIdFormat: z.string().trim().min(5).max(60).optional(),
+  hodIdFormat: z.string().trim().min(5).max(60).optional(),
+  minPasswordLength: z.coerce.number().int().min(8).max(32).optional(),
+  maxLoginAttempts: z.coerce.number().int().min(3).max(15).optional(),
+  lockoutMinutes: z.coerce.number().int().min(5).max(120).optional(),
+  emailEnabled: z.boolean().optional(),
+  requireAuth: z.boolean().optional(),
 });

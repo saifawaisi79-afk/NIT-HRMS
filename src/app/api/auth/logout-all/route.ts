@@ -6,19 +6,21 @@ export const POST = withAuth(
   { allowMustChangePassword: true },
   async (_req: NextRequest, auth) => {
     const now = new Date();
-    await prisma.$transaction([
-      prisma.session.updateMany({
-        where: { userId: auth.user.id, revokedAt: null },
-        data: { revokedAt: now },
-      }),
-      prisma.user.update({
-        where: { id: auth.user.id },
-        data: { tokenVersion: { increment: 1 } },
-      }),
-    ]);
+    if (!auth.user.id.startsWith("setup-")) {
+      await prisma.$transaction([
+        prisma.session.updateMany({
+          where: { userId: auth.user.id, revokedAt: null },
+          data: { revokedAt: now },
+        }),
+        prisma.user.update({
+          where: { id: auth.user.id },
+          data: { tokenVersion: { increment: 1 } },
+        }),
+      ]);
+    }
 
     await writeAuditLog({
-      actorUserId: auth.user.id,
+      actorUserId: auth.user.id.startsWith("setup-") ? null : auth.user.id,
       actorLoginId: auth.user.loginId,
       actorName: auth.user.name,
       actorRole: auth.user.activeRole,

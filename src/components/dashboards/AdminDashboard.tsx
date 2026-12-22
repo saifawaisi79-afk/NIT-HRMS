@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { StatCard } from "@/components/ui/StatCard";
+import { InlineCallout } from "@/components/ui/InlineCallout";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StaggerGroup, StaggerItem, CountUpNumber } from "@/components/ui/Motion";
@@ -31,7 +32,42 @@ export default function AdminDashboard() {
     salaries,
     admissions,
     auditLogs,
+    requireAuth,
+    setRequireAuth,
+    refreshWorkspace,
+    showToast,
   } = useDepartment();
+  const [enforcingAuth, setEnforcingAuth] = React.useState(false);
+
+  const handleEnforceAuth = async () => {
+    setEnforcingAuth(true);
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requireAuth: true }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        showToast(
+          "Cannot Enforce Login Yet",
+          json?.error || "Verify server configuration before enabling strict authentication.",
+          "error"
+        );
+        return;
+      }
+      setRequireAuth(true);
+      await refreshWorkspace();
+      showToast(
+        "Authentication Enforced",
+        "Direct Entry disabled. All portals now require Login ID and password."
+      );
+    } catch {
+      showToast("Network Error", "Could not update authentication mode.", "error");
+    } finally {
+      setEnforcingAuth(false);
+    }
+  };
   type AuditRow = (typeof auditLogs)[number];
 
   const totalPaid = useMemo(
@@ -191,6 +227,18 @@ export default function AdminDashboard() {
           </div>
         </section>
       </StaggerItem>
+
+      {!requireAuth && (
+        <StaggerItem>
+          <InlineCallout
+            severity="warning"
+            title="Open Onboarding Mode Active — Regular Login Enforcement Off"
+            description="Direct Entry is active while you configure departments and generate initial HOD, faculty, and student credentials. Lock authentication before rolling out campus-wide."
+            actionLabel={enforcingAuth ? "Locking..." : "Enforce Regular Authentication"}
+            onAction={handleEnforceAuth}
+          />
+        </StaggerItem>
+      )}
 
       <StaggerItem>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

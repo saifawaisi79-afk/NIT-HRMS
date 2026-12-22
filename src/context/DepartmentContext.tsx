@@ -64,6 +64,7 @@ export interface AuthSessionScope {
 export interface InitialSessionData {
   user: AuthSessionUser;
   scope: AuthSessionScope;
+  isSetupSession?: boolean;
 }
 
 export interface StudentAttendanceEntry {
@@ -79,7 +80,15 @@ interface DepartmentContextType {
   // Authenticated Session & Navigation
   authUser: AuthSessionUser | null;
   authScope: AuthSessionScope | null;
-  setSessionFromLogin: (user: AuthSessionUser, scope?: AuthSessionScope | null) => void;
+  requireAuth: boolean;
+  setRequireAuth: (value: boolean) => void;
+  isSetupSession: boolean;
+  refreshAuthMode: () => Promise<void>;
+  setSessionFromLogin: (
+    user: AuthSessionUser,
+    scope?: AuthSessionScope | null,
+    isSetup?: boolean
+  ) => void;
   signOut: () => Promise<void>;
   signOutAll: () => Promise<void>;
   switchActiveRole: (role: DbRole) => Promise<void>;
@@ -224,13 +233,19 @@ function mapDbRoleToUserRole(role: DbRole): UserRole {
 export function DepartmentProvider({
   children,
   initialSession = null,
+  initialRequireAuth = false,
 }: {
   children: React.ReactNode;
   initialSession?: InitialSessionData | null;
+  initialRequireAuth?: boolean;
 }) {
   const router = useRouter();
   const [authUser, setAuthUser] = useState<AuthSessionUser | null>(initialSession?.user ?? null);
   const [authScope, setAuthScope] = useState<AuthSessionScope | null>(initialSession?.scope ?? null);
+  const [requireAuth, setRequireAuth] = useState<boolean>(initialRequireAuth);
+  const [isSetupSession, setIsSetupSession] = useState<boolean>(
+    Boolean(initialSession?.isSetupSession)
+  );
   const [workspaceLoading, setWorkspaceLoading] = useState<boolean>(Boolean(initialSession?.user));
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
 
@@ -299,6 +314,10 @@ export function DepartmentProvider({
           resolvedUser = meJson.data.user;
           setAuthUser(meJson.data.user);
           setAuthScope(meJson.data.scope || null);
+          if (typeof meJson.data.requireAuth === "boolean") {
+            setRequireAuth(meJson.data.requireAuth);
+          }
+          setIsSetupSession(Boolean(meJson.data.isSetupSession));
         }
       }
 
@@ -380,14 +399,30 @@ export function DepartmentProvider({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const setSessionFromLogin = (user: AuthSessionUser, scope: AuthSessionScope | null = null) => {
+  const refreshAuthMode = useCallback(async () => {
+    try {
+      const res = await fetch("/api/system/auth-mode", { cache: "no-store" });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && typeof json.data?.requireAuth === "boolean") {
+        setRequireAuth(json.data.requireAuth);
+      }
+    } catch { }
+  }, []);
+
+  const setSessionFromLogin = (
+    user: AuthSessionUser,
+    scope: AuthSessionScope | null = null,
+    isSetup = false
+  ) => {
     setAuthUser(user);
     setAuthScope(scope);
+    setIsSetupSession(isSetup);
   };
 
   const clearClientData = () => {
     setAuthUser(null);
     setAuthScope(null);
+    setIsSetupSession(false);
     setDepartment(EMPTY_DEPARTMENT_INFO);
     setFacultyList([]);
     setStudentList([]);
@@ -415,7 +450,7 @@ export function DepartmentProvider({
   const signOut = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-    } catch {}
+    } catch { }
     clearClientData();
     showToast("Signed Out", "Your workspace session has ended.", "info");
     router.push("/login");
@@ -425,7 +460,7 @@ export function DepartmentProvider({
   const signOutAll = async () => {
     try {
       await fetch("/api/auth/logout-all", { method: "POST" });
-    } catch {}
+    } catch { }
     clearClientData();
     showToast("All Sessions Ended", "Signed out from every browser and device.", "info");
     router.push("/login");
@@ -454,42 +489,42 @@ export function DepartmentProvider({
   };
 
   // Legacy stubs kept non-destructive (no unauthenticated portal switching)
-  const selectPortal = (_portal: PortalType) => {};
+  const selectPortal = (_portal: PortalType) => { };
   const exitPortal = () => {
     void signOut();
   };
-  const setCurrentRole = (_role: UserRole) => {};
+  const setCurrentRole = (_role: UserRole) => { };
 
   const activePortal: PortalType | null = authUser ? roleToPortal(authUser.activeRole) : null;
   const currentRole: UserRole = authUser ? mapDbRoleToUserRole(authUser.activeRole) : "Student";
 
   const currentUser = authUser
     ? {
-        id: authUser.id,
-        loginId: authUser.loginId,
-        name: authUser.name,
-        role: roleDisplayLabel(authUser.activeRole),
-        designation: authScope?.departmentCode
-          ? `${roleDisplayLabel(authUser.activeRole)} · ${authScope.departmentCode} (${authUser.loginId})`
-          : `${roleDisplayLabel(authUser.activeRole)} (${authUser.loginId})`,
-        email: authUser.email,
-        phone: authUser.phone || "",
-        avatar: authUser.avatarUrl || "",
-        officeRoom: authUser.officeRoom || "",
-        bio: authUser.bio || "",
-      }
+      id: authUser.id,
+      loginId: authUser.loginId,
+      name: authUser.name,
+      role: roleDisplayLabel(authUser.activeRole),
+      designation: authScope?.departmentCode
+        ? `${roleDisplayLabel(authUser.activeRole)} · ${authScope.departmentCode} (${authUser.loginId})`
+        : `${roleDisplayLabel(authUser.activeRole)} (${authUser.loginId})`,
+      email: authUser.email,
+      phone: authUser.phone || "",
+      avatar: authUser.avatarUrl || "",
+      officeRoom: authUser.officeRoom || "",
+      bio: authUser.bio || "",
+    }
     : {
-        id: "",
-        loginId: "",
-        name: "Guest",
-        role: "Unauthenticated",
-        designation: "Sign in required",
-        email: "",
-        phone: "",
-        avatar: "",
-        officeRoom: "",
-        bio: "",
-      };
+      id: "",
+      loginId: "",
+      name: "Guest",
+      role: "Unauthenticated",
+      designation: "Sign in required",
+      email: "",
+      phone: "",
+      avatar: "",
+      officeRoom: "",
+      bio: "",
+    };
 
   // Guided onboarding notice for direct add helpers
   const addFaculty = (_data: Omit<FacultyMember, "id" | "empId">) => {
@@ -635,12 +670,12 @@ export function DepartmentProvider({
       prev.map((f) =>
         f.id === id
           ? {
-              ...f,
-              status: "Paid",
-              paidAmount: f.totalFee,
-              pendingAmount: 0,
-              paymentDate: new Date().toISOString().split("T")[0],
-            }
+            ...f,
+            status: "Paid",
+            paidAmount: f.totalFee,
+            pendingAmount: 0,
+            paymentDate: new Date().toISOString().split("T")[0],
+          }
           : f
       )
     );
@@ -734,6 +769,10 @@ export function DepartmentProvider({
       value={{
         authUser,
         authScope,
+        requireAuth,
+        setRequireAuth,
+        isSetupSession,
+        refreshAuthMode,
         setSessionFromLogin,
         signOut,
         signOutAll,

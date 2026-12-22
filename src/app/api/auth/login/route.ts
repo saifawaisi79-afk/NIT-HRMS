@@ -9,7 +9,7 @@ import {
   verifyCsrfOrigin,
   writeAuditLog,
 } from "@/lib/auth-server";
-import type { DbRole } from "@/lib/roles";
+import { portalToRole, roleToPortal, type DbRole } from "@/lib/roles";
 
 export async function POST(req: NextRequest) {
   if (!verifyCsrfOrigin(req)) {
@@ -35,9 +35,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { identifier, password } = parsed.data;
+    const { identifier, password, portal } = parsed.data;
     const lowerEmail = identifier.toLowerCase();
     const upperLoginId = identifier.toUpperCase();
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "AUTH_SECRET (32+ chars) is not configured on this deployment yet. Configure it in environment variables or use Setup Mode Direct Entry.",
+        },
+        { status: 503 }
+      );
+    }
 
     const settings =
       (await prisma.systemSettings.findUnique({ where: { key: "default" } })) || {
@@ -185,6 +199,31 @@ export async function POST(req: NextRequest) {
 
     const roles = (user.roles?.length ? user.roles : [user.role]) as DbRole[];
     const primaryRole = user.role as DbRole;
+    let activeRole: DbRole = primaryRole;
+
+    if (portal) {
+      const expectedRole = portalToRole(portal);
+      if (!roles.includes(expectedRole)) {
+        await writeAuditLog({
+          actorUserId: user.id,
+          actorLoginId: user.loginId,
+          actorName: user.name,
+          actorRole: primaryRole,
+          action: "LOGIN_WRONG_PORTAL",
+          module: "Auth",
+          summary: `Blocked ${user.loginId} (${primaryRole}) sign-in attempt on ${portal} Portal card.`,
+          ipAddress,
+        });
+        return NextResponse.json(
+          {
+            success: false,
+            error: `This account is registered under the ${roleToPortal(primaryRole)} Portal, not ${portal} Portal.`,
+          },
+          { status: 403 }
+        );
+      }
+      activeRole = expectedRole;
+    }
 
     const { jwt } = await createSessionAndJwt({
       user: {
@@ -195,7 +234,7 @@ export async function POST(req: NextRequest) {
         tokenVersion: user.tokenVersion,
         mustChangePassword: user.mustChangePassword,
       },
-      activeRole: primaryRole,
+      activeRole,
       userAgent,
       ipAddress,
     });
@@ -204,10 +243,10 @@ export async function POST(req: NextRequest) {
       actorUserId: user.id,
       actorLoginId: user.loginId,
       actorName: user.name,
-      actorRole: primaryRole,
+      actorRole: activeRole,
       action: "LOGIN_SUCCESS",
       module: "Auth",
-      summary: `User ${user.loginId} signed in (${primaryRole})`,
+      summary: `User ${user.loginId} signed in (${activeRole})`,
       ipAddress,
     });
 
@@ -220,7 +259,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         role: primaryRole,
         roles,
-        activeRole: primaryRole,
+        activeRole,
         mustChangePassword: user.mustChangePassword,
         redirectTo: user.mustChangePassword ? "/change-password" : "/",
       },

@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { isHigherOrEqualRole } from "@/lib/roles";
-import type { DbRole } from "@/lib/roles";
+import { isHigherOrEqualRole, PORTAL_TYPES, portalToRole } from "@/lib/roles";
+import type { DbRole, PortalType } from "@/lib/roles";
 import {
   SESSION_COOKIE_NAME,
+  SETUP_PORTAL_COOKIE,
   LEGACY_PORTAL_COOKIE,
   SESSION_TTL_SECONDS,
   verifySessionJwt,
@@ -78,101 +79,383 @@ export function verifyCsrfOrigin(req: NextRequest): boolean {
   }
 }
 
+export async function getEffectiveSystemSettings() {
+  return prisma.systemSettings.upsert({
+    where: { key: "default" },
+    update: {},
+    create: { key: "default" },
+  });
+}
+
+export async function resolveSetupPortalSession(
+  portal: PortalType,
+  ipAddress = "127.0.0.1"
+): Promise<AuthContext> {
+  const targetRole = portalToRole(portal);
+
+  if (targetRole === "HOD") {
+    const dbHod = await prisma.user.findFirst({
+      where: { role: "HOD", status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      include: { hodProfile: { include: { department: true } } },
+    });
+    if (dbHod) {
+      const hodDept = dbHod.hodProfile?.department || null;
+      const departmentId = hodDept?.id || dbHod.departmentId || null;
+      return {
+        user: {
+          id: dbHod.id,
+          loginId: dbHod.loginId,
+          email: dbHod.email,
+          name: dbHod.name,
+          phone: dbHod.phone,
+          role: "HOD",
+          roles: ["HOD"],
+          activeRole: "HOD",
+          status: dbHod.status,
+          mustChangePassword: false,
+          tokenVersion: dbHod.tokenVersion,
+          departmentId,
+          avatarUrl: dbHod.avatarUrl,
+          officeRoom: dbHod.officeRoom || dbHod.hodProfile?.officeRoom || null,
+          bio: dbHod.bio,
+          lastLoginAt: dbHod.lastLoginAt,
+        },
+        sessionId: "setup-session",
+        scope: {
+          departmentId,
+          departmentCode: hodDept?.code || null,
+          departmentName: hodDept?.name || null,
+          hodProfileId: dbHod.hodProfile?.id || null,
+          facultyProfileId: null,
+          facultyEmpId: null,
+          assignedSectionIds: [],
+          studentProfileId: null,
+          studentUsn: null,
+          studentSectionId: null,
+          studentSemester: null,
+        },
+        ipAddress,
+      };
+    }
+  } else if (targetRole === "FACULTY") {
+    const dbFacRows = await prisma.user.findMany({
+      where: { role: "FACULTY", status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      include: {
+        facultyProfile: {
+          include: {
+            departmentRel: true,
+            sectionAssignments: { select: { sectionId: true } },
+          },
+        },
+      },
+    });
+    const dbFac =
+      dbFacRows.find((r) => (r.facultyProfile?.sectionAssignments?.length || 0) > 0) ||
+      dbFacRows[0] ||
+      null;
+    if (dbFac) {
+      const fp = dbFac.facultyProfile || null;
+      const departmentId = fp?.departmentId || dbFac.departmentId || null;
+      return {
+        user: {
+          id: dbFac.id,
+          loginId: dbFac.loginId,
+          email: dbFac.email,
+          name: dbFac.name,
+          phone: dbFac.phone,
+          role: "FACULTY",
+          roles: ["FACULTY"],
+          activeRole: "FACULTY",
+          status: dbFac.status,
+          mustChangePassword: false,
+          tokenVersion: dbFac.tokenVersion,
+          departmentId,
+          avatarUrl: dbFac.avatarUrl,
+          officeRoom: dbFac.officeRoom || fp?.officeRoom || null,
+          bio: dbFac.bio || fp?.bio || null,
+          lastLoginAt: dbFac.lastLoginAt,
+        },
+        sessionId: "setup-session",
+        scope: {
+          departmentId,
+          departmentCode: fp?.departmentRel?.code || null,
+          departmentName: fp?.departmentRel?.name || null,
+          hodProfileId: null,
+          facultyProfileId: fp?.id || null,
+          facultyEmpId: fp?.employeeId || null,
+          assignedSectionIds: fp?.sectionAssignments.map((a) => a.sectionId) || [],
+          studentProfileId: null,
+          studentUsn: null,
+          studentSectionId: null,
+          studentSemester: null,
+        },
+        ipAddress,
+      };
+    }
+  } else if (targetRole === "STUDENT") {
+    const dbStu = await prisma.user.findFirst({
+      where: { role: "STUDENT", status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      include: { studentProfile: { include: { departmentRel: true } } },
+    });
+    if (dbStu) {
+      const sp = dbStu.studentProfile || null;
+      const departmentId = sp?.departmentId || dbStu.departmentId || null;
+      return {
+        user: {
+          id: dbStu.id,
+          loginId: dbStu.loginId,
+          email: dbStu.email,
+          name: dbStu.name,
+          phone: dbStu.phone,
+          role: "STUDENT",
+          roles: ["STUDENT"],
+          activeRole: "STUDENT",
+          status: dbStu.status,
+          mustChangePassword: false,
+          tokenVersion: dbStu.tokenVersion,
+          departmentId,
+          avatarUrl: dbStu.avatarUrl,
+          officeRoom: dbStu.officeRoom,
+          bio: dbStu.bio,
+          lastLoginAt: dbStu.lastLoginAt,
+        },
+        sessionId: "setup-session",
+        scope: {
+          departmentId,
+          departmentCode: sp?.departmentRel?.code || null,
+          departmentName: sp?.departmentRel?.name || null,
+          hodProfileId: null,
+          facultyProfileId: null,
+          facultyEmpId: null,
+          assignedSectionIds: [],
+          studentProfileId: sp?.id || null,
+          studentUsn: sp?.usn || null,
+          studentSectionId: sp?.sectionId || null,
+          studentSemester: sp?.semester || null,
+        },
+        ipAddress,
+      };
+    }
+  } else {
+    const dbUser = await prisma.user.findFirst({
+      where: { role: targetRole, status: "ACTIVE" },
+      orderBy: { createdAt: "asc" },
+    });
+    if (dbUser) {
+      return {
+        user: {
+          id: dbUser.id,
+          loginId: dbUser.loginId,
+          email: dbUser.email,
+          name: dbUser.name,
+          phone: dbUser.phone,
+          role: targetRole,
+          roles: [targetRole],
+          activeRole: targetRole,
+          status: dbUser.status,
+          mustChangePassword: false,
+          tokenVersion: dbUser.tokenVersion,
+          departmentId: dbUser.departmentId,
+          avatarUrl: dbUser.avatarUrl,
+          officeRoom: dbUser.officeRoom,
+          bio: dbUser.bio,
+          lastLoginAt: dbUser.lastLoginAt,
+        },
+        sessionId: "setup-session",
+        scope: {
+          departmentId: dbUser.departmentId || null,
+          departmentCode: null,
+          departmentName: null,
+          hodProfileId: null,
+          facultyProfileId: null,
+          facultyEmpId: null,
+          assignedSectionIds: [],
+          studentProfileId: null,
+          studentUsn: null,
+          studentSectionId: null,
+          studentSemester: null,
+        },
+        ipAddress,
+      };
+    }
+  }
+
+  const fallbackMeta: Record<DbRole, { loginId: string; name: string; email: string }> = {
+    ADMIN: {
+      loginId: "SETUP-ADMIN",
+      name: "Institution Administrator",
+      email: "admin@institution.edu",
+    },
+    HOD: {
+      loginId: "SETUP-HOD",
+      name: "Department HOD (Setup Mode)",
+      email: "hod@institution.edu",
+    },
+    FACULTY: {
+      loginId: "SETUP-FACULTY",
+      name: "Faculty Member (Setup Mode)",
+      email: "faculty@institution.edu",
+    },
+    STUDENT: {
+      loginId: "SETUP-STUDENT",
+      name: "Student (Setup Mode)",
+      email: "student@institution.edu",
+    },
+    IT: {
+      loginId: "SETUP-IT",
+      name: "IT Infrastructure Operator",
+      email: "it@institution.edu",
+    },
+  };
+
+  const meta = fallbackMeta[targetRole];
+  return {
+    user: {
+      id: `setup-${targetRole.toLowerCase()}`,
+      loginId: meta.loginId,
+      email: meta.email,
+      name: meta.name,
+      phone: null,
+      role: targetRole,
+      roles: [targetRole],
+      activeRole: targetRole,
+      status: "ACTIVE",
+      mustChangePassword: false,
+      tokenVersion: 0,
+      departmentId: null,
+      avatarUrl: null,
+      officeRoom: null,
+      bio: null,
+      lastLoginAt: null,
+    },
+    sessionId: "setup-session",
+    scope: {
+      departmentId: null,
+      departmentCode: null,
+      departmentName: null,
+      hodProfileId: null,
+      facultyProfileId: null,
+      facultyEmpId: null,
+      assignedSectionIds: [],
+      studentProfileId: null,
+      studentUsn: null,
+      studentSectionId: null,
+      studentSemester: null,
+    },
+    ipAddress,
+  };
+}
+
 export async function getAuthenticatedSession(
   req?: NextRequest
 ): Promise<AuthContext | null> {
+  const ipAddress = req ? extractClientIp(req) : "127.0.0.1";
   const rawToken = req
     ? req.cookies.get(SESSION_COOKIE_NAME)?.value
     : cookies().get(SESSION_COOKIE_NAME)?.value;
 
-  if (!rawToken) return null;
-
-  const payload = await verifySessionJwt(rawToken);
-  if (!payload) return null;
-
-  const session = await prisma.session.findUnique({
-    where: { tokenId: payload.tid },
-    include: {
-      user: {
+  if (rawToken) {
+    const payload = await verifySessionJwt(rawToken);
+    if (payload) {
+      const session = await prisma.session.findUnique({
+        where: { tokenId: payload.tid },
         include: {
-          hodProfile: { include: { department: true } },
-          facultyProfile: {
+          user: {
             include: {
-              departmentRel: true,
-              sectionAssignments: { select: { sectionId: true } },
-            },
-          },
-          studentProfile: {
-            include: {
-              departmentRel: true,
+              hodProfile: { include: { department: true } },
+              facultyProfile: {
+                include: {
+                  departmentRel: true,
+                  sectionAssignments: { select: { sectionId: true } },
+                },
+              },
+              studentProfile: {
+                include: {
+                  departmentRel: true,
+                },
+              },
             },
           },
         },
-      },
-    },
-  });
+      });
 
-  if (!session || session.revokedAt || session.expiresAt <= new Date()) {
-    return null;
+      if (session && !session.revokedAt && session.expiresAt > new Date()) {
+        const u = session.user;
+        if (u && u.status === "ACTIVE" && u.tokenVersion === payload.tv) {
+          const primaryRole = u.role as DbRole;
+          const userRoles = (u.roles?.length ? u.roles : [primaryRole]) as DbRole[];
+          const activeRole = userRoles.includes(payload.activeRole)
+            ? payload.activeRole
+            : primaryRole;
+
+          const hodDept = u.hodProfile?.department || null;
+          const facProfile = u.facultyProfile || null;
+          const stuProfile = u.studentProfile || null;
+
+          const departmentId =
+            hodDept?.id || facProfile?.departmentId || stuProfile?.departmentId || u.departmentId || null;
+          const departmentCode =
+            hodDept?.code || facProfile?.departmentRel?.code || stuProfile?.departmentRel?.code || null;
+          const departmentName =
+            hodDept?.name || facProfile?.departmentRel?.name || stuProfile?.departmentRel?.name || null;
+
+          return {
+            user: {
+              id: u.id,
+              loginId: u.loginId,
+              email: u.email,
+              name: u.name,
+              phone: u.phone,
+              role: primaryRole,
+              roles: userRoles,
+              activeRole,
+              status: u.status,
+              mustChangePassword: u.mustChangePassword,
+              tokenVersion: u.tokenVersion,
+              departmentId,
+              avatarUrl: u.avatarUrl,
+              officeRoom: u.officeRoom || facProfile?.officeRoom || u.hodProfile?.officeRoom || null,
+              bio: u.bio || facProfile?.bio || null,
+              lastLoginAt: u.lastLoginAt,
+            },
+            sessionId: session.id,
+            scope: {
+              departmentId,
+              departmentCode,
+              departmentName,
+              hodProfileId: u.hodProfile?.id || null,
+              facultyProfileId: facProfile?.id || null,
+              facultyEmpId: facProfile?.employeeId || null,
+              assignedSectionIds: facProfile?.sectionAssignments.map((a) => a.sectionId) || [],
+              studentProfileId: stuProfile?.id || null,
+              studentUsn: stuProfile?.usn || null,
+              studentSectionId: stuProfile?.sectionId || null,
+              studentSemester: stuProfile?.semester || null,
+            },
+            ipAddress,
+          };
+        }
+      }
+    }
   }
 
-  const u = session.user;
-  if (!u || u.status !== "ACTIVE" || u.tokenVersion !== payload.tv) {
-    return null;
+  // Only honor Direct Entry setup portal cookie when SystemSettings.requireAuth is explicitly false
+  const setupPortalCookie = req
+    ? req.cookies.get(SETUP_PORTAL_COOKIE)?.value
+    : cookies().get(SETUP_PORTAL_COOKIE)?.value;
+
+  if (setupPortalCookie && PORTAL_TYPES.includes(setupPortalCookie as PortalType)) {
+    const settings = await getEffectiveSystemSettings();
+    if (!settings.requireAuth) {
+      return resolveSetupPortalSession(setupPortalCookie as PortalType, ipAddress);
+    }
   }
 
-  const primaryRole = u.role as DbRole;
-  const userRoles = (u.roles?.length ? u.roles : [primaryRole]) as DbRole[];
-  const activeRole = userRoles.includes(payload.activeRole)
-    ? payload.activeRole
-    : primaryRole;
-
-  const hodDept = u.hodProfile?.department || null;
-  const facProfile = u.facultyProfile || null;
-  const stuProfile = u.studentProfile || null;
-
-  const departmentId =
-    hodDept?.id || facProfile?.departmentId || stuProfile?.departmentId || u.departmentId || null;
-  const departmentCode =
-    hodDept?.code || facProfile?.departmentRel?.code || stuProfile?.departmentRel?.code || null;
-  const departmentName =
-    hodDept?.name || facProfile?.departmentRel?.name || stuProfile?.departmentRel?.name || null;
-
-  return {
-    user: {
-      id: u.id,
-      loginId: u.loginId,
-      email: u.email,
-      name: u.name,
-      phone: u.phone,
-      role: primaryRole,
-      roles: userRoles,
-      activeRole,
-      status: u.status,
-      mustChangePassword: u.mustChangePassword,
-      tokenVersion: u.tokenVersion,
-      departmentId,
-      avatarUrl: u.avatarUrl,
-      officeRoom: u.officeRoom || facProfile?.officeRoom || u.hodProfile?.officeRoom || null,
-      bio: u.bio || facProfile?.bio || null,
-      lastLoginAt: u.lastLoginAt,
-    },
-    sessionId: session.id,
-    scope: {
-      departmentId,
-      departmentCode,
-      departmentName,
-      hodProfileId: u.hodProfile?.id || null,
-      facultyProfileId: facProfile?.id || null,
-      facultyEmpId: facProfile?.employeeId || null,
-      assignedSectionIds: facProfile?.sectionAssignments.map((a) => a.sectionId) || [],
-      studentProfileId: stuProfile?.id || null,
-      studentUsn: stuProfile?.usn || null,
-      studentSectionId: stuProfile?.sectionId || null,
-      studentSemester: stuProfile?.semester || null,
-    },
-    ipAddress: req ? extractClientIp(req) : "127.0.0.1",
-  };
+  return null;
 }
 
 export async function writeAuditLog(params: {
@@ -217,7 +500,35 @@ export function attachSessionCookie(res: NextResponse, jwtToken: string) {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
+  res.cookies.set(SETUP_PORTAL_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
   // Clean up legacy insecure cookie if present
+  res.cookies.set(LEGACY_PORTAL_COOKIE, "", {
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+export function attachSetupPortalCookie(res: NextResponse, portal: PortalType) {
+  res.cookies.set(SETUP_PORTAL_COOKIE, portal, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  });
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
   res.cookies.set(LEGACY_PORTAL_COOKIE, "", {
     path: "/",
     maxAge: 0,
@@ -226,6 +537,13 @@ export function attachSessionCookie(res: NextResponse, jwtToken: string) {
 
 export function clearSessionCookie(res: NextResponse) {
   res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+  res.cookies.set(SETUP_PORTAL_COOKIE, "", {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

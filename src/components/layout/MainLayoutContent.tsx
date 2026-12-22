@@ -122,6 +122,15 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
     };
   }, [activePortal, router, setIsSearchOpen]);
 
+  const isPublicPath =
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/design" ||
+    pathname === "/motion-playground" ||
+    pathname === "/unauthorized";
+
   const isStandalone =
     pathname === "/login" ||
     pathname === "/change-password" ||
@@ -132,11 +141,20 @@ export default function MainLayoutContent({ children }: { children: React.ReactN
     pathname === "/unauthorized" ||
     !activePortal;
 
+  useEffect(() => {
+    if (!activePortal && !isPublicPath && pathname !== "/change-password") {
+      router.replace("/login");
+    }
+  }, [activePortal, isPublicPath, pathname, router]);
+
   if (isStandalone) {
+    const blockedProtected = !activePortal && !isPublicPath && pathname !== "/change-password";
     return (
       <MotionProvider>
         <main id="main-content" className="min-h-screen bg-page text-neutral-900">
-          <PageTransition routeKey={pathname}>{children}</PageTransition>
+          {blockedProtected ? null : (
+            <PageTransition routeKey={pathname}>{children}</PageTransition>
+          )}
           <ToastContainer />
           <GlobalSearchModal onOpenShortcuts={() => setShowShortcuts(true)} />
           <ShortcutHelpModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />

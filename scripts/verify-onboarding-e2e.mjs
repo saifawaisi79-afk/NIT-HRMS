@@ -102,9 +102,22 @@ async function run() {
     throw new Error("ADMIN_ID and ADMIN_INITIAL_PASSWORD must be present in .env");
   }
 
-  // 1. Unauthenticated access & spoofed-header bypass checks
-  console.log("1. Unauthenticated & Header-Spoof Rejection");
+  // 0. Open Setup Mode (Direct Entry) & Auth Mode Check
+  console.log("0. Setup Mode Direct Entry & Auth Mode Endpoint");
   const anon = new ClientSession("anon");
+  const modeRes = await anon.request("/api/system/auth-mode");
+  check("Public /api/system/auth-mode reports setupMode=true before lock", modeRes.status === 200 && modeRes.json?.data?.setupMode === true);
+
+  const setupClient = new ClientSession("setup");
+  const directRes = await setupClient.request("/api/auth/direct-entry", {
+    method: "POST",
+    body: { portal: "Administration" },
+  });
+  check("Direct Entry enters Administration in Setup Mode", directRes.status === 200 && directRes.json?.data?.setupMode === true);
+  await setupClient.request("/api/auth/logout", { method: "POST" });
+
+  // 1. Unauthenticated access & spoofed-header bypass checks
+  console.log("\n1. Unauthenticated & Header-Spoof Rejection");
   for (const ep of ["/api/workspace", "/api/onboarding/hods", "/api/masters/departments", "/api/students", "/api/faculty", "/api/audit-logs", "/api/messages/conversations"]) {
     const r = await anon.request(ep, {
       headers: {
@@ -117,9 +130,15 @@ async function run() {
   const pageRedirect = await anon.request("/onboarding/hods");
   check("Middleware redirects unauthenticated /onboarding/hods to /login", pageRedirect.status === 307 && (pageRedirect.headers.get("location") || "").includes("/login"), `got ${pageRedirect.status}`);
 
-  // 2. Bootstrap Admin Login + Forced Password Change + Session Revocation
-  console.log("\n2. Bootstrap Admin Auth & Forced Password Change");
+  // 2. Bootstrap Admin Login + Forced Password Change + Lock Auth Mode
+  console.log("\n2. Bootstrap Admin Auth, Portal Matching, Rotation & Locking Auth");
   const admin = new ClientSession("admin");
+  const wrongPortal = await admin.request("/api/auth/login", {
+    method: "POST",
+    body: { identifier: adminId, password: adminInitPw, portal: "Student" },
+  });
+  check("Reject Admin sign-in on mismatched Student Portal card (403)", wrongPortal.status === 403);
+
   const badLogin = await admin.request("/api/auth/login", {
     method: "POST",
     body: { identifier: adminId, password: "WrongPassword#99" },
@@ -128,9 +147,9 @@ async function run() {
 
   const okLogin = await admin.request("/api/auth/login", {
     method: "POST",
-    body: { identifier: adminId, password: adminInitPw },
+    body: { identifier: adminId, password: adminInitPw, portal: "Administration" },
   });
-  check("Bootstrap admin signs in cleanly", okLogin.status === 200 && okLogin.json?.data?.mustChangePassword === true);
+  check("Bootstrap admin signs in via Administration Portal cleanly", okLogin.status === 200 && okLogin.json?.data?.mustChangePassword === true);
 
   const staleJwtCookie = admin.cookieHeader();
 
@@ -155,6 +174,24 @@ async function run() {
   // Old session cookie MUST be rejected globally
   const staleRes = await fetch(`${BASE_URL}/api/auth/me`, { headers: { cookie: staleJwtCookie } });
   check("Prior session invalidated after password change (401)", staleRes.status === 401, `got ${staleRes.status}`);
+
+  // Enforce regular login authentication & verify Direct Entry is blocked + forged setup cookie rejected
+  const lockAuthRes = await admin.request("/api/settings", {
+    method: "PATCH",
+    body: { requireAuth: true },
+  });
+  check("Admin enforces regular authentication (requireAuth=true)", lockAuthRes.status === 200 && lockAuthRes.json?.data?.requireAuth === true);
+
+  const blockedDirect = await anon.request("/api/auth/direct-entry", {
+    method: "POST",
+    body: { portal: "Administration" },
+  });
+  check("Direct Entry blocked once requireAuth=true (403)", blockedDirect.status === 403);
+
+  const forgedSetupRes = await fetch(`${BASE_URL}/api/workspace`, {
+    headers: { cookie: "csex_setup_portal=Administration" },
+  });
+  check("Forged csex_setup_portal cookie ignored when requireAuth=true (401)", forgedSetupRes.status === 401);
 
   // 3. Masters Setup (Admin)
   console.log("\n3. Administration Masters (Departments, Academic Year, Sections)");
