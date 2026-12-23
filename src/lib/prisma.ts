@@ -9,11 +9,17 @@ export function normalizeMongoDatabaseUrl(rawUrl?: string | null): string | unde
   if (!trimmed) return undefined;
   try {
     const parsed = new URL(trimmed);
-    if (
-      (parsed.protocol === "mongodb+srv:" || parsed.protocol === "mongodb:") &&
-      (!parsed.pathname || parsed.pathname === "/")
-    ) {
-      parsed.pathname = "/nit_hrms";
+    if (parsed.protocol === "mongodb+srv:" || parsed.protocol === "mongodb:") {
+      if (!parsed.pathname || parsed.pathname === "/") {
+        parsed.pathname = "/nit_hrms";
+      }
+      // Keep serverless failure under Vercel Hobby's 10s function timeout
+      if (!parsed.searchParams.has("serverSelectionTimeoutMS")) {
+        parsed.searchParams.set("serverSelectionTimeoutMS", "5000");
+      }
+      if (!parsed.searchParams.has("connectTimeoutMS")) {
+        parsed.searchParams.set("connectTimeoutMS", "5000");
+      }
       return parsed.toString();
     }
   } catch {

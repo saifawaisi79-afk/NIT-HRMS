@@ -179,13 +179,13 @@ describe("Session JWT Integrity", () => {
 });
 
 describe("MongoDB Connection String Normalization", () => {
-  it("appends /nit_hrms when Atlas URI omits database pathname", () => {
+  it("appends /nit_hrms and fast serverSelectionTimeoutMS when Atlas URI omits pathname", () => {
     expect(
       normalizeMongoDatabaseUrl(
         "mongodb+srv://user:pass@cluster0.example.mongodb.net/?retryWrites=true&w=majority"
       )
     ).toBe(
-      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true&w=majority"
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true&w=majority&serverSelectionTimeoutMS=5000&connectTimeoutMS=5000"
     );
 
     expect(
@@ -193,15 +193,15 @@ describe("MongoDB Connection String Normalization", () => {
         "mongodb+srv://user:pass@cluster0.example.mongodb.net?retryWrites=true"
       )
     ).toBe(
-      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true"
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/nit_hrms?retryWrites=true&serverSelectionTimeoutMS=5000&connectTimeoutMS=5000"
     );
 
     expect(
       normalizeMongoDatabaseUrl(
-        "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true"
+        "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true&serverSelectionTimeoutMS=8000"
       )
     ).toBe(
-      "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true"
+      "mongodb+srv://user:pass@cluster0.example.mongodb.net/custom_db?retryWrites=true&serverSelectionTimeoutMS=8000&connectTimeoutMS=5000"
     );
   });
 });
